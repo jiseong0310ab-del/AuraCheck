@@ -4,121 +4,95 @@ import { getTypeById } from '../src/data/types';
 import { typeIdFromUsername } from '../src/lib/analyzer';
 
 const BASE = 'https://auracheck.test';
+const AGENT = 'synthetic_private_handle';
+const form = (body: Record<string,string>) => app.request(BASE + '/analyze',{method:'POST',body:new URLSearchParams(body)});
+const json = (body: string) => app.request(BASE + '/api/analyze',{method:'POST',headers:{'content-type':'application/json'},body});
 
 describe('POST /analyze', () => {
-  it('텍스트를 넣으면 결과 페이지로 303', async () => {
-    const res = await app.request(`${BASE}/analyze`, {
-      method: 'POST',
-      body: new URLSearchParams({ username: '@tester', bio: '', tweets: 'RT @a: x\nRT @b: y\nRT @c: z' }),
-    });
+  it('analyzes text, but never stores the handle or writing in the result URL', async () => {
+    const res = await form({ mode:'text', username:AGENT, tweets:'RT @a: x\nRT @b: y\nRT @c: z' });
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toMatch(/^\/result\/tester\?t=21/);
+    expect(res.headers.get('location')).toMatch(/^\/result\/card\?t=21/);
+    expect(res.headers.get('location')).not.toContain(AGENT);
+    expect(res.headers.get('location')).not.toContain('RT');
   });
-
-  it('아이디만 넣으면 쿼리 없는 결과 URL', async () => {
-    const res = await app.request(`${BASE}/analyze`, {
-      method: 'POST',
-      body: new URLSearchParams({ username: 'https://x.com/someone' }),
-    });
-    expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe('/result/someone');
+  it('does not use supplied identity when analyzing the same writing',async () => {
+    const input = { mode:'text', bio:'혼밥 혼술 혼영 전문. 혼자가 편함' };
+    expect((await form({...input,username:'user_one'})).headers.get('location')).toBe((await form({...input,username:'user_two'})).headers.get('location'));
   });
-
-  it('아무것도 없으면 홈으로 에러와 함께', async () => {
-    const res = await app.request(`${BASE}/analyze`, { method: 'POST', body: new URLSearchParams({}) });
-    expect(res.headers.get('location')).toBe('/?error=empty');
+  it('allows text in Japanese and routes to the correct locale', async () => {
+    const res = await form({mode:'text',lang:'ja',tweets:'今日は映画を観ました。'});
+    expect(res.headers.get('location')).toMatch(/^\/result\/card\?t=\d+&lang=ja/);
   });
-
-  it('잘못된 아이디', async () => {
-    const res = await app.request(`${BASE}/analyze`, {
-      method: 'POST',
-      body: new URLSearchParams({ username: '한글아이디' }),
-    });
-    expect(res.headers.get('location')).toBe('/?error=invalid_username');
+  it('deterministically draws from a normalized nickname, with no nickname in the link',async () => {
+    const first = await form({mode:'draw',nickname:'테스트 Ａ',lang:'en'});
+    const second = await form({mode:'draw',nickname:' 테스트 A ',lang:'en'});
+    const href = first.headers.get('location');
+    expect(href).toMatch(/^\/result\/card\?t=\d+&m=draw&lang=en$/);
+    expect(second.headers.get('location')).toBe(href);
   });
-
-  it('아이디 없이 텍스트만 → anonymous', async () => {
-    const res = await app.request(`${BASE}/analyze`, {
-      method: 'POST',
-      body: new URLSearchParams({ tweets: '오늘도 기록. day 12 회고' }),
-    });
-    expect(res.headers.get('location')).toMatch(/^\/result\/anonymous\?t=\d+/);
+  it('does not silently fall back to draw when mode is text',async () => {
+    const result = await form({mode:'text', username:'tester', lang:'en'});
+    expect(result.headers.get('location')).toBe('/en/?error=empty_text');
+  });
+  it('returns a distinct localized error for an empty draw', async () => {
+    const result = await form({mode:'draw', nickname:'  ', lang:'ja'});
+    expect(result.headers.get('location')).toBe('/ja/?error=empty_nickname');
+  });
+  it('handles an empty legacy form',async () => expect((await form({})).headers.get('location')).toBe('/?error=empty'));
+  it('retains old URL/handle input compatibility without publishing the identifier',async () => {
+    const res = await form({username:'https://x.com/someone'});
+    expect(res.headers.get('location')).toBe('/result/card?t='+typeIdFromUsername('someone')+'&m=draw');
   });
 });
-
-describe('GET /result/:username', () => {
-  it('동적 OG 메타태그와 유형 이름이 들어간다', async () => {
-    const res = await app.request(`${BASE}/result/tester?t=12&e=attention.exclaim`);
+describe('GET result cards', () => {
+  it('renders evidence locally but shares only the type and locale', async () => {
+    const res = await app.request(BASE+'/result/card?t=12&e=attention.exclaim');
     expect(res.status).toBe(200);
-    const body = await res.text();
-    const type = getTypeById(12)!;
-
-    expect(body).toContain('<meta property="og:title" content="@tester 님의 프로필 분석 결과">');
-    expect(body).toContain(`<meta name="twitter:card" content="summary_large_image">`);
-    expect(body).toContain(`[${type.name}]`); // og:description = 유형 이름 + 한 줄 평가
-    expect(body).toContain('관심병 초기 증상');
-    expect(body).toContain('https://auracheck.test/og/default.png');
-    expect(body).toContain('https://twitter.com/intent/tweet?');
-    expect(body).toContain('반응 갈구'); // 감지된 신호 라벨
-    // 광고 영역 2곳
-    expect(body).toContain('data-ad-key="result-middle"');
-    expect(body).toContain('data-ad-key="result-bottom"');
-    // 결과 페이지는 검색 색인 제외
-    expect(body).toContain('noindex');
+    expect(res.headers.get('cache-control')).toBe('private, no-store');
+    const html = await res.text();
+    expect(html).toContain('<meta name="robots" content="noindex, follow">');
+    expect(html).toContain(getTypeById(12)!.name);
+    expect(html).toContain('반응 갈구');
+    expect(html).toContain('data-copy-url="https://auracheck.test/result/card?t=12"');
+    expect(html).toContain('https://auracheck.test/og/default.png');
+    expect(html).not.toContain('data-ad-key=');
   });
-
-  it('t 가 없으면 아이디 해시로 유형 결정', async () => {
-    const res = await app.request(`${BASE}/result/SomeOne`);
-    const body = await res.text();
-    const type = getTypeById(typeIdFromUsername('someone'))!;
-    expect(body).toContain(type.name);
-    expect(body).toContain('아이디만 보고 낸 결과다');
-    expect(body).toContain('href="/?u=SomeOne#shot"'); // 스샷 재심 링크
+  it('clearly marks nickname results and links back to the actual analysis',async () => {
+    const res = await app.request(BASE+'/result/card?t=1&m=draw&lang=en&e=attention');
+    const html = await res.text();
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('No profile or posts were read');
+    expect(html).toContain('href="/en/#shot"');
+    expect(html).not.toContain('Patterns that tipped');
   });
-
-  it('공유 문구에 @멘션을 넣지 않는다 (남에게 알림 방지)', async () => {
-    const res = await app.request(`${BASE}/result/victim?t=1`);
-    const body = await res.text();
-    const intent = body.match(/href="(https:\/\/twitter\.com\/intent\/tweet\?[^"]+)"/)?.[1];
-    expect(intent).toBeTruthy();
-    const text = new URL(intent!.replaceAll('&amp;', '&')).searchParams.get('text');
-    expect(text).not.toContain('@victim');
-  });
-
-  it('잘못된 아이디는 홈으로', async () => {
-    const res = await app.request(`${BASE}/result/${encodeURIComponent('<script>')}`);
+  it('makes old links anonymous, even when originally named',async () => {
+    const res = await app.request(BASE+'/result/oldUser?t=12&e=attention');
     expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('/result/card?t=12');
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer');
   });
-
-  it('AdSense 환경 변수가 있으면 실제 광고 태그', async () => {
-    const res = await app.request(`${BASE}/result/tester?t=3`, {}, {
-      ADSENSE_CLIENT: 'ca-pub-1234567890123456',
-      ADSENSE_SLOT_RESULT_MIDDLE: '1111111111',
-      ADSENSE_SLOT_RESULT_BOTTOM: '2222222222',
+  it('redirects invalid type ids to the selected home',async () => {
+    expect((await app.request(BASE+'/result/card?t=102&lang=en')).headers.get('location')).toBe('/en/');
+  });
+  it('renders only one configured ad after share and result content', async () => {
+    const res = await app.request(BASE+'/result/card?t=3',{}, {
+      ADSENSE_CLIENT:'ca-pub-1234567890123456', ADSENSE_SLOT_RESULT_MIDDLE:'1111111111', ADSENSE_SLOT_RESULT_BOTTOM:'2222222222',
     });
-    const body = await res.text();
-    expect(body).toContain('adsbygoogle.js?client=ca-pub-1234567890123456');
-    expect(body).toContain('data-ad-slot="1111111111"');
-    expect(body).toContain('data-ad-slot="2222222222"');
+    const html = await res.text();
+    expect(html).toContain('data-ad-slot="2222222222"');
+    expect(html).not.toContain('data-ad-slot="1111111111"');
+    expect(html.indexOf('data-ad-slot')).toBeGreaterThan(html.indexOf('data-copy-url'));
   });
 });
-
-describe('POST /api/analyze', () => {
-  it('JSON 으로 결과를 준다', async () => {
-    const res = await app.request(`${BASE}/api/analyze`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ username: 'tester', bio: '혼밥 혼술 혼영 전문. 혼자가 편함' }),
-    });
-    expect(res.status).toBe(200);
-    const json = (await res.json()) as { ok: boolean; type: { id: number; name: string }; url: string };
-    expect(json.ok).toBe(true);
-    expect(json.type.id).toBe(63);
-    expect(json.url).toMatch(/^https:\/\/auracheck\.test\/result\/tester\?t=63/);
+describe('JSON API', () => {
+  it('returns a workable share URL, not the identifier',async () => {
+    const result = await json(JSON.stringify({username:AGENT,bio:'혼밥 혼술 혼영 전문. 혼자가 편함'}));
+    const body = await result.json() as {ok:boolean;type:{id:number};url:string};
+    expect(body.ok).toBe(true);
+    expect(body.type.id).toBe(63);
+    expect(body.url).toBe(BASE+'/result/card?t=63');
+    expect(JSON.stringify(body)).not.toContain(AGENT);
   });
-
-  it('깨진 JSON → 400', async () => {
-    const res = await app.request(`${BASE}/api/analyze`, { method: 'POST', body: '{nope' });
-    expect(res.status).toBe(400);
-  });
+  it.each(['{nope','null','[]','123','"text"'])('rejects invalid body %s',async (body) => expect((await json(body)).status).toBe(400));
 });

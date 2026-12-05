@@ -45,3 +45,12 @@ export function parseResultParams(t: string | undefined, e: string | undefined):
 
   return { typeId, evidence };
 }
+
+/** Public card links carry no handle or original writing. Evidence is private to the immediate result view. */
+export function cardPath(typeId: number, mode: 'text' | 'username', locale: 'ko' | 'en' | 'ja', evidence: FeatureKey[] = []) {
+  const query = new URLSearchParams({ t: String(typeId) });
+  if (mode === 'username') query.set('m', 'draw');
+  if (locale !== 'ko') query.set('lang', locale);
+  if (mode === 'text' && evidence.length) query.set('e', evidence.slice(0, MAX_EVIDENCE).join(EVIDENCE_SEPARATOR));
+  return '/result/card?' + query.toString();
+}

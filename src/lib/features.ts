@@ -16,6 +16,8 @@ import {
   type Pattern,
 } from '../data/keywords';
 
+import { localeSignalPatterns } from '../data/global-signals';
+
 export type FeatureVector = Record<FeatureKey, number>;
 
 export interface FeatureInput {
@@ -47,7 +49,7 @@ function compile(p: Pattern): CompiledPattern {
 const COMPILED = Object.entries(KEYWORD_FEATURES).map(([key, def]) => ({
   key: key as KeywordFeatureKey,
   sensitivity: 'sensitivity' in def ? def.sensitivity : 1,
-  patterns: def.patterns.map(compile),
+  patterns: [...def.patterns, ...localeSignalPatterns[key as KeywordFeatureKey]].map(compile),
 }));
 
 /** 겹치지 않게 등장 횟수를 센다. */
@@ -91,6 +93,7 @@ const RE_MENTION = /@[A-Za-z0-9_]{1,15}/g;
 const RE_THREAD = /^\s*\(?\d{1,2}\/\d{0,2}\)?(?=\s|$)|\(?\b\d{1,2}\/\d{0,2}\)?\s*$|🧵|스레드|타래|thread/gim;
 const RE_ELLIPSIS = /\.{2,}|…/g;
 const RE_HANGUL = /[가-힣]/g;
+const RE_JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu;
 const RE_LATIN = /[A-Za-z]/g;
 /** 바이오의 직함 구분자: | / · • ㅣ , 그리고 ' - ' */
 const RE_BIO_SEPARATOR = /[|｜/·•ㅣ,]|\s-\s/g;
@@ -161,7 +164,8 @@ export function extractFeatures({ bio, tweets }: FeatureInput): FeatureVector {
   // 영어 비율 (한글 대비)
   const hangul = countMatches(fullText, RE_HANGUL);
   const latin = countMatches(fullText, RE_LATIN);
-  const englishRatio = hangul + latin === 0 ? 0 : latin / (hangul + latin);
+  const nonLatin = hangul + countMatches(fullText, RE_JAPANESE);
+  const englishRatio = nonLatin === 0 ? 0 : latin / (nonLatin + latin);
   f.english = clamp01((englishRatio - 0.25) / 0.5);
 
   // 진지한 장문: 문장이 길고, ㅋㅋ/이모지가 없을수록

@@ -1,0 +1,36 @@
+export type Locale = 'ko' | 'en' | 'ja';
+export const LOCALES = ['ko', 'en', 'ja'] as const;
+export function asLocale(value: unknown): Locale { return value === 'en' || value === 'ja' ? value : 'ko'; }
+export function homePath(locale: Locale) { return locale === 'ko' ? '/' : '/' + locale + '/'; }
+export const resultCopy = {
+  ko: {
+    text: '글에서 읽은 아우라', nickname: '닉네임으로 뽑은 아우라', eyebrow: 'AURACHECK / RESULT',
+    textNote: '입력한 글의 표현과 형식을 본 결과야. 사람의 성격이나 의도를 판정하는 도구는 아니야.',
+    nickNote: '계정이나 게시물을 읽지 않았어. 같은 닉네임에 같은 카드가 나오는 재미용 뽑기야.',
+    signals: '이 결과에 영향을 준 특징', strength: '이 말투의 매력', weakness: '이렇게 읽힐 수도',
+    share: '이 유형 공유하기', shareNote: '공유에는 유형만 들어가. 닉네임·원문·감지 특징은 보내지 않아.',
+    copy: '링크 복사', native: '기기로 공유', x: 'X에 공유', again: '나도 확인하기', retry: '글로 재심 청구',
+    safety: '재미로 보는 말투 카드예요. 실제 성격이나 심리 상태를 진단하지 않아요.',
+    shareCue: '글에선 어떤 아우라가 나와?',
+  },
+  en: {
+    text: 'Your posting aura', nickname: 'Your nickname draw', eyebrow: 'AURACHECK / RESULT',
+    textNote: 'Based on patterns in the writing you entered. It is not a judgment of anyone’s personality or intentions.',
+    nickNote: 'No profile or posts were read. The same nickname always draws the same card, just for fun.',
+    signals: 'Patterns that tipped the result', strength: 'What works about this voice', weakness: 'How it might come across',
+    share: 'Share this type', shareNote: 'The shared card contains the type only, not the nickname, original writing or detected patterns.',
+    copy: 'Copy link', native: 'Share', x: 'Post on X', again: 'Check my aura', retry: 'Appeal with actual posts',
+    safety: 'A playful reading of writing style, not a personality or mental-health assessment.',
+    shareCue: 'What’s your posting aura?',
+  },
+  ja: {
+    text: '投稿から見えたオーラ', nickname: 'ニックネームで引いたオーラ', eyebrow: 'AURACHECK / RESULT',
+    textNote: '入力した文章の表現や書き方をもとにした結果です。本人の性格や意図を判定するものではありません。',
+    nickNote: 'プロフィールや投稿は見ていません。同じ名前なら同じカードが出る、お遊びのくじです。',
+    signals: '結果に影響した書き方', strength: 'この書き方の魅力', weakness: 'こんなふうに見えるかも',
+    share: 'このタイプをシェア', shareNote: '共有するのはタイプだけ。名前、入力した文章、検出した特徴は含まれません。',
+    copy: 'リンクをコピー', native: '共有する', x: 'Xでシェア', again: '自分もチェック', retry: '投稿で再判定する',
+    safety: '書き方を楽しむカードです。性格や心理状態を診断するものではありません。',
+    shareCue: 'あなたの投稿オーラは？',
+  },
+} satisfies Record<Locale, Record<string, string>>;
