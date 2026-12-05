@@ -43,7 +43,7 @@
   <main class="container">
     <section class="hero">
       <h1>트위터 프로필,<br><span class="spicy">매운맛</span>으로 털어드림</h1>
-      <p class="lede">AI 없음. 자비 없음. 바이오랑 트윗 몇 개만 붙여넣으면 100개 유형 중 하나로 정확하게 팬다.</p>
+      <p class="lede">AI 없음. 자비 없음. 프로필 스샷 한 장이면 100개 유형 중 하나로 정확하게 팬다.</p>
     </section>
 
     <form class="form card" action="/analyze" method="post" data-analyze-form novalidate>
@@ -55,25 +55,46 @@
         </div>
       </div>
 
-      <div class="divider">그리고 / 또는</div>
+      <div class="divider">정확하게 털리고 싶으면</div>
 
-      <div class="field">
-        <label for="bio">바이오 <small>(프로필 소개글)</small></label>
-        <textarea id="bio" name="bio" rows="3" maxlength="1000"
-          placeholder="예) 스타트업 대표 | 前 대기업 | 강연·협업 문의는 DM"></textarea>
+      <!--
+        스크린샷 업로드 (JS 가 켜져 있을 때만 보임)
+        사진은 서버로 안 올라간다. assets/ocr.js 가 브라우저 안에서 글자를 읽어 아래 칸에 채운다.
+      -->
+      <div class="shot" id="shot" data-shot hidden>
+        <input type="file" accept="image/*" multiple hidden data-shot-input>
+        <button type="button" class="btn btn--shot" data-shot-button>
+          <span aria-hidden="true">📸</span> 프로필·트윗 스크린샷 올리기
+        </button>
+        <p class="hint">프로필 화면, 트윗 화면 캡처 1~5장. 사진은 서버로 안 올라가고 폰 안에서만 글자를 읽는다.</p>
+        <div class="shot__status" data-shot-status role="status" aria-live="polite" hidden>
+          <div class="progress" aria-hidden="true"><span data-shot-bar></span></div>
+          <p data-shot-text></p>
+        </div>
       </div>
 
-      <div class="field">
-        <label for="tweets">최근 트윗 <small>(많을수록 정확)</small></label>
-        <textarea id="tweets" name="tweets" rows="7" maxlength="8000"
-          placeholder="트윗을 그대로 붙여넣어. 트윗 사이엔 빈 줄 하나.&#10;&#10;오늘도 1% 성장했다 🔥&#10;&#10;RT @someone: 이거 진짜 꿀팁임"></textarea>
-        <p class="hint">RT·답글도 그대로 넣으면 그것까지 본다. 아이디만 넣어도 되지만, 텍스트를 넣어야 진짜 맵다.</p>
-      </div>
+      <details class="manual" data-manual>
+        <summary>직접 붙여넣기 <small>· 스샷에서 읽은 글도 여기서 확인·수정</small></summary>
+        <div class="manual__body">
+          <div class="field">
+            <label for="bio">바이오 <small>(프로필 소개글)</small></label>
+            <textarea id="bio" name="bio" rows="3" maxlength="1000"
+              placeholder="예) 스타트업 대표 | 前 대기업 | 강연·협업 문의는 DM"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="tweets">최근 트윗 <small>(많을수록 정확)</small></label>
+            <textarea id="tweets" name="tweets" rows="7" maxlength="8000"
+              placeholder="트윗을 그대로 붙여넣어. 트윗 사이엔 빈 줄 하나.&#10;&#10;오늘도 1% 성장했다 🔥&#10;&#10;RT @someone: 이거 진짜 꿀팁임"></textarea>
+            <p class="hint">RT·답글도 그대로 넣으면 그것까지 본다.</p>
+          </div>
+        </div>
+      </details>
 
       <p class="form-error" data-error role="alert" hidden></p>
 
       <button class="btn btn--primary" type="submit" data-label="분석하기 🌶️">분석하기 🌶️</button>
-      <p class="privacy">입력한 텍스트는 저장하지 않는다. 결과 링크에는 유형 번호만 남는다.</p>
+      <p class="privacy">아이디만 넣으면 첫인상 판정, 스샷·텍스트까지 넣으면 정밀 판정.<br>입력한 텍스트와 사진은 저장하지 않는다. 결과 링크에는 유형 번호만 남는다.</p>
     </form>
 
     <section class="teaser" aria-label="유형 미리보기">

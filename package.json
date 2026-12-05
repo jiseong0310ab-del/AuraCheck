@@ -5,15 +5,22 @@
   "description": "AuraCheck - 트위터(X) 프로필 매운맛 유형 분석 (Cloudflare Pages + Functions + Hono)",
   "type": "module",
   "scripts": {
+    "vendor": "node scripts/copy-vendor.mjs",
+    "predev": "npm run vendor",
     "dev": "wrangler pages dev",
+    "predeploy": "npm run vendor",
     "deploy": "wrangler pages deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "npm run typecheck && npm run test",
+    "build": "npm run vendor && npm run typecheck && npm run test",
     "og": "esbuild scripts/generate-og.ts --bundle --platform=node --format=esm --external:playwright --outfile=node_modules/.cache/auracheck/generate-og.mjs --log-level=warning && node node_modules/.cache/auracheck/generate-og.mjs"
   },
   "dependencies": {
-    "hono": "^4.13.23"
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/kor": "^1.0.0",
+    "hono": "^4.13.23",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",

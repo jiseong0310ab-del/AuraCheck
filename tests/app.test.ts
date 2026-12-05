@@ -73,6 +73,7 @@ describe('GET /result/:username', () => {
     const type = getTypeById(typeIdFromUsername('someone'))!;
     expect(body).toContain(type.name);
     expect(body).toContain('아이디만 보고 낸 결과다');
+    expect(body).toContain('href="/?u=SomeOne#shot"'); // 스샷 재심 링크
   });
 
   it('공유 문구에 @멘션을 넣지 않는다 (남에게 알림 방지)', async () => {

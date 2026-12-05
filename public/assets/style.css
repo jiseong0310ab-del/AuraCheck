@@ -73,6 +73,8 @@ a { color: var(--accent-2); }
 .site-footer p { margin: 4px 0; }
 
 /* ---------- 공통 ---------- */
+[hidden] { display: none !important; } /* display 를 지정한 요소도 hidden 이면 확실히 숨김 */
+
 .card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -191,6 +193,67 @@ input::placeholder { color: #7d6a68; }
 }
 
 .privacy { margin: 0; color: var(--muted); font-size: 12.5px; text-align: center; }
+
+/* ---------- 홈: 스크린샷 업로드 ---------- */
+.shot {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  scroll-margin-top: 24px; /* 결과 페이지에서 #shot 으로 넘어올 때 위에 여백 */
+}
+.shot .hint { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
+.shot--drag { border-color: var(--accent-2); }
+.shot--highlight {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 61, 46, 0.25);
+}
+
+.btn--shot {
+  width: 100%;
+  color: #fff;
+  background: linear-gradient(135deg, #2b1a1d, #3a2226);
+  border-color: var(--accent);
+  font-size: 17px;
+}
+.btn--shot:hover { filter: brightness(1.15); }
+
+.shot__status { display: grid; gap: 8px; }
+.shot__status p { margin: 0; font-size: 14px; font-weight: 700; }
+.shot__status[data-tone='ok'] p { color: var(--good); }
+.shot__status[data-tone='error'] p { color: #ffb3c0; }
+
+.progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.25s;
+}
+
+/* 직접 붙여넣기 (접었다 폈다) */
+.manual {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.manual summary {
+  padding: 14px 16px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.manual summary small { color: var(--muted); font-weight: 500; }
+.manual__body { display: grid; gap: 18px; padding: 0 16px 16px; }
 
 .teaser { margin: 28px 0 8px; }
 .teaser h2 { font-size: 16px; margin: 0 0 12px; }

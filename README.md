@@ -1,9 +1,10 @@
 # AuraCheck 🌶️
 
-트위터(X) 아이디나 바이오·트윗 텍스트를 넣으면, 100개의 **매운맛 유형** 중 하나로 직설적으로 털어주는 서비스.
+트위터(X) 아이디, 프로필·트윗 **스크린샷**, 또는 바이오·트윗 텍스트를 넣으면, 100개의 **매운맛 유형** 중 하나로 직설적으로 털어주는 서비스.
 
 - **유료 AI API 없음**: 키워드·문장 톤·길이·이모지·링크 등을 보는 규칙 기반 분석
 - **DB 없음**: 결과는 URL(`/result/아이디?t=유형번호`)에 실린다. 입력 텍스트는 어디에도 저장하지 않는다.
+- **스크린샷 OCR**: 사진은 서버로 안 보낸다. 브라우저 안에서 Tesseract.js(WebAssembly)가 글자를 읽어 입력칸을 채운다.
 - **호스팅**: Cloudflare Pages(정적 파일) + Pages Functions(Workers 런타임, Hono)
 - **수익**: 결과 페이지 중간·하단 광고 영역(지금은 placeholder, 환경 변수만 넣으면 AdSense로 바뀜)
 
@@ -17,7 +18,10 @@ AuraCheck/
 │  ├─ index.html              홈: 아이디/바이오/트윗 입력 폼
 │  ├─ 404.html
 │  ├─ assets/style.css        전체 스타일 (빌드 도구 없음)
-│  ├─ assets/app.js           입력 검증, 링크 복사, 기기 공유
+│  ├─ assets/app.js           입력 검증, 스크린샷 업로드 UI, 링크 복사, 기기 공유
+│  ├─ assets/ocr.js           스크린샷 → 글자 (Tesseract.js 실행, 사진 고를 때만 불러옴)
+│  ├─ assets/ocr-text.js      ★ OCR 결과 정리: 상태바·팔로워 수 등 화면 장식 제거, 바이오/트윗 분리
+│  ├─ vendor/tesseract/       OCR 엔진·한국어 데이터 (git 에 없음. dev/build/deploy 때 자동 복사)
 │  ├─ og/default.png          기본 OG 이미지 (1200×630)
 │  ├─ _routes.json            ★ Functions 가 실행될 경로만 지정 (/analyze, /api/*, /result/*)
 │  ├─ _headers                정적 파일 캐시/보안 헤더
@@ -45,14 +49,18 @@ AuraCheck/
 │     ├─ result.ts            결과 페이지
 │     ├─ ads.ts               ★ 광고 슬롯 (placeholder ↔ AdSense 자동 전환)
 │     └─ character.ts         유형별 캐릭터 placeholder (SVG 자동 생성)
-├─ scripts/generate-og.ts     OG 이미지 생성 (선택, Playwright)
-├─ tests/                     분석기·라우트 테스트 (vitest)
+├─ scripts/
+│  ├─ copy-vendor.mjs         node_modules 의 Tesseract.js 파일 → public/vendor 복사
+│  └─ generate-og.ts          OG 이미지 생성 (선택, Playwright)
+├─ tests/                     분석기·라우트·OCR 정리기 테스트 (vitest, fixtures/ 는 실제 OCR 출력)
 └─ wrangler.toml
 ```
 
 ## 동작 흐름
 
 ```
+[스크린샷] ──(브라우저 안 OCR, 서버 전송 없음)──▶ 아이디/바이오/트윗 칸 자동 채움 (사용자가 확인·수정)
+                                                         │
 [홈 index.html] ──POST /analyze──▶ [Functions: 분석] ──303──▶ /result/아이디?t=4&e=brag.success
                                                               │
                                 [Functions: 결과 페이지 렌더링 + 동적 OG 태그] ◀┘
@@ -66,7 +74,7 @@ AuraCheck/
 
 ```bash
 npm install
-npm run dev        # http://localhost:8788  (wrangler pages dev: 실제 Pages 런타임과 동일)
+npm run dev        # http://localhost:8788  (wrangler pages dev: 실제 Pages 런타임과 동일, OCR 파일 자동 복사)
 npm test           # 분석기/라우트 테스트
 npm run typecheck
 ```
@@ -78,7 +86,8 @@ npm run typecheck
 1. Cloudflare 대시보드 → Workers & Pages → Create → Pages → Connect to Git → 이 저장소 선택
 2. 빌드 설정
    - Framework preset: `None`
-   - Build command: `npm run build` (타입체크 + 테스트. 실패하면 배포 안 됨)
+   - Build command: `npm run build` (OCR 파일 복사 + 타입체크 + 테스트. 실패하면 배포 안 됨)
+   - Node 버전은 `.node-version`(22)을 자동으로 따른다
    - Build output directory: `public`
 3. 저장하면 push 할 때마다 자동 배포. `functions/` 폴더는 Pages 가 알아서 Functions 로 올린다.
 
@@ -115,6 +124,23 @@ npm run deploy     # 처음엔 프로젝트 이름을 물어본다 (auracheck)
   `npm i -D playwright && npx playwright install chromium` 후 `npm run og -- --types` 로 유형별 카드 100장을 만들고
   `USE_TYPE_OG_IMAGES = true` 로 바꾸면 공유 카드에 유형 이름이 크게 박힌다.
 
+## 스크린샷 읽기 (OCR)
+
+아이디만으로는 실제 프로필을 볼 수 없어서(X API 유료), 사용자가 자기 프로필/트윗 화면을 캡처해서 올린다.
+
+- **0원, 서버 부담 0**: 글자 인식은 사용자 기기에서 한다. Functions 요청 수도 늘지 않는다.
+- **개인정보**: 사진은 어디에도 올라가지 않는다. 읽은 글자도 폼 칸에 채워질 뿐, 분석 버튼을 눌러야 서버로 간다.
+- **용량**: 처음 한 번 약 8MB(엔진 약 4MB + 한국어·영어 데이터 약 4.4MB), 이후 브라우저 캐시(`_headers` 에서 7일).
+  사진을 고를 때만 불러오므로 홈 화면 로딩 속도에는 영향 없음.
+- **속도**: 폰 캡처 1장당 1~2초 (PC 기준).
+- **정확도**: 본문 트윗은 거의 정확, 작은 회색 글씨(바이오 일부)는 오타가 난다. 그래서 읽은 결과를 칸에 채워 보여주고
+  사용자가 고친 다음 분석하게 했다.
+- 최대 5장. 겹치게 찍은 스크롤 캡처의 같은 트윗은 한 번만 넣는다. PC 에선 끌어다 놓기, 붙여넣기(Ctrl+V)도 된다.
+- `public/assets/ocr-text.js` 가 OCR 결과에서 상태바·팔로워 수·탭 메뉴·좋아요 숫자 같은 화면 장식을 걷어내고,
+  '님이 재게시함' → `RT`, '님에게 보내는 답글' → `@상대` 로 바꿔 분석기가 RT/답글 비율까지 보게 한다.
+  X 화면 문구가 바뀌면 이 파일의 정규식만 고치면 된다 (`tests/ocr-text.test.ts` 로 확인).
+- 아이디만 넣은 결과 페이지에는 "📸 스샷으로 재심 청구" 링크(`/?u=아이디#shot`)가 뜬다.
+
 ## 분석 로직 (규칙 기반)
 
 1. **특징 추출** (`src/lib/features.ts`) — 전부 0~1 점수
@@ -131,8 +157,9 @@ npm run deploy     # 처음엔 프로젝트 이름을 물어본다 (auracheck)
 
 ## 알아둘 한계
 
-- **아이디만 넣으면 실제 프로필은 안 본다.** X API 는 유료라 0원 조건에서 프로필을 가져올 수 없다.
-  아이디만 있으면 해시로 유형을 고정 배정하고, 결과 페이지에 "텍스트 넣으면 더 정확하다"는 안내를 띄운다.
+- **아이디만 넣으면 실제 프로필은 안 본다.** X API 는 유료(2026년 기준 프로필 1건 $0.01)라 0원 조건에서 가져올 수 없고,
+  스크래핑은 X 약관 위반이다. 아이디만 있으면 해시로 유형을 고정 배정하고, 결과 페이지에서 스크린샷 재심으로 유도한다.
+  나중에 예산이 생기면 X API 를 붙여 아이디만으로 실제 분석하도록 고도화할 수 있다.
 - 결과 URL의 `t` 값을 손으로 바꾸면 다른 유형이 보인다 (DB 없는 구조의 특성).
 - 공유 문구에는 `@아이디`를 넣지 않는다. 남의 아이디로 분석해서 공유해도 그 사람에게 멘션 알림이 가지 않게.
 - 결과 페이지는 `noindex` — 남의 아이디가 붙은 결과가 검색 결과에 뜨지 않게. (트위터 카드 봇은 정상적으로 읽는다)

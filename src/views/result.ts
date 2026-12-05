@@ -46,6 +46,11 @@ export function resultDescription(type: AuraType): string {
   return `[${type.name}] ${type.roast}`;
 }
 
+/** 결과 페이지 → 홈 스크린샷 영역으로 돌아가는 링크 (아이디는 미리 채워 둔다) */
+export function retryHref(username: string): string {
+  return username === ANONYMOUS_HANDLE ? '/#shot' : `/?u=${encodeURIComponent(username)}#shot`;
+}
+
 export function resultPage(p: ResultPageProps) {
   const { type, username } = p;
   const title = resultTitle(username);
@@ -59,9 +64,10 @@ export function resultPage(p: ResultPageProps) {
         ${p.evidenceLabels.map((label) => html`<span class="chip">${label}</span>`)}
       </div>`
         : ''
-      : html`<p class="mode-note">
-        아이디만 보고 낸 결과다. 바이오·트윗까지 넣으면 더 정확하게 팬다.
-        <a href="/?u=${encodeURIComponent(username === ANONYMOUS_HANDLE ? '' : username)}">텍스트 넣고 다시 맞기 →</a>
+      : // 아이디만으로 낸 결과 → 스크린샷으로 '재심' 받게 유도 (홈의 #shot 영역으로 바로 이동)
+        html`<p class="mode-note">
+        아이디만 보고 낸 결과다. 억울하면 프로필 스샷 들고 와라. 제대로 다시 팬다.
+        <a href="${retryHref(username)}">📸 스샷으로 재심 청구 →</a>
       </p>`;
 
   const body = html`
