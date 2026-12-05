@@ -1,136 +1,42 @@
-<!DOCTYPE html>
-<!--
-  AuraCheck 홈 (정적 페이지)
-  - Functions 를 거치지 않는 순수 정적 파일이라 요청 비용 0.
-  - 폼은 POST /analyze 로 제출된다 (src/app.ts). JS 가 꺼져 있어도 동작.
--->
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>AuraCheck · 트위터 프로필, 매운맛으로 털어드림</title>
-  <meta name="description" content="트위터(X) 바이오와 트윗을 붙여넣으면 100개의 매운맛 유형 중 하나로 정확하게 팹니다. AI 없음. 자비 없음.">
-  <meta name="theme-color" content="#120c0d">
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AuraCheck · 내 글에서는 어떤 아우라가 날까?</title><meta name="description" content="프로필 소개나 게시물 스크린샷에서 내 말투의 아우라를 발견해 보세요. 가입 없는 재미용 테스트.">
+<meta name="theme-color" content="#151013"><meta property="og:title" content="AuraCheck · 내 글에서는 어떤 아우라가 날까?">
+<meta property="og:description" content="프로필 소개나 게시물 스크린샷에서 내 말투의 아우라를 발견해 보세요. 가입 없는 재미용 테스트."><meta property="og:site_name" content="AuraCheck"><meta property="og:type" content="website">
 
-  <!-- Open Graph / Twitter 카드 (홈 공유용) -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="AuraCheck">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="AuraCheck · 트위터 프로필, 매운맛으로 털어드림">
-  <meta property="og:description" content="바이오랑 트윗 몇 개면 충분하다. 100개 매운맛 유형 중 너는 뭘까?">
-  <!-- 트위터 카드는 og:image 가 절대 URL 이어야 한다. 배포 도메인이 다르면 아래 2곳(og:image, twitter:image)을 바꿀 것. -->
-  <meta property="og:url" content="https://auracheck.pages.dev/">
-  <meta property="og:image" content="https://auracheck.pages.dev/og/default.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="AuraCheck · 트위터 프로필, 매운맛으로 털어드림">
-  <meta name="twitter:description" content="바이오랑 트윗 몇 개면 충분하다. 100개 매운맛 유형 중 너는 뭘까?">
-  <meta name="twitter:image" content="https://auracheck.pages.dev/og/default.png">
-
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/style.css">
-
-  <!-- [광고] AdSense 사용 시 아래 주석을 풀고 ca-pub 값을 교체
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
-  -->
-</head>
-<body>
-  <header class="site-header">
-    <a class="logo" href="/" aria-label="AuraCheck 홈">Aura<span>Check</span><i aria-hidden="true">🌶️</i></a>
-  </header>
-
-  <main class="container">
-    <section class="hero">
-      <h1>트위터 프로필,<br><span class="spicy">매운맛</span>으로 털어드림</h1>
-      <p class="lede">AI 없음. 자비 없음. 프로필 스샷 한 장이면 100개 유형 중 하나로 정확하게 팬다.</p>
-    </section>
-
-    <form class="form card" action="/analyze" method="post" data-analyze-form novalidate>
-      <div class="field">
-        <label for="username">트위터 아이디</label>
-        <div class="input-at">
-          <input id="username" name="username" type="text" inputmode="url" autocomplete="off" autocapitalize="off"
-            spellcheck="false" maxlength="100" placeholder="username 또는 x.com/username">
-        </div>
-      </div>
-
-      <div class="divider">정확하게 털리고 싶으면</div>
-
-      <!--
-        스크린샷 업로드 (JS 가 켜져 있을 때만 보임)
-        사진은 서버로 안 올라간다. assets/ocr.js 가 브라우저 안에서 글자를 읽어 아래 칸에 채운다.
-      -->
-      <div class="shot" id="shot" data-shot hidden>
-        <input type="file" accept="image/*" multiple hidden data-shot-input>
-        <button type="button" class="btn btn--shot" data-shot-button>
-          <span aria-hidden="true">📸</span> 프로필·트윗 스크린샷 올리기
-        </button>
-        <p class="hint">프로필 화면, 트윗 화면 캡처 1~5장. 사진은 서버로 안 올라가고 폰 안에서만 글자를 읽는다.</p>
-        <div class="shot__status" data-shot-status role="status" aria-live="polite" hidden>
-          <div class="progress" aria-hidden="true"><span data-shot-bar></span></div>
-          <p data-shot-text></p>
-        </div>
-      </div>
-
-      <details class="manual" data-manual>
-        <summary>직접 붙여넣기 <small>· 스샷에서 읽은 글도 여기서 확인·수정</small></summary>
-        <div class="manual__body">
-          <div class="field">
-            <label for="bio">바이오 <small>(프로필 소개글)</small></label>
-            <textarea id="bio" name="bio" rows="3" maxlength="1000"
-              placeholder="예) 스타트업 대표 | 前 대기업 | 강연·협업 문의는 DM"></textarea>
-          </div>
-
-          <div class="field">
-            <label for="tweets">최근 트윗 <small>(많을수록 정확)</small></label>
-            <textarea id="tweets" name="tweets" rows="7" maxlength="8000"
-              placeholder="트윗을 그대로 붙여넣어. 트윗 사이엔 빈 줄 하나.&#10;&#10;오늘도 1% 성장했다 🔥&#10;&#10;RT @someone: 이거 진짜 꿀팁임"></textarea>
-            <p class="hint">RT·답글도 그대로 넣으면 그것까지 본다.</p>
-          </div>
-        </div>
-      </details>
-
-      <p class="form-error" data-error role="alert" hidden></p>
-
-      <button class="btn btn--primary" type="submit" data-label="분석하기 🌶️">분석하기 🌶️</button>
-      <p class="privacy">아이디만 넣으면 첫인상 판정, 스샷·텍스트까지 넣으면 정밀 판정.<br>입력한 텍스트와 사진은 저장하지 않는다. 결과 링크에는 유형 번호만 남는다.</p>
-    </form>
-
-    <section class="teaser" aria-label="유형 미리보기">
-      <h2>100개 유형 중 몇 개만 보여주면</h2>
-      <div class="signals" style="justify-content:flex-start">
-        <span class="chip">관심병 초기 증상</span>
-        <span class="chip">자기어필 장인</span>
-        <span class="chip">철학적인 척하는 사람</span>
-        <span class="chip">답장을 안 하는 게 캐릭터인 타입</span>
-        <span class="chip">리트윗 전문</span>
-        <span class="chip">은근한 선민의식</span>
-        <span class="chip">남의 세계에 기생하는 타입</span>
-        <span class="chip">+ 93개 더</span>
-      </div>
-    </section>
-
-    <!--
-      [광고] 홈 하단 광고 자리 (선택)
-      AdSense 사용 시 아래 aside 내용을 다음으로 교체:
-      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX"
-           data-ad-format="auto" data-full-width-responsive="true"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    -->
-    <aside class="ad ad--placeholder" data-ad-key="home-bottom" aria-label="광고 영역">
-      <span class="ad__tag">AD</span>
-      <strong>광고 영역</strong>
-      <small>home-bottom · 반응형 · 권장 728×90 / 320×100</small>
-    </aside>
-  </main>
-
-  <footer class="site-footer">
-    <p>재미로 보는 결과다. 진지하게 받아들이면 그게 더 매운 거다.</p>
-    <p>AI 없이 규칙 기반으로 분석하며, 입력한 텍스트는 저장하지 않습니다.</p>
-    <p>© AuraCheck</p>
-  </footer>
-
-  <script src="/assets/app.js" defer></script>
-</body>
-</html>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/assets/aura.css"></head><body>
+<header class="site-header shell"><a class="logo" href="/" aria-label="AuraCheck"><span class="mark" aria-hidden="true">✦</span>Aura<span>Check</span></a><nav class="languages" aria-label="Language"><a href="/" lang="ko" aria-current="page">한국어</a><a href="/en/" lang="en" aria-current="false">EN</a><a href="/ja/" lang="ja" aria-current="false">日本語</a></nav></header>
+<main class="container home-shell" id="main">
+<section class="hero" aria-labelledby="hero-title"><div class="hero-copy">
+<p class="eyebrow">THE POSTING STYLE LAB <span>VOL. 01</span></p>
+<h1 id="hero-title">내 글에서는 <em>어떤 아우라가</em> 날까?</h1><p class="lede">올린 글에서 자주 보이는 표현으로 100가지 말투 카드 중 하나를 골라줘. 맞으면 웃고, 억울하면 재심.</p>
+</div><div class="hero-stamp" aria-hidden="true"><span>✷</span><small>AURA / 100</small></div></section>
+<div class="home-grid">
+<section class="card input-card" aria-labelledby="entry-title">
+<p class="eyebrow step">01 / 글로 확인</p>
+<h2 id="entry-title">글로 아우라 확인</h2><p class="hint">공개해도 괜찮은 내 글을 넣어줘.</p>
+<form action="/analyze" method="post" data-form="text">
+<input type="hidden" name="mode" value="text"><input type="hidden" name="lang" value="ko">
+<div id="shot" class="shot" data-shot hidden><input type="file" accept="image/*" multiple data-file hidden>
+<button type="button" class="btn btn--ghost" data-pick><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M3 12v1h10v-1"/></svg> 스크린샷 고르기</button>
+<p class="hint">한국어·영어 캡처 1–5장. 사진은 올리지 않고 이 기기에서 글자만 읽어.</p><p class="hint" data-status role="status" hidden></p></div>
+<details class="manual" data-manual open><summary>직접 입력하거나 읽은 글 확인</summary>
+<div class="field-stack"><label for="bio">프로필 소개</label><textarea id="bio" name="bio" maxlength="1000" rows="2" placeholder="예: 좋아하는 걸 기록합니다. 가끔 긴 글을 써요."></textarea>
+<label for="tweets">게시물</label><textarea id="tweets" name="tweets" maxlength="8000" rows="4" placeholder="게시물 사이에 빈 줄을 넣어줘."></textarea></div>
+</details>
+<p class="form-error" role="alert" hidden data-error></p>
+<button class="btn btn--primary block" type="submit">내 아우라 확인하기 <svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg></button>
+<p class="hint privacy">사진은 기기 안에서 읽고, 제출한 글만 서버로 보내 분석해. 공유 카드에 닉네임·원문은 들어가지 않아.</p>
+</form></section>
+<aside class="side-stack"><section class="card sampler"><p class="eyebrow step">FIELD NOTES / 100</p><h2>이런 카드가 나올 수 있어</h2>
+<ul><li><a href="/result/card?t=4"><span>04</span>자기어필 장인<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg></a></li><li><a href="/result/card?t=21"><span>21</span>리트윗 전문<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg></a></li><li><a href="/result/card?t=23"><span>23</span>댓글 전사<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg></a></li></ul>
+</section><details class="card draw-card"><summary><span class="eyebrow step">02 / DRAW</span><strong>글 없이 닉네임으로만 뽑기</strong></summary>
+<p class="hint">계정 조회나 실제 글 분석은 아니야. 같은 닉네임이면 같은 카드가 나와.</p>
+<form action="/analyze" method="post" data-form="draw"><input type="hidden" name="mode" value="draw"><input type="hidden" name="lang" value="ko">
+<label for="nickname">닉네임</label><input type="text" id="nickname" name="nickname" maxlength="64" autocomplete="off" required>
+<p class="form-error" role="alert" hidden data-error></p><button class="btn btn--ghost block" type="submit">재미로 한 장 뽑기</button></form>
+</details></aside></div>
+</main>
+<footer class="site-footer shell"><span>© AuraCheck</span><span>말투를 소재로 한 오락용 테스트입니다. 성격을 진단하지 않습니다.</span></footer>
+<script type="application/json" id="aura-ui">{"uploadError":"사진을 읽지 못했어. 텍스트를 직접 붙여넣어도 돼.","uploadBusy":"사진에서 글 읽는 중","uploadDone":"읽은 글을 아래에 채웠어. 틀린 글자를 고친 뒤 분석해줘.","emptyText":"소개나 게시물을 하나 이상 넣어줘.","emptyNickname":"닉네임을 적어줘.","submitting":"카드 만드는 중…"}</script>
+<script src="/assets/aura.js" defer></script></body></html>

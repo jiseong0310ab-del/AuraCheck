@@ -1,156 +1,96 @@
-/**
- * AuraCheck 서버 (Hono)
- *
- * Cloudflare Pages Functions 로 실행된다 (functions/[[path]].ts 가 이 앱을 연결).
- * 정적 파일(홈, CSS, JS, 이미지)은 Pages 가 직접 서빙하고, 아래 경로만 여기로 온다.
- * (public/_routes.json 에서 지정 → 무료 플랜의 Functions 호출 수를 아낀다)
- *
- *   POST /analyze           폼 제출 → 분석 → 결과 페이지로 303 리다이렉트 (JS 없어도 동작)
- *   POST /api/analyze       같은 분석을 JSON 으로 (나중에 SPA/앱에서 쓰기 용)
- *   GET  /result/:username  결과 페이지 (동적 OG 메타태그 포함)
- */
 import { Hono } from 'hono';
 import { SITE, USE_TYPE_OG_IMAGES } from './config';
+import { localizedSignalLabel } from './data/global-signals';
 import { getTypeById } from './data/types';
+import { localizeType } from './data/type-locales';
 import type { Env } from './env';
 import { analyze, evidenceLabels, typeIdFromUsername, MAX_BIO_LENGTH, MAX_TWEETS_LENGTH } from './lib/analyzer';
-import { buildResultPath, parseResultParams } from './lib/result-url';
+import { asLocale, homePath, LOCALES, type Locale } from './lib/locale';
+import { cardPath, parseResultParams } from './lib/result-url';
 import { buildTweetIntentUrl } from './lib/share';
 import { ANONYMOUS_HANDLE, normalizeUsername } from './lib/username';
 import { getAdsConfig } from './views/ads';
 import { resultPage } from './views/result';
 
 const app = new Hono<{ Bindings: Env }>();
-
-// ─────────────────────────────────────────────────────────────
-// 공통 응답 헤더
-// ─────────────────────────────────────────────────────────────
+const labelsFor = (keys: Parameters<typeof evidenceLabels>[0], locale: Locale) =>
+  locale === 'ko' ? evidenceLabels(keys) : keys.map(k => localizedSignalLabel(k, locale));
 app.use('*', async (c, next) => {
   await next();
   c.header('X-Content-Type-Options', 'nosniff');
-  c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+  c.header('Referrer-Policy', 'no-referrer');
 });
-
-// ─────────────────────────────────────────────────────────────
-// 입력 검증
-// ─────────────────────────────────────────────────────────────
-type InputError = 'empty' | 'invalid_username';
-
-interface ValidInput {
-  username: string;
-  bio: string;
-  tweets: string;
-}
-
-function readInput(raw: { username?: unknown; bio?: unknown; tweets?: unknown }): ValidInput | { error: InputError } {
-  const str = (v: unknown) => (typeof v === 'string' ? v : '');
-  const usernameRaw = str(raw.username).trim();
-  const bio = str(raw.bio).slice(0, MAX_BIO_LENGTH);
-  const tweets = str(raw.tweets).slice(0, MAX_TWEETS_LENGTH);
-  const hasText = bio.trim().length > 0 || tweets.trim().length > 0;
-
-  if (!usernameRaw && !hasText) return { error: 'empty' };
-
-  if (usernameRaw) {
-    const username = normalizeUsername(usernameRaw);
-    if (!username) return { error: 'invalid_username' };
-    return { username, bio, tweets };
+type Raw = { username?: unknown; nickname?: unknown; bio?: unknown; tweets?: unknown; mode?: unknown; lang?: unknown };
+type InputError = 'empty' | 'empty_text' | 'empty_nickname' | 'invalid_username';
+function readInput(raw: Raw) {
+  const str = (v: unknown) => typeof v === 'string' ? v : '';
+  const bio = str(raw.bio).trim().slice(0, MAX_BIO_LENGTH);
+  const tweets = str(raw.tweets).trim().slice(0, MAX_TWEETS_LENGTH);
+  const oldName = str(raw.username).trim();
+  const locale = asLocale(raw.lang);
+  const error = (error: InputError) => ({ error, locale });
+  if (raw.mode === 'text' || bio || tweets) {
+    if (!bio && !tweets) return error('empty_text');
+    return { username: ANONYMOUS_HANDLE, bio, tweets, locale } as const;
   }
-  // 아이디 없이 텍스트만 넣은 경우
-  return { username: ANONYMOUS_HANDLE, bio, tweets };
+  if (raw.mode === 'draw') {
+    const name = str(raw.nickname).trim().normalize('NFKC').slice(0, 64);
+    if (!name) return error('empty_nickname');
+    return { username: name, locale } as const;
+  }
+  if (!oldName) return error('empty');
+  const username = normalizeUsername(oldName);
+  if (!username) return error('invalid_username');
+  return { username, locale } as const;
 }
 
-// ─────────────────────────────────────────────────────────────
-// POST /analyze — HTML 폼 제출
-// ─────────────────────────────────────────────────────────────
 app.post('/analyze', async (c) => {
-  const body = await c.req.parseBody();
-  const input = readInput(body);
-  if ('error' in input) {
-    return c.redirect(`/?error=${input.error}`, 303);
-  }
-  const result = analyze(input);
-  // 303: 새로고침해도 폼이 다시 제출되지 않게 (POST → GET)
-  return c.redirect(buildResultPath(input.username, result), 303);
+  const input = readInput(await c.req.parseBody());
+  if ('error' in input) return c.redirect(homePath(input.locale) + '?error=' + input.error, 303);
+  const r = analyze(input);
+  return c.redirect(cardPath(r.typeId, r.mode, input.locale, r.evidence), 303);
 });
 
-// ─────────────────────────────────────────────────────────────
-// POST /api/analyze — JSON API
-//   요청: { "username": "...", "bio": "...", "tweets": "..." }
-// ─────────────────────────────────────────────────────────────
 app.post('/api/analyze', async (c) => {
-  let json: Record<string, unknown>;
-  try {
-    json = await c.req.json();
-  } catch {
-    return c.json({ ok: false, error: 'invalid_json' }, 400);
-  }
-  const input = readInput(json ?? {});
+  let data: unknown;
+  try { data = await c.req.json(); } catch { return c.json({ ok: false, error: 'invalid_json' }, 400); }
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) return c.json({ ok: false, error: 'invalid_json' }, 400);
+  const input = readInput(data);
   if ('error' in input) return c.json({ ok: false, error: input.error }, 400);
-
-  const result = analyze(input);
-  const type = getTypeById(result.typeId)!;
-  const origin = new URL(c.req.url).origin;
-
-  return c.json({
-    ok: true,
-    username: input.username,
-    mode: result.mode,
-    type: {
-      id: type.id,
-      name: type.name,
-      roast: type.roast,
-      strength: type.strength,
-      weakness: type.weakness,
-    },
-    evidence: evidenceLabels(result.evidence),
-    url: origin + buildResultPath(input.username, result),
-    ranking: result.ranking,
-  });
+  const r = analyze(input);
+  const type = localizeType(getTypeById(r.typeId)!, input.locale);
+  return c.json({ ok: true, mode: r.mode, type, evidence: labelsFor(r.evidence, input.locale),
+    url: new URL(cardPath(r.typeId, r.mode, input.locale), c.req.url).href, ranking: r.ranking });
 });
 
-// ─────────────────────────────────────────────────────────────
-// GET /result/:username — 결과 페이지
-// ─────────────────────────────────────────────────────────────
+app.get('/result/card', (c) => {
+  const locale = asLocale(c.req.query('lang'));
+  const { typeId, evidence } = parseResultParams(c.req.query('t'), c.req.query('e'));
+  if (!typeId) return c.redirect(homePath(locale), 302);
+  const mode = c.req.query('m') === 'draw' ? 'username' : 'text';
+  const type = localizeType(getTypeById(typeId)!, locale);
+  const url = new URL(c.req.url);
+  const link = (lang: Locale) => new URL(cardPath(typeId, mode, lang), url.origin).href;
+  const canonicalUrl = link(locale);
+  const alternates = Object.fromEntries(LOCALES.map(l => [l, new URL(cardPath(typeId, mode, l, evidence), url.origin).href])) as Record<Locale, string>;
+  const ogImage = url.origin + (USE_TYPE_OG_IMAGES ? `/og/types/${typeId}.png` : SITE.defaultOgImage);
+  const labels = mode === 'text' ? labelsFor(evidence, locale) : [];
+  c.header('Cache-Control', evidence.length ? 'private, no-store' : 'public, max-age=120');
+  return c.html(resultPage({ type, locale, mode, evidenceLabels: labels,
+    canonicalUrl, alternates, ogImage, tweetIntentUrl: buildTweetIntentUrl(type, canonicalUrl, locale), ads: getAdsConfig(c.env) }));
+});
+
+// Preserve earlier links but never show or re-share their account identifiers.
 app.get('/result/:username', (c) => {
   const username = normalizeUsername(c.req.param('username'));
-  if (!username) return c.redirect('/?error=invalid_username', 302);
-
-  // ?t= 가 유효하면 텍스트 분석 결과, 아니면 아이디 해시로 결정
-  const parsed = parseResultParams(c.req.query('t'), c.req.query('e'));
-  const mode = parsed.typeId ? 'text' : 'username';
-  const typeId = parsed.typeId ?? typeIdFromUsername(username);
-  const type = getTypeById(typeId)!;
-
-  // 절대 URL (pages.dev 든 커스텀 도메인이든 요청 들어온 도메인 기준)
-  const origin = new URL(c.req.url).origin;
-  const canonicalUrl =
-    origin + buildResultPath(username, { typeId, evidence: parsed.evidence, mode });
-  const ogImage = origin + (USE_TYPE_OG_IMAGES ? `/og/types/${typeId}.png` : SITE.defaultOgImage);
-
-  // 결과는 URL 만으로 결정되므로 캐시해도 안전하다
-  c.header('Cache-Control', 'public, max-age=600');
-
-  return c.html(
-    resultPage({
-      type,
-      username,
-      mode,
-      evidenceLabels: evidenceLabels(parsed.evidence),
-      canonicalUrl,
-      ogImage,
-      tweetIntentUrl: buildTweetIntentUrl(type, canonicalUrl),
-      ads: getAdsConfig(c.env),
-    }),
-  );
+  const locale = asLocale(c.req.query('lang'));
+  if (!username) return c.redirect(homePath(locale), 302);
+  const { typeId } = parseResultParams(c.req.query('t'), undefined);
+  return c.redirect(cardPath(typeId ?? typeIdFromUsername(username), typeId ? 'text' : 'username', locale), 302);
 });
-
-// '/result' 만 치고 들어온 경우 등
 app.notFound((c) => c.redirect('/', 302));
-
 app.onError((err, c) => {
-  console.error('[AuraCheck] unhandled error', err);
-  return c.text('서버가 잠깐 매운맛을 못 견뎠다. 잠시 후 다시 시도해줘.', 500);
+  console.error('[AuraCheck] request failed:', err.name);
+  return c.text('AuraCheck could not load this result. Please try again.', 500);
 });
-
 export default app;
