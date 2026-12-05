@@ -1,0 +1,4 @@
+# 결과 페이지(/result/*)는 페이지 안의 <meta name="robots" content="noindex"> 로 색인만 막는다.
+# 여기서 Disallow 하면 트위터 카드 봇(Twitterbot)도 못 들어와서 미리보기가 깨지니 막지 말 것.
+User-agent: *
+Allow: /

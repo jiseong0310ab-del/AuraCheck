@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!--
+  AuraCheck 홈 (정적 페이지)
+  - Functions 를 거치지 않는 순수 정적 파일이라 요청 비용 0.
+  - 폼은 POST /analyze 로 제출된다 (src/app.ts). JS 가 꺼져 있어도 동작.
+-->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AuraCheck · 트위터 프로필, 매운맛으로 털어드림</title>
+  <meta name="description" content="트위터(X) 바이오와 트윗을 붙여넣으면 100개의 매운맛 유형 중 하나로 정확하게 팹니다. AI 없음. 자비 없음.">
+  <meta name="theme-color" content="#120c0d">
+
+  <!-- Open Graph / Twitter 카드 (홈 공유용) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AuraCheck">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="AuraCheck · 트위터 프로필, 매운맛으로 털어드림">
+  <meta property="og:description" content="바이오랑 트윗 몇 개면 충분하다. 100개 매운맛 유형 중 너는 뭘까?">
+  <!-- 트위터 카드는 og:image 가 절대 URL 이어야 한다. 배포 도메인이 다르면 아래 2곳(og:image, twitter:image)을 바꿀 것. -->
+  <meta property="og:url" content="https://auracheck.pages.dev/">
+  <meta property="og:image" content="https://auracheck.pages.dev/og/default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AuraCheck · 트위터 프로필, 매운맛으로 털어드림">
+  <meta name="twitter:description" content="바이오랑 트윗 몇 개면 충분하다. 100개 매운맛 유형 중 너는 뭘까?">
+  <meta name="twitter:image" content="https://auracheck.pages.dev/og/default.png">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+
+  <!-- [광고] AdSense 사용 시 아래 주석을 풀고 ca-pub 값을 교체
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/" aria-label="AuraCheck 홈">Aura<span>Check</span><i aria-hidden="true">🌶️</i></a>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>트위터 프로필,<br><span class="spicy">매운맛</span>으로 털어드림</h1>
+      <p class="lede">AI 없음. 자비 없음. 바이오랑 트윗 몇 개만 붙여넣으면 100개 유형 중 하나로 정확하게 팬다.</p>
+    </section>
+
+    <form class="form card" action="/analyze" method="post" data-analyze-form novalidate>
+      <div class="field">
+        <label for="username">트위터 아이디</label>
+        <div class="input-at">
+          <input id="username" name="username" type="text" inputmode="url" autocomplete="off" autocapitalize="off"
+            spellcheck="false" maxlength="100" placeholder="username 또는 x.com/username">
+        </div>
+      </div>
+
+      <div class="divider">그리고 / 또는</div>
+
+      <div class="field">
+        <label for="bio">바이오 <small>(프로필 소개글)</small></label>
+        <textarea id="bio" name="bio" rows="3" maxlength="1000"
+          placeholder="예) 스타트업 대표 | 前 대기업 | 강연·협업 문의는 DM"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="tweets">최근 트윗 <small>(많을수록 정확)</small></label>
+        <textarea id="tweets" name="tweets" rows="7" maxlength="8000"
+          placeholder="트윗을 그대로 붙여넣어. 트윗 사이엔 빈 줄 하나.&#10;&#10;오늘도 1% 성장했다 🔥&#10;&#10;RT @someone: 이거 진짜 꿀팁임"></textarea>
+        <p class="hint">RT·답글도 그대로 넣으면 그것까지 본다. 아이디만 넣어도 되지만, 텍스트를 넣어야 진짜 맵다.</p>
+      </div>
+
+      <p class="form-error" data-error role="alert" hidden></p>
+
+      <button class="btn btn--primary" type="submit" data-label="분석하기 🌶️">분석하기 🌶️</button>
+      <p class="privacy">입력한 텍스트는 저장하지 않는다. 결과 링크에는 유형 번호만 남는다.</p>
+    </form>
+
+    <section class="teaser" aria-label="유형 미리보기">
+      <h2>100개 유형 중 몇 개만 보여주면</h2>
+      <div class="signals" style="justify-content:flex-start">
+        <span class="chip">관심병 초기 증상</span>
+        <span class="chip">자기어필 장인</span>
+        <span class="chip">철학적인 척하는 사람</span>
+        <span class="chip">답장을 안 하는 게 캐릭터인 타입</span>
+        <span class="chip">리트윗 전문</span>
+        <span class="chip">은근한 선민의식</span>
+        <span class="chip">남의 세계에 기생하는 타입</span>
+        <span class="chip">+ 93개 더</span>
+      </div>
+    </section>
+
+    <!--
+      [광고] 홈 하단 광고 자리 (선택)
+      AdSense 사용 시 아래 aside 내용을 다음으로 교체:
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX"
+           data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+    <aside class="ad ad--placeholder" data-ad-key="home-bottom" aria-label="광고 영역">
+      <span class="ad__tag">AD</span>
+      <strong>광고 영역</strong>
+      <small>home-bottom · 반응형 · 권장 728×90 / 320×100</small>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <p>재미로 보는 결과다. 진지하게 받아들이면 그게 더 매운 거다.</p>
+    <p>AI 없이 규칙 기반으로 분석하며, 입력한 텍스트는 저장하지 않습니다.</p>
+    <p>© AuraCheck</p>
+  </footer>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# AdSense 승인 후, AdSense 가 알려주는 한 줄을 아래에 붙여넣는다. 예:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

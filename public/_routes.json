@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "Functions(서버 코드)는 이 경로들에서만 실행된다. 나머지는 정적 파일로 무료 서빙.",
+  "include": ["/analyze", "/api/*", "/result/*"],
+  "exclude": []
+}

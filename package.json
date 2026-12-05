@@ -1,0 +1,28 @@
+{
+  "name": "auracheck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AuraCheck - 트위터(X) 프로필 매운맛 유형 분석 (Cloudflare Pages + Functions + Hono)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "deploy": "wrangler pages deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "npm run typecheck && npm run test",
+    "og": "esbuild scripts/generate-og.ts --bundle --platform=node --format=esm --external:playwright --outfile=node_modules/.cache/auracheck/generate-og.mjs --log-level=warning && node node_modules/.cache/auracheck/generate-og.mjs"
+  },
+  "dependencies": {
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

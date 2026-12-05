@@ -1,0 +1,14 @@
+# Cloudflare Pages 설정
+# - 정적 파일: ./public
+# - 서버 코드: ./functions (Pages Functions, Hono 앱을 연결)
+# 로컬 실행: npm run dev   /   배포: npm run deploy
+name = "auracheck"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-01"
+
+# 광고 설정 같은 환경 변수는 여기 [vars] 에 넣거나 Cloudflare 대시보드에서 설정한다.
+# (src/env.ts 참고) 예:
+# [vars]
+# ADSENSE_CLIENT = "ca-pub-XXXXXXXXXXXXXXXX"
+# ADSENSE_SLOT_RESULT_MIDDLE = "XXXXXXXXXX"
+# ADSENSE_SLOT_RESULT_BOTTOM = "XXXXXXXXXX"
