@@ -4,7 +4,7 @@ import { localizedSignalLabel } from './data/global-signals';
 import { getTypeById } from './data/types';
 import { localizeType } from './data/type-locales';
 import type { Env } from './env';
-import { evidenceLabels, typeIdFromUsername, MAX_BIO_LENGTH, MAX_TWEETS_LENGTH } from './lib/analyzer';
+import { evidenceLabels, secondaryAura, typeIdFromUsername, MAX_BIO_LENGTH, MAX_TWEETS_LENGTH } from './lib/analyzer';
 import { resolveAnalysis } from './lib/assist/router';
 import { recordAnalysis, recordResultEvent } from './lib/metrics';
 import { asLocale, homePath, LOCALES, type Locale } from './lib/locale';
@@ -53,11 +53,40 @@ function readInput(raw: Raw) {
 }
 
 app.post('/analyze', async (c) => {
-  const input = readInput(await c.req.parseBody());
+  const raw = await c.req.parseBody();
+  const input = readInput(raw);
   if ('error' in input) return c.redirect(homePath(input.locale) + '?error=' + input.error, 303);
   // 자체 엔진이 항상 먼저 판정한다. Gemini Assist 는 기본 OFF 이며 어떤 실패도 엔진 결과로 이어진다.
   const { result: r, assist } = await resolveAnalysis(input, c.env);
   recordAnalysis(c.env, input.locale, r, assist);
+  if (raw.view === 'personal' && r.mode === 'text') {
+    const locale = input.locale;
+    const origin = new URL(c.req.url).origin;
+    const type = localizeType(getTypeById(r.typeId)!, locale);
+    const link = (lang: Locale) => new URL(cardPath(r.typeId, 'text', lang), origin).href;
+    const canonicalUrl = link(locale);
+    const secondary = secondaryAura(r);
+    const frameOrigin = origin === AD_PARENT_ORIGIN ? AD_FRAME_ORIGIN : '';
+    const units = adsterraUnits(c.env);
+    c.header('Cache-Control', 'private, no-store');
+    return c.html(resultPage({
+      type, locale, mode: 'text', canonicalUrl, ogImage: origin + `/og/types/${r.typeId}.jpg`,
+      alternates: Object.fromEntries(LOCALES.map(lang => [lang, link(lang)])) as Record<Locale,string>,
+      tweetIntentUrl: buildTweetIntentUrl(type, canonicalUrl, locale),
+      evidenceLabels: labelsFor(r.evidence, locale),
+      personal: {
+        lowInformation: r.detail?.sufficiency === 'low',
+        signals: labelsFor((r.detail?.signals ?? []).filter(signal => !r.evidence.includes(signal)).slice(0, 3), locale),
+        secondary: secondary && {
+          type: localizeType(getTypeById(secondary.typeId)!, locale),
+          reason: labelsFor([secondary.signal], locale)[0]!,
+        },
+      },
+      ads: getAdsConfig(undefined), adFrameOrigin: frameOrigin,
+      adsterra: Boolean(frameOrigin && (units.bannerKey || units.bannerHtml)),
+      socialBar: Boolean(frameOrigin && units.socialBar), popunder: '', metrics: c.env?.AURA_METRICS === 'log',
+    }));
+  }
   return c.redirect(cardPath(r.typeId, r.mode, input.locale, r.evidence), 303);
 });
 

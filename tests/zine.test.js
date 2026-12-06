@@ -55,7 +55,7 @@ it('ships the bureau cover and uses the new artwork in featured specimens', () =
   expect(readFileSync('public/assets/zine/internet-subject.svg', 'utf8')).toContain('STILL ONLINE');
   for (const path of ['public/index.html', 'public/en/index.html', 'public/ja/index.html']) {
     const html = readFileSync(path, 'utf8');
-    expect(html).toContain('href="#entry-title"');
+    expect(html.indexOf('data-pick')).toBeLessThan(html.indexOf('class="hero-art"'));
     expect(html).toContain('internet-subject.svg');
     // Lists use small content-hashed thumbnails of the same artwork (originals stay for result pages and PNG cards).
     for (const id of [3, 4, 7, 12, 21]) {

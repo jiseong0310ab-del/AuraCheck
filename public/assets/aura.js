@@ -157,75 +157,138 @@
     const pick = area.querySelector('[data-pick]');
     const status = area.querySelector('[data-status]');
     const language = area.querySelector('[data-ocr-language]');
+    const retry = area.querySelector('[data-ocr-retry]');
+    if (!retry || !copy.scan) continue; // An earlier cached HTML shell still supports manual entry.
+    const retryButton = retry.querySelector('[data-retry-scan]');
     const cancel = area.querySelector('[data-cancel-scan]');
+    const conflict = f.querySelector('[data-ocr-conflict]');
+    const extractedField = conflict.querySelector('textarea');
     let scan = null;
-    if (typeof createImageBitmap !== 'function' || typeof Worker !== 'function' || typeof WebAssembly !== 'object') continue;
+    let retryFiles = [];
+    let pending = null;
+    let generatedDraft;
+    const currentDraft = () => JSON.stringify([f.elements.bio.value, f.elements.tweets.value]);
+    const hasUserDraft = () => hasDraft() && !hasExample() && currentDraft() !== generatedDraft;
+    if (typeof Worker !== 'function' || typeof WebAssembly !== 'object') continue;
     area.hidden = false;
     manual.open = Boolean(error);
-    async function read(files) {
+
+    const setScanText = value => {
+      status.hidden = false;
+      if (status.textContent !== value) status.textContent = value;
+    };
+    const insert = ({ bio, tweets }) => {
+      const existingBio = f.elements.bio;
+      const posts = f.elements.tweets;
+      if (hasExample()) posts.value = '';
+      const key = value => value.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+      const carryBio = existingBio.value.trim() && key(existingBio.value) !== key(bio) ? bio : '';
+      if (bio && !existingBio.value.trim()) existingBio.value = bio.slice(0, existingBio.maxLength);
+      const existing = posts.value.trim();
+      const seen = new Set(existing.split(/\n\s*\n/).map(key));
+      const next = [carryBio, ...tweets.split(/\n\s*\n/)].filter(line => {
+        const normalized = key(line);
+        if (!normalized || seen.has(normalized)) return false;
+        seen.add(normalized);
+        return true;
+      });
+      if (next.length) posts.value = [existing, ...next].filter(Boolean).join('\n\n').slice(0, posts.maxLength);
+      refreshSample();
+      showError('');
+    };
+    conflict.querySelector('button').addEventListener('click', () => {
+      if (!pending || scan) return;
+      insert(pending);
+      pending = null;
+      conflict.hidden = true;
+      extractedField.value = '';
+      manual.open = true;
+      f.elements.tweets.focus();
+    });
+
+    async function read(files, manualLanguage) {
       if (f.dataset.busy) return;
       const chosen = Array.from(files).filter(file => file.type.startsWith('image/') || (!file.type && /\.(?:png|jpe?g|webp|gif|avif|heic|heif)$/i.test(file.name)));
       if (!chosen.length || chosen.length > 5) {
-        status.hidden = false;
-        status.textContent = chosen.length > 5 ? copy.uploadRefused : copy.uploadError;
+        setScanText(chosen.length > 5 ? copy.uploadRefused : copy.uploadError);
         picker.value = '';
         return;
       }
-      f.dataset.busy = 'ocr';
+      retryFiles = chosen;
       const controller = new AbortController();
       scan = controller;
       const { signal } = controller;
-      pick.disabled = language.disabled = submit.disabled = true;
-      status.hidden = cancel.hidden = false;
-      status.textContent = copy.uploadBusy;
+      const existingDraft = hasUserDraft();
+      f.dataset.busy = 'ocr';
+      document.body.dataset.ocrActive = '';
+      pick.disabled = language.disabled = submit.disabled = retryButton.disabled = true;
+      retry.hidden = true;
+      cancel.hidden = false;
+      setScanText(copy.scan.preparing);
       if (sample) sample.disabled = true;
-      let announced = 0;
+      let autoSubmit = false;
       try {
         const ocr = await untilAborted(import('/assets/ocr.js'), signal);
-        const result = await ocr.readScreenshots(chosen, ({progress}) => {
-          const step = Math.floor(progress * 4);
-          if (step <= announced) return;
-          announced = step;
-          status.textContent = copy.uploadBusy + ' · ' + step * 25 + '%';
-        }, language.value, signal);
+        const result = await ocr.readScreenshots(chosen, ({stage, current, total}) => {
+          const label = copy.scan[stage];
+          if (label) setScanText(total > 1 ? label + ' · ' + current + '/' + total : label);
+        }, locale, signal, { language: manualLanguage });
         if (signal.aborted) return;
-        manual.open = true;
-        if ((result.bio + result.tweets).replace(/\s/g, '').length < 2) throw new Error('insufficient OCR text');
-        const bio = f.elements.bio;
-        const posts = f.elements.tweets;
-        if (hasExample()) posts.value = '';
-        const extracted = result.bio.trim();
-        const supplied = bio.value.trim();
-        if (extracted && !supplied) bio.value = extracted.slice(0, bio.maxLength);
-        const key = value => value.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
-        const existing = posts.value.trim();
-        const seen = new Set(existing.split(/\n\s*\n/).map(key));
-        const next = [supplied && key(supplied) !== key(extracted) ? extracted : '', ...result.tweets.split(/\n\s*\n/)].filter(line => {
-          const k = key(line);
-          if (!k || seen.has(k)) return false;
-          seen.add(k); return true;
-        });
-        if (next.length) posts.value = [existing, ...next].filter(Boolean).join('\n\n').slice(0, posts.maxLength);
-        status.textContent = result.failed ? copy.uploadPartial : copy.uploadDone;
-        refreshSample();
-        showError('');
+        retry.hidden = !(result.failed || result.lowQuality);
+        if (!(result.bio + result.tweets).trim()) throw new Error('insufficient OCR text');
+        if (existingDraft || hasUserDraft()) {
+          pending = result;
+          extractedField.value = [result.bio, result.tweets].filter(Boolean).join('\n\n');
+          conflict.hidden = false;
+          manual.open = true;
+          setScanText(copy.scan.conflict);
+          return;
+        }
+        if (currentDraft() === generatedDraft) {
+          f.elements.bio.value = f.elements.tweets.value = '';
+        }
+        pending = null;
+        conflict.hidden = true;
+        extractedField.value = '';
+        insert(result);
+        generatedDraft = currentDraft();
+        if (result.review) {
+          manual.open = true;
+          setScanText(result.failed ? copy.uploadPartial : copy.scan.review);
+          return;
+        }
+        autoSubmit = true;
+        retryFiles = [];
+        setScanText(copy.submitting);
       } catch {
         manual.open = true;
-        status.textContent = signal.aborted ? copy.uploadCanceled : copy.uploadError;
+        retry.hidden = signal.aborted;
+        setScanText(signal.aborted ? copy.uploadCanceled : copy.uploadError);
       } finally {
         scan = null;
         delete f.dataset.busy;
+        delete document.body.dataset.ocrActive;
         const focusBack = document.activeElement === cancel;
         cancel.hidden = true;
-        pick.disabled = language.disabled = submit.disabled = false;
-        if (focusBack) pick.focus();
+        pick.disabled = language.disabled = submit.disabled = retryButton.disabled = false;
+        if (focusBack && !autoSubmit) pick.focus();
         picker.value = '';
         if (sample) sample.disabled = false;
+        if (autoSubmit && !signal.aborted) {
+          if (typeof f.requestSubmit === 'function') f.requestSubmit(submit);
+          else submit.click();
+        }
       }
     }
     pick.addEventListener('click', () => picker.click());
     cancel.addEventListener('click', () => scan?.abort());
+    retryButton.addEventListener('click', () => read(retryFiles, language.value));
     picker.addEventListener('change', () => read(picker.files));
+    window.addEventListener('pagehide', () => {
+      scan?.abort();
+      retryFiles = [];
+      retry.hidden = true;
+    });
     area.addEventListener('dragover', event => event.preventDefault());
     area.addEventListener('drop', event => { event.preventDefault(); read(event.dataTransfer.files); });
     document.addEventListener('paste', event => {

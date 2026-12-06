@@ -135,16 +135,32 @@ function unitAt(j: Joined, pos: number): number {
 }
 
 function weightedHits(by: ByScript, key: string, patterns: CompiledPattern[], stats: ContextStats): number {
-  let hits = 0;
+  // The same span can be found by more than one dictionary. Dedupe the span
+  // without removing matches for longer, separately curated expressions.
+  const matches = new Map<TextUnit, [number, number][]>();
   for (const p of patterns) {
-    const j = by[p.script];
-    if (!j.text) continue;
-    for (const [a, b] of matchSpans(j.text, p)) {
-      const ui = unitAt(j, a);
-      const unit = j.units[ui]!;
-      const start = j.starts[ui]!;
-      if (b - start > unit.text.length) continue;
-      const ctx = matchWeight(unit, a - start, b - start, key);
+    const joined = by[p.script];
+    if (!joined.text) continue;
+    for (const [start, end] of matchSpans(joined.text, p)) {
+      const index = unitAt(joined, start);
+      const unit = joined.units[index]!;
+      const unitStart = joined.starts[index]!;
+      if (end - unitStart > unit.text.length) continue;
+      const span: [number, number] = [start - unitStart, end - unitStart];
+      const existing = matches.get(unit);
+      if (existing) existing.push(span);
+      else matches.set(unit, [span]);
+    }
+  }
+  let hits = 0;
+  for (const [unit, spans] of matches) {
+    spans.sort(([a,b], [c,d]) => a-c || d-b);
+    let previousStart = -1, previousEnd = -1;
+    for (const [start,end] of spans) {
+      if (start === previousStart && end === previousEnd) continue;
+      previousStart = start;
+      previousEnd = end;
+      const ctx = matchWeight(unit, start, end, key);
       if (ctx.negated) stats.negated++;
       if (ctx.quoted) stats.quoted++;
       if (unit.repost) stats.reposted++;
@@ -167,7 +183,13 @@ export function splitTweets(raw: string): string[] {
   const text = raw.replace(/\r\n?/g, '\n').trim();
   if (!text) return [];
   const blocks = /\n\s*\n/.test(text) ? text.split(/\n\s*\n+/) : text.split('\n');
-  return blocks.map((s) => s.trim()).filter(Boolean);
+  const seen = new Set<string>();
+  return blocks.map(block => block.trim()).filter(block => {
+    const key = block.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ');
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 const RE_URL = /(?:https?:\/\/|www\.)[^\s<>()\[\]「」『』。、！？]+|(?<![@\p{L}\p{N}._+-])(?:[a-z0-9-]+\.)+(?:com|kr|io|me|net|co|ee|link|xyz|jp|dev|app|org|ai)\b(?:\/[^\s<>()\[\]「」『』。、！？]*)?/giu;

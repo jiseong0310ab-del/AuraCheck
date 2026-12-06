@@ -1,146 +1,263 @@
-/**
- * 스크린샷 → 글자 (브라우저 안에서만 실행)
- *
- * - 사진은 서버로 보내지 않는다. 사용자의 폰/PC 안에서 Tesseract.js(WebAssembly)가 글자를 읽는다.
- * - 엔진/언어 데이터는 우리 사이트(/vendor/tesseract)에서 받는다. 선택한 언어만 내려받고, 이후에는 캐시를 사용한다.
- * - 이 파일은 사용자가 "스크린샷 올리기"를 눌렀을 때만 불러온다 (첫 화면 로딩에 영향 없음).
- */
-import Tesseract from '/vendor/tesseract/tesseract.esm.min.js';
-import { parseOcrPages } from '/assets/ocr-text.js';
+import { classifyLine, parseOcrPages } from '/assets/ocr-text.js';
 
-const VENDOR = new URL('/vendor/tesseract', location.origin).href;
+const LANGUAGES = { ko: ['kor', 'eng'], en: ['eng'], ja: ['jpn', 'eng'] };
+const SCRIPT = { ko: /[가-힣]/g, ja: /[\p{Script=Hiragana}\p{Script=Katakana}]/gu };
+const TILE_HEIGHT = 2200;
+const OVERLAP = 150;
+const LOST_HANDLE = /[(][A-Za-z0-9_]{3,15}\s*[·ㆍ・•-]\s*\d/u;
+const MAX_TILES = 12;
+let runtime;
+let active;
+let idleTimer;
+let lastReadableLanguage;
 
-/** 인식 속도와 정확도의 균형점. 이보다 크면 줄이고, 작으면 키운다. */
-const MAX_WIDTH = 1600;
-const MIN_WIDTH = 1000;
-/** 스크롤 캡처처럼 아주 긴 이미지는 픽셀 수 상한으로 줄인다 (폰 메모리 보호) */
-const MAX_PIXELS = 12_000_000;
-
-const LANGUAGES = {ko: ['kor', 'eng'], en: ['eng'], ja: ['jpn', 'eng']};
-let active = null;
+function getRuntime() {
+  runtime ??= fetch('/vendor/tesseract/version.json', { cache: 'no-cache' }).then(async response => {
+    if (!response.ok) throw new Error('OCR assets unavailable');
+    const { version } = await response.json();
+    if (!/^[a-f0-9]{12}$/.test(version)) throw new Error('Invalid OCR asset version');
+    const path = new URL('/vendor/tesseract/' + version, location.origin).href;
+    return { path, engine: (await import(path + '/tesseract.esm.min.js')).default };
+  }).catch(error => { runtime = undefined; throw error; });
+  return runtime;
+}
 
 function stopWorker(entry) {
-  if (active === entry) active = null;
-  return entry.promise.then(worker => worker.terminate()).catch(() => {});
-}
-
-function getWorker(locale, logger) {
-  const language = Object.hasOwn(LANGUAGES, locale) ? locale : 'en';
-  if (active?.language === language) {
-    active.logger = logger;
-    return active;
+  if (!entry) return;
+  if (active === entry) {
+    active = undefined;
+    clearTimeout(idleTimer);
   }
-  if (active) void stopWorker(active);
-  const entry = { language, logger };
-  active = entry;
-  entry.promise = Tesseract.createWorker(LANGUAGES[language], 1, {
-    workerPath: `${VENDOR}/worker.min.js`,
-    corePath: `${VENDOR}/core`,
-    langPath: `${VENDOR}/lang`,
-    workerBlobURL: false,
-    logger: message => entry.logger(message),
-  }).catch(error => {
-    if (active === entry) active = null;
-    throw error;
-  });
-  return entry;
+  void entry.promise.then(worker => worker.terminate()).catch(() => {});
 }
 
-/**
- * 인식이 잘 되게 이미지를 다듬는다.
- *  - 너무 크면 줄이고(속도), 너무 작으면 키운다(정확도)
- *  - 흑백으로 바꾸고, 다크 모드(어두운 배경)면 색을 반전해 '흰 바탕 검은 글씨'로 만든다
- * 실험 결과(라이트/다크 캡처): 이 처리만으로 핵심 단어 인식률이 18~20/22 → 19~21/22.
- */
-async function prepareImage(file) {
-  const bitmap = await createImageBitmap(file);
-  let scale = 1;
-  if (bitmap.width > MAX_WIDTH) scale = MAX_WIDTH / bitmap.width;
-  else if (bitmap.width < MIN_WIDTH) scale = MIN_WIDTH / bitmap.width;
-  const pixels = bitmap.width * bitmap.height * scale * scale;
-  if (pixels > MAX_PIXELS) scale *= Math.sqrt(MAX_PIXELS / pixels);
-
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+async function decode(file) {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file);
+      return { image: bitmap, width: bitmap.width, height: bitmap.height, release: () => bitmap.close() };
+    } catch { /* Safari can decode some formats only as HTML images. */ }
+  }
+  const url = URL.createObjectURL(file);
+  const image = new Image();
   try {
-    if (!ctx) throw new Error('Could not create image canvas');
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  } finally {
-    bitmap.close();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = url;
+    });
+    return { image, width: image.naturalWidth, height: image.naturalHeight, release: () => URL.revokeObjectURL(url) };
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
   }
+}
 
-  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const px = image.data;
-  let sum = 0;
-  for (let i = 0; i < px.length; i += 4) {
-    const gray = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-    px[i] = px[i + 1] = px[i + 2] = gray;
-    sum += gray;
+function tileCanvas(decoded, width, from, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('Canvas unavailable');
+  const ratio = decoded.width / width;
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(decoded.image, 0, from * ratio, decoded.width, height * ratio, 0, 0, width, height);
+  const image = ctx.getImageData(0, 0, width, height);
+  const pixels = image.data;
+  let dark = 0, light = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const gray = (pixels[i] * 77 + pixels[i+1] * 150 + pixels[i+2] * 29) >> 8;
+    pixels[i] = pixels[i+1] = pixels[i+2] = gray;
+    if (gray < 105) dark++;
+    else if (gray > 150) light++;
   }
-  if (sum / (px.length / 4) < 128) {
-    for (let i = 0; i < px.length; i += 4) px[i] = px[i + 1] = px[i + 2] = 255 - px[i];
+  if (dark > light) {
+    for (let i = 0; i < pixels.length; i += 4) pixels[i] = pixels[i+1] = pixels[i+2] = 255 - pixels[i];
   }
   ctx.putImageData(image, 0, 0);
   return canvas;
 }
 
-/**
- * Keep successful pages even when one selected image is unreadable.
- * Progress only reflects recognized pages, not model-download percentages.
- */
-export async function readScreenshots(files, onProgress, locale, signal) {
+function resultQuality(data) {
+  const parsed = parseOcrPages([data.text ?? '']);
+  const length = (parsed.bio + parsed.tweets).match(/\p{L}/gu)?.length ?? 0;
+  const confidence = Number(data.confidence) || 0;
+  const score = confidence + Math.min(length, 100) * 0.18 + (parsed.review ? 0 : 12);
+  const lines = data.blocks?.flatMap(block => block.paragraphs.flatMap(paragraph => paragraph.lines)) ?? [];
+  return { text: data.text ?? '', confidence, length, score, review: parsed.review, lines };
+}
+
+function recoverHeaders(primary, latin) {
+  if (parseOcrPages([primary.text]).handle !== parseOcrPages([latin.text]).handle) return primary.text;
+  const headers = latin.lines.filter(line => classifyLine(line.text).kind === 'header');
+  let text = primary.text;
+  for (const line of primary.lines) {
+    if (!LOST_HANDLE.test(line.text)) continue;
+    // Replace only visibly malformed handle lines whose two OCR passes agree on their position.
+    const match = headers.find(header => Math.abs(header.bbox.y0 - line.bbox.y0) <= 12 &&
+      Math.abs(header.bbox.x0 - line.bbox.x0) <= 20);
+    if (match) text = text.replace(line.text.trim(), match.text.trim());
+  }
+  return text;
+}
+
+function scriptHint(text) {
+  const korean = (text.match(SCRIPT.ko) ?? []).length;
+  const japanese = (text.match(SCRIPT.ja) ?? []).length;
+  if (korean >= 3 && korean >= japanese) return 'ko';
+  if (japanese >= 3) return 'ja';
+  return '';
+}
+
+function clearlyReadable(result, language) {
+  if (result.confidence < 84 || result.length < 28) return false;
+  const detected = scriptHint(result.text);
+  if (detected) return detected === language;
+  const oddLatin = result.text.match(/(?:^|\s)[A-Za-z](?=\s|$)/g)?.length ?? 0;
+  return oddLatin <= Math.max(4, result.length / 12);
+}
+
+export async function readScreenshots(files, onProgress, locale, signal, { strategy = 'adaptive', language } = {}) {
   if (signal?.aborted) throw signal.reason;
-  const total = files.length;
-  let completed = 0;
-  const report = (progress = 0) => {
-    if (!signal?.aborted) onProgress({progress: total ? (completed + progress) / total : 0});
-  };
-  const entry = getWorker(locale, msg => {
-    if (msg.status === 'recognizing text') report(Math.min(1, Math.max(0, msg.progress || 0)));
-  });
-  let abort;
-  const canceled = new Promise((_, reject) => {
-    abort = () => {
-      void stopWorker(entry);
-      reject(signal.reason);
-    };
-    signal?.addEventListener('abort', abort, {once:true});
-  });
-  const raced = promise => Promise.race([promise, canceled]);
+  clearTimeout(idleTimer);
+  const used = new Set();
+  const filesBySize = new Map();
   const pages = [];
   let failed = 0;
-  try {
+  let lowQuality = false;
+  let entry;
+  let rejectCanceled;
+  const canceled = new Promise((_, reject) => { rejectCanceled = reject; });
+  const abort = () => {
+    stopWorker(entry);
+    rejectCanceled(signal.reason);
+  };
+  signal?.addEventListener('abort', abort, { once: true });
+  const raced = promise => Promise.race([promise, canceled]);
+  const report = (stage, position, progress) => {
+    if (!signal?.aborted) onProgress({ stage, current: position + 1, total: files.length, progress });
+  };
+
+  async function recognize(canvas, name, position) {
+    if (signal?.aborted) throw signal.reason;
+    const langs = LANGUAGES[name];
+    used.add(name);
+    const { path, engine } = await raced(getRuntime());
+    if (signal?.aborted) throw signal.reason;
+    if (!active) {
+      const workerEntry = { name, logger: () => {} };
+      workerEntry.promise = engine.createWorker(langs, 1, {
+        workerPath: path + '/worker.min.js', corePath: path + '/core',
+        langPath: path + '/lang', cachePath: path, workerBlobURL: false,
+        logger: msg => workerEntry.logger(msg),
+      }).catch(error => {
+        if (active === workerEntry) active = undefined;
+        throw error;
+      });
+      active = workerEntry;
+    }
+    entry = active;
+    entry.logger = msg => {
+      if (msg.status === 'recognizing text') report('reading', position, msg.progress);
+      else if (msg.status?.startsWith('loading')) report('loading', position);
+    };
     const worker = await raced(entry.promise);
-    for (const file of files) {
+    if (entry.name !== name) {
+      if (typeof worker.reinitialize === 'function') await raced(worker.reinitialize(langs, 1));
+      else {
+        stopWorker(entry);
+        return recognize(canvas, name, position);
+      }
+      entry.name = name;
+    }
+    const { data } = await raced(worker.recognize(canvas, {}, { text: true, blocks: true }));
+    return { ...resultQuality(data), language: name };
+  }
+
+  try {
+    for (let i = 0; i < files.length; i++) {
       if (signal?.aborted) throw signal.reason;
-      let canvas;
+      report('preparing', i);
+      let decoded;
       try {
-        // Release a decoded canvas even when decoding finishes after Cancel won the race.
-        canvas = await raced(prepareImage(file).then(image => {
-          if (signal?.aborted) {
-            image.width = image.height = 1;
-            throw signal.reason;
-          }
+        const file = files[i];
+        const sameSize = filesBySize.get(file.size) ?? [];
+        if (sameSize.length && globalThis.crypto?.subtle) {
+          const digest = async entry => {
+            entry.hash ??= new Uint8Array(await crypto.subtle.digest('SHA-256', await entry.file.arrayBuffer())).join(',');
+            return entry.hash;
+          };
+          const entry = { file };
+          const hash = await raced(digest(entry));
+          const existing = await raced(Promise.all(sameSize.map(digest)));
+          if (existing.includes(hash)) continue;
+          sameSize.push(entry);
+        } else sameSize.push({ file });
+        filesBySize.set(file.size, sameSize);
+        decoded = await raced(decode(file).then(image => {
+          if (signal?.aborted) { image.release(); throw signal.reason; }
           return image;
         }));
-        const { data } = await raced(worker.recognize(canvas));
-        if (data.text?.trim()) pages.push(data.text);
-        else failed++;
+        if (!decoded.width || !decoded.height) throw new Error('Empty image');
+        const width = Math.min(1440, Math.max(950, decoded.width));
+        const height = Math.round(decoded.height * width / decoded.width);
+        const siteLanguage = Object.hasOwn(LANGUAGES, locale) ? locale : 'en';
+        const primary = language || (strategy === 'script' ? 'en' :
+          strategy === 'adaptive' && lastReadableLanguage?.locale === locale ? lastReadableLanguage.name : siteLanguage);
+        let preferred = primary;
+        let collected = false;
+        for (let top = 0, tile = 0; top < height; top += TILE_HEIGHT - OVERLAP, tile++) {
+          if (tile === MAX_TILES) { lowQuality = true; break; }
+          const size = Math.min(TILE_HEIGHT, height - top);
+          const canvas = tileCanvas(decoded, width, top, size);
+          try {
+            report('language', i);
+            let best = await recognize(canvas, preferred, i);
+            let latin = preferred === 'en' ? best : null;
+            if (!language && strategy !== 'legacy' && !clearlyReadable(best, preferred)) {
+              const detected = scriptHint(best.text);
+              const order = [...new Set([detected, locale, 'ko', 'ja', 'en'])].filter(name => name && name !== preferred && LANGUAGES[name]);
+              for (const alternative of order) {
+                report('language', i);
+                const candidate = await recognize(canvas, alternative, i);
+                if (alternative === 'en') latin = candidate;
+                if (candidate.score > best.score) best = candidate;
+                if (candidate === best && clearlyReadable(candidate, alternative)) { preferred = alternative; break; }
+              }
+            }
+            if (best.language !== 'en' && best.review && LOST_HANDLE.test(best.text)) {
+              latin ??= await recognize(canvas, 'en', i);
+              best.text = recoverHeaders(best, latin);
+            }
+            if (strategy === 'adaptive' && !language && clearlyReadable(best, best.language)) {
+              lastReadableLanguage = { locale, name: best.language };
+              preferred = best.language;
+            }
+            if (best.text.trim()) { pages.push(best.text); collected = true; }
+            if (best.confidence < 76 || best.length < 16) lowQuality = true;
+          } finally {
+            canvas.width = canvas.height = 1;
+          }
+          if (top + size >= height) break;
+        }
+        if (!collected) failed++;
       } catch (error) {
         if (signal?.aborted) throw error;
         failed++;
+        stopWorker(entry);
       } finally {
-        if (canvas) canvas.width = canvas.height = 1;
-        completed++;
-        report();
+        decoded?.release();
       }
     }
-    return { ...parseOcrPages(pages), failed };
+    const parsed = parseOcrPages(pages);
+    const letters = (parsed.bio + parsed.tweets).match(/\p{L}/gu)?.length ?? 0;
+    return { ...parsed, failed, lowQuality, review: parsed.review || lowQuality || failed > 0 || letters < 28, models: [...used] };
   } finally {
     signal?.removeEventListener('abort', abort);
-    entry.logger = () => {};
+    if (entry && entry === active) {
+      entry.logger = () => {};
+      idleTimer = setTimeout(() => stopWorker(entry), 90_000);
+    }
   }
 }

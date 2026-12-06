@@ -8,11 +8,8 @@
  * 그래서 여기서
  *   1) 화면 장식 줄을 버리고
  *   2) 프로필 화면이면 '@아이디' 줄 다음부터 '가입일/팔로워' 줄 전까지를 바이오로 떼어내고
- *   3) 트윗 머리줄(이름 @아이디 · 3시간)을 기준으로 트윗을 나누고
- *   4) '님이 재게시함' → 다음 트윗 앞에 'RT', '님에게 보내는 답글' → '@상대' 를 붙여
- *      분석기가 RT/답글 비율을 계산할 수 있게 만든다.
- *
- * 한국어·영어·일본어 X 앱·웹 화면 기준. OCR 오타는 어쩔 수 없으니 사용자가 확인·수정할 수 있게 화면에 보여준다.
+ *   3) 작성자 머리줄과 게시물 본문을 묶고, 확인된 프로필의 원글만 분석에 남긴다.
+ *   4) 명확하지 않은 작성자나 본문 경계는 자동 제출을 보류한다.
  */
 
 /** 프로필 통계·가입일 줄. OCR 이 '가입일'을 깨뜨려도 '2019년 3월' 같은 날짜로 잡는다. */
@@ -34,6 +31,8 @@ const HANDLE_LINE_RE = /^@([A-Za-z0-9_]{1,15})$/;
 
 const countMatches = (s, re) => (s.match(re) || []).length;
 const letterCount = (s) => countMatches(s, /\p{L}/gu);
+const METRIC_LABEL_RE = /^(?:(?:조회수?|좋아요|마음에 들어요|재게시|리포스트|답글|북마크|views?|likes?|reposts?|retweets?|replies|bookmarks?|件の(?:表示|いいね|リポスト|返信))\s*[:：]?\s*[\d.,]+[KMB만천万千]?|[\d.,]+[KMB만천万千]?\s*(?:조회수?|좋아요|재게시|리포스트|답글|북마크|views?|likes?|reposts?|retweets?|replies|bookmarks?|件の(?:表示|いいね|リポスト|返信)))(?:\s|$)/i;
+const DATE_RE = /^(?:\d{4}[./-]\s*\d{1,2}[./-]\s*\d{1,2}\.?|\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日|(?:오전|오후)\s*\d{1,2}:\d{2}(?:\s*[·•].*)?|\d{1,2}:\d{2}\s*(?:AM|PM)(?:\s*[·•].*)?)$/i;
 const METRIC_RE = /^(?=[\s\S]*\d)(?:[\d.,%]+(?:[KMB만천万千])?|[A-Za-z]{1,2})(?:\s+(?:[\d.,%]+(?:[KMB만천万千])?|[A-Za-z]{1,2}))*$/i;
 const JAPANESE_CHAR = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 
@@ -54,9 +53,9 @@ function stripLeadingNoise(line) {
  * @returns {{kind: 'drop'|'meta'|'tabs'|'repost'|'reply'|'header'|'handle'|'text', value?: string}}
  */
 export function classifyLine(rawLine) {
-  const line = cleanJapaneseSpacing(stripLeadingNoise(rawLine.replace(/ㆍ/g, '·').replace(/\s+/g, ' ').trim()));
+  const line = cleanJapaneseSpacing(stripLeadingNoise(rawLine.replace(/[ㆍ・]/g, '·').replace(/\s+/g, ' ').trim()));
   if (!line) return { kind: 'drop' };
-  if (STATUS_BAR_RE.test(line)) return { kind: 'drop' };
+  if (STATUS_BAR_RE.test(line) || DATE_RE.test(line) || METRIC_LABEL_RE.test(line)) return { kind: 'drop' };
 
   const handleOnly = line.match(HANDLE_LINE_RE);
   if (handleOnly) return { kind: 'handle', value: handleOnly[1] };
@@ -64,14 +63,15 @@ export function classifyLine(rawLine) {
   if (REPOST_RE.test(line)) return { kind: 'repost' };
   const reply = line.match(REPLY_RE);
   if (reply) return { kind: 'reply', value: reply[1] || reply[2] || reply[3] };
-  if (META_RE.test(line)) return { kind: 'meta' };
+  const chromeLine = line.replace(/팔\s*로\s*잉/g, '팔로잉').replace(/팔\s*로\s*워/g, '팔로워');
+  if (META_RE.test(chromeLine)) return { kind: 'meta' };
   const tokens = line.split(' ');
   if (tokens.length >= 2 && tokens.every((w) => TAB_WORDS.includes(w) || /^[|/·]+$/.test(w)) && TAB_WORDS.includes(tokens[0])) return { kind: 'tabs' };
   if (/^ポスト返信(?:ハイライト)?メディア(?:記事|いいね)*$/.test(line)) return { kind: 'tabs' };
   if (BUTTON_RE.test(line) || PINNED_RE.test(line)) return { kind: 'drop' };
 
   const header = line.match(TWEET_HEADER_RE);
-  if (header) return { kind: 'header', value: header[1] };
+  if (header) return { kind: 'header', value: header[1], line };
 
   // 좋아요/RT/조회수 줄: 숫자는 있는데 한글이 거의 없다 ('12 3 Q 45 ul 1.2천')
   if (METRIC_RE.test(line)) return { kind: 'drop' };
@@ -110,28 +110,39 @@ export function parseOcrPage(text) {
   const maxLen = contentLens.length ? Math.max(...contentLens) : 0;
 
   let profileHandle = null;
-  const headerHandles = [];
   const bioLines = [];
-  const tweets = [];
-  let current = null; // 지금 쌓는 트윗 { prefix, lines }
-  let pendingPrefix = '';
-  let section = 'start'; // start → bio → tweets
+  const records = [];
+  let current = null;
+  let pendingReply = '';
+  let pendingRepost = false;
+  let section = 'start';
 
   const flush = () => {
-    if (current && current.lines.length) {
-      tweets.push(current.prefix + joinWrappedLines(current.lines, maxLen));
-    }
+    if (current?.lines.length) records.push({
+      author: current.author,
+      repost: current.repost,
+      text: current.reply + joinWrappedLines(current.lines, maxLen),
+    });
     current = null;
+  };
+  const begin = author => {
+    current = { author, repost: pendingRepost, reply: pendingReply, lines: [] };
+    pendingReply = '';
+    pendingRepost = false;
   };
 
   for (let i = 0; i < classified.length; i++) {
-    const c = classified[i];
-    switch (c.kind) {
+    const item = classified[i];
+    switch (item.kind) {
       case 'handle':
-        if (!profileHandle) {
-          profileHandle = c.value;
+        if (section === 'start' && !profileHandle && !current?.author) {
+          profileHandle = item.value.toLowerCase();
           section = 'bio';
-          current = null; // 프로필 머리 위쪽(커버 사진 등)에서 읽힌 찌꺼기는 버린다
+          current = null;
+        } else {
+          flush();
+          begin(item.value.toLowerCase());
+          section = 'tweets';
         }
         break;
       case 'meta':
@@ -140,54 +151,34 @@ export function parseOcrPage(text) {
         break;
       case 'repost':
         flush();
-        pendingPrefix = 'RT ';
+        pendingRepost = true;
         section = 'tweets';
         break;
       case 'reply':
-        if (current) current.prefix = `@${c.value} ${current.prefix}`;
-        else pendingPrefix = `@${c.value} ${pendingPrefix}`;
+        if (current) current.reply = `@${item.value} `;
+        else pendingReply = `@${item.value} `;
         break;
-      case 'header':
+      case 'header': {
         flush();
-        headerHandles.push(c.value);
-        current = { prefix: pendingPrefix, lines: [] };
-        pendingPrefix = '';
+        const ocrProfile = profileHandle?.replaceAll('_', ' ');
+        const isProfile = ocrProfile && item.line.toLowerCase().includes('@' + ocrProfile + ' ');
+        begin(isProfile ? profileHandle : item.value.toLowerCase());
         section = 'tweets';
         break;
+      }
       case 'text':
-        if (section === 'bio') {
-          bioLines.push(c.value);
-        } else {
-          // 프로필 머리('@아이디' 줄) 바로 위 줄은 표시 이름 → 건너뛴다
-          const next = classified.slice(i + 1).find((x) => x.kind !== 'drop');
-          if (section === 'start' && next && next.kind === 'handle') break;
-          if (!current) current = { prefix: pendingPrefix, lines: [] };
-          pendingPrefix = '';
-          current.lines.push(c.value);
+        if (section === 'bio') bioLines.push(item.value);
+        else {
+          const next = classified.slice(i + 1).find(entry => entry.kind !== 'drop');
+          if (section === 'start' && next?.kind === 'handle') break;
+          if (!current) begin(null);
+          current.lines.push(item.value);
         }
-        break;
-      default:
         break;
     }
   }
   flush();
-
-  return {
-    handle: profileHandle || mostFrequent(headerHandles),
-    bio: bioLines.join('\n'),
-    tweets,
-  };
-}
-
-function mostFrequent(items) {
-  const counts = new Map();
-  let best = null;
-  for (const item of items) {
-    const n = (counts.get(item) || 0) + 1;
-    counts.set(item, n);
-    if (!best || n > counts.get(best)) best = item;
-  }
-  return best;
+  return { profileHandle, bio: bioLines.join('\n'), records };
 }
 
 /**
@@ -200,25 +191,39 @@ export function tweetKey(tweet) {
 }
 
 /**
- * 여러 장을 합친다. 아이디/바이오는 처음 발견된 것, 트윗은 전부 이어 붙인다 (겹친 트윗은 한 번만).
+ * 여러 장에서 같은 프로필의 글만 합치고, 작성자 판단이 필요한 경우 검토를 요청한다.
  * @param {string[]} pages 장별 OCR 텍스트
- * @returns {{handle: string|null, bio: string, tweets: string}}
+ * @returns {{handle: string|null, bio: string, tweets: string, review: boolean}}
  */
 export function parseOcrPages(pages) {
-  let handle = null;
-  let bio = '';
-  const tweets = [];
+  const parsed = pages.map(parseOcrPage);
+  const profiles = [...new Set(parsed.map(page => page.profileHandle).filter(Boolean))];
+  const records = parsed.flatMap(page => page.records).filter(record => !record.repost);
+  const counts = new Map();
+  for (const {author} of records) if (author) counts.set(author, (counts.get(author) ?? 0) + 1);
+  const authors = [...counts].sort((a,b) => b[1] - a[1]);
+  const explicit = profiles.length === 1 ? profiles[0] : null;
+  const handle = explicit || authors[0]?.[0] || null;
+  const bio = explicit ? parsed.find(page => page.profileHandle === explicit && page.bio)?.bio ?? '' : '';
+  // An explicit profile can disambiguate someone else's replies. Unknown or competing authors need review.
+  const normalized = record => tweetKey(record.text.normalize('NFKC'));
+  const confirmed = new Set(records.filter(record => handle && record.author === handle).map(normalized));
+  const isRepeatedFragment = record => {
+    if (record.author) return false;
+    const key = normalized(record);
+    return confirmed.has(key) || (key.length >= 16 &&
+      [...confirmed].some(body => body.startsWith(key) || body.endsWith(key)));
+  };
+  const review = profiles.length > 1 || (!explicit && authors.length > 1) ||
+    records.some(record => !record.author && !isRepeatedFragment(record)) || !handle;
   const seen = new Set();
-  for (const page of pages) {
-    const parsed = parseOcrPage(page);
-    handle = handle || parsed.handle;
-    bio = bio || parsed.bio;
-    for (const tweet of parsed.tweets) {
-      const key = tweetKey(tweet);
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      tweets.push(tweet);
-    }
+  const tweets = [];
+  for (const record of records) {
+    if ((record.author && handle && record.author !== handle) || isRepeatedFragment(record)) continue;
+    const key = normalized(record);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    tweets.push(record.text);
   }
-  return { handle, bio, tweets: tweets.join('\n\n') };
+  return { handle, bio, tweets: tweets.join('\n\n'), review };
 }

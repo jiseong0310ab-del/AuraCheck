@@ -23,6 +23,8 @@ try {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true,
   });
+  await page.route(url('/api/ad-*'), route => route.fulfill({ status: 204 }));
+  await page.route('https://afders.org/**', route => route.abort());
   const form = page.locator('[data-form=text]');
   const posts = form.locator('[name=tweets]');
   const sample = form.locator('[data-fill-sample]');
@@ -33,7 +35,7 @@ try {
   for (const [locale, path] of routes) {
     await page.goto(url(path));
     assert.equal(await page.locator('html').getAttribute('lang'), locale);
-    for (const width of [320, 390, 768]) {
+    for (const width of [320, 390, 430, 768]) {
       await page.setViewportSize({ width, height: 844 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ': overflow at ' + width);
     }
@@ -136,7 +138,7 @@ try {
     assert.equal(await posts.inputValue(), draft);
 
     await submit.click();
-    await page.waitForURL('**/result/card?*');
+    await page.waitForURL('**/analyze');
     assert.equal(await page.locator('html').getAttribute('lang'), locale);
     const link = await page.locator('[data-copy-url]').getAttribute('data-copy-url');
     assert(!new URL(link).searchParams.has('e'), 'shared evidence should be removed');
@@ -199,7 +201,8 @@ try {
     canvas.width = 1080; canvas.height = 320;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = 'white'; ctx.fillRect(0, 0, 1080, 320);
-    ctx.fillStyle = 'black'; ctx.font = '46px sans-serif'; ctx.fillText(text, 24, 144);
+    ctx.fillStyle = 'black'; ctx.font = '37px sans-serif';
+    ['Writer @example · 2h', text, 'I finally posted the full devlog today.'].forEach((line, index) => ctx.fillText(line, 24, 72 + 70 * index));
     return canvas.toDataURL().split(',')[1];
   }, syntheticScreenshotText);
   assert.deepEqual(trained, []);
@@ -212,7 +215,19 @@ try {
   assert(!(await posts.inputValue()).includes('RT @example_'));
   assert(trained.some(asset => asset.endsWith('/eng.traineddata.gz')));
   assert(!trained.some(asset => /\/(kor|jpn)\.traineddata\.gz$/.test(asset)));
+  // A clean screenshot should submit on its own. Intercept analysis to assert that only text is sent.
+  await page.goto(url('/en/'));
+  assert(await page.locator('[data-ocr-retry]').isHidden());
+  const firstPaint = await page.locator('[data-pick]').boundingBox();
+  assert(firstPaint && firstPaint.y + firstPaint.height < 650);
+  const submitted = page.waitForRequest(request => request.method() === 'POST' && request.url().endsWith('/analyze'));
+  await form.locator('[data-file]').setInputFiles({ name: 'valid.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') });
+  const data = new URLSearchParams((await submitted).postData());
+  assert(data.get('tweets').includes('game in 3 days'));
+  assert(!data.has('file'));
+  await page.waitForURL('**/analyze');
   const slowPage = await browser.newPage({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true });
+  await slowPage.route(url('/api/ad-*'), route => route.fulfill({ status: 204 }));
   await slowPage.route('**/tesseract.esm.min.js', route => route.fulfill({
     contentType: 'application/javascript',
     body: `
@@ -244,6 +259,14 @@ try {
   await slowPage.waitForFunction(() => document.querySelector('[data-cancel-scan]').hidden);
   assert(!((await slowPage.locator('[name=tweets]').inputValue()).includes('Discard this')));
   assert(!(await slowPage.locator('[name=tweets]').inputValue()).includes('RT @example_'));
+  await slowPage.goto(url('/en/'));
+  await slowPage.locator('[data-manual] summary').click();
+  const drafts = slowPage.locator('[name=tweets]');
+  await drafts.fill('My own draft must stay unchanged.');
+  await slowPage.locator('[data-file]').setInputFiles(image);
+  await slowPage.locator('[data-ocr-conflict]').waitFor();
+  assert.equal(await drafts.inputValue(), 'My own draft must stay unchanged.');
+  assert.equal(new URL(slowPage.url()).pathname, '/en/');
   console.log('OCR cancel: delayed result was discarded and a new scan could run immediately.');
   assert.deepEqual(errors, []);
   console.log('OCR: English model loads on demand, partial batch works, example was replaced, no script errors.');

@@ -206,3 +206,8 @@ describe('distinguishing writing from links, contact details and dates', () => {
     expect(japanese.serious).toBe(0);
   });
 });
+
+it('does not change the verdict or its evidence when pasted posts repeat', () => {
+  const original = 'RT @a: New workshop starts tomorrow.\n\nRT @b: Here is the full reading list.';
+  expect(analyze({username:'test',tweets:original+'\n\n'+original})).toEqual(analyze({username:'test',tweets:original}));
+});

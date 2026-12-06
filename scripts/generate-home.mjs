@@ -54,32 +54,34 @@ export const typeThumbUrls: Record<number, { small: string; medium: string }> = 
 
 const content = {
   ko: {
-    title: '트위터에서 정상인인 척하고 계십니까?', accent: '정상인인 척하고 계십니까?', intro: '팔로워들은 이미 알고 있을지도 모릅니다. 글 몇 줄로 알아보는 당신의 인터넷 자아.',
+    title: '내 타임라인, 무슨 아우라?', accent: '무슨 아우라?', intro: '내 프로필이나 게시물 캡처 한 장. 트친 눈에 어떤 계정으로 보이는지 확인해 봐요.',
     description: '프로필 소개나 게시물 스크린샷에서 내 말투의 아우라를 발견해 보세요. 가입 없는 재미용 테스트.',
-    start: '증거물 제출', sample: '예시 글로 해보기', clearSample: '예시 글 지우기', discard: '아직 분석하지 않은 글이 있어. 이 화면을 나갈까?', samplePosts: 'RT @example_a: 주말에 동네 책방에서 만나요.\n\nRT @example_b: 오늘 작업은 여기까지!\n\nRT @example_c: 지금 듣는 노래를 모아봤어요.', primaryHint: '본인이 쓴 글만 제출하세요. 타인의 흑역사는 받지 않습니다.', screenshot: '스크린샷 제출 (1–5장)', shotLanguage: '사진 속 글 언어', uploadPartial: '일부 사진은 읽지 못했어. 읽은 글만 아래에 채웠어.', uploadRefused: '사진은 최대 5장까지 고를 수 있어.', uploadCancel: '읽기 취소', uploadCanceled: '읽기를 취소했어. 기존 글은 그대로야.', screenshotHelp: '캡처 1–5장. 사진은 전송하지 않고 이 기기에서 글자만 읽어.',
-    paste: '직접 입력 / 증거물 확인', bio: '프로필 소개', posts: '게시물', bioPlaceholder: '예: 좋아하는 걸 기록합니다. 가끔 긴 글을 써요.', postPlaceholder: '게시물 사이에 빈 줄을 넣어줘.',
-    submit: '내 인터넷 자아 부검하기', example: '예시 내 인터넷 자아 부검하기', draw: '증거 없음 / 감으로 판정', drawHelp: '계정 조회나 실제 글 분석은 아니야. 같은 닉네임이면 같은 카드가 나와.', nick: '닉네임', drawButton: '근거 없이 판정받기',
-    private: '사진은 기기 안에서 읽고, 제출한 글만 서버로 보내 분석해. 공유 카드에 닉네임·원문은 들어가지 않아.', footer: '말투를 소재로 한 오락용 테스트입니다. 성격을 진단하지 않습니다.',
-    gallery: '현재까지 확보된 표본', cards: ['댓글 전사', '관심병 초기 증상', '자기어필 장인', '정체불명', '리트윗 전문', '감정 호소형'], uploadError: '사진을 읽지 못했어. 텍스트를 직접 붙여넣어도 돼.', uploadBusy: '사진에서 글 읽는 중', uploadDone: '읽은 글을 아래에 채웠어. 틀린 글자를 고친 뒤 분석해줘.', emptyText: '소개나 게시물을 하나 이상 넣어줘.', emptyNickname: '닉네임을 적어줘.', submitting: '타임라인 뒤지는 중…',
+    sample: '예시 글로 해보기', clearSample: '예시 글 지우기', discard: '아직 분석하지 않은 글이 있어. 이 화면을 나갈까?', samplePosts: 'RT @example_a: 주말에 동네 책방에서 만나요.\n\nRT @example_b: 오늘 작업은 여기까지!\n\nRT @example_c: 지금 듣는 노래를 모아봤어요.', shotLanguage: '사진 속 글 언어', uploadPartial: '일부 사진은 읽지 못했어. 읽은 글만 아래에 채웠어.', uploadRefused: '사진은 최대 5장까지 고를 수 있어.', uploadCancel: '읽기 취소', uploadCanceled: '읽기를 취소했어. 기존 글은 그대로야.', paste: '글로 직접 입력하기', bio: '프로필 소개', posts: '게시물', bioPlaceholder: '예: 좋아하는 걸 기록합니다. 가끔 긴 글을 써요.', postPlaceholder: '게시물 사이에 빈 줄을 넣어줘.',
+    submit: '내 인터넷 자아 부검하기', draw: '증거 없음 / 감으로 판정', drawHelp: '계정 조회나 실제 글 분석은 아니야. 같은 닉네임이면 같은 카드가 나와.', nick: '닉네임', drawButton: '근거 없이 판정받기',
+    footer: '말투를 소재로 한 오락용 테스트입니다. 성격을 진단하지 않습니다.',
+    uploadError: '사진을 읽지 못했어. 텍스트를 직접 붙여넣어도 돼.', emptyText: '소개나 게시물을 하나 이상 넣어줘.', emptyNickname: '닉네임을 적어줘.', submitting: '타임라인 뒤지는 중…',
   },
   en: {
-    title: 'You’re very normal online. Right?', accent: 'Right?', intro: 'Your mutuals might disagree. Submit a few posts and meet the creature behind your timeline.',
+    title: 'You’re very normal online. Right?', accent: 'Right?', intro: 'Drop a screenshot of your posts. Find out what your mutuals are working with.',
     description: 'Find the aura of your online writing from a bio, pasted posts or screenshots. A free, playful quiz with no account.',
-    start: 'Submit the evidence', sample: 'Try sample posts', clearSample: 'Clear sample posts', discard: 'You have unsubmitted writing. Leave this page anyway?', samplePosts: 'RT @example_a: See you at the bookshop this weekend.\n\nRT @example_b: Calling it a day on this project.\n\nRT @example_c: Here’s what I’ve been listening to.', primaryHint: 'Your own posts only. We are not accepting someone else’s cringe.', screenshot: 'Submit screenshots (1–5)', shotLanguage: 'Screenshot language', uploadPartial: 'Some images couldn’t be read. Check the text from the images that worked.', uploadRefused: 'Choose up to five images at a time.', uploadCancel: 'Cancel scan', uploadCanceled: 'Scan canceled. Your previous text is unchanged.', screenshotHelp: '1–5 screenshots. Your device reads the images locally.',
-    paste: 'Paste / inspect the evidence', bio: 'Profile bio', posts: 'Posts', bioPlaceholder: 'Example: Sharing what I learn. Longer posts on weekends.', postPlaceholder: 'Leave a blank line between posts.',
-    submit: 'Autopsy my internet persona', example: 'See an example', draw: 'No evidence / verdict by vibes', drawHelp: 'No account or posts are checked. The same nickname draws the same card.', nick: 'Nickname', drawButton: 'Give me an unjustified verdict',
-    private: 'Images stay on this device. Submitted text is sent for analysis. Shared cards never include your nickname or original writing.', footer: 'A playful reading of writing style, not a personality assessment.',
-    gallery: 'Specimens currently in custody', cards: ['Reply-Section Warrior', 'Notification Addict', 'Walking Press Release', 'Unidentified', 'Repost Department', 'Emotional Appeal'], uploadError: 'Couldn’t read the images. You can paste text instead.', uploadBusy: 'Reading your screenshots', uploadDone: 'Text added below. Check for mistakes before submitting.', emptyText: 'Add a bio or at least one post.', emptyNickname: 'Enter a nickname.', submitting: 'Investigating the timeline…',
+    sample: 'Try sample posts', clearSample: 'Clear sample posts', discard: 'You have unsubmitted writing. Leave this page anyway?', samplePosts: 'RT @example_a: See you at the bookshop this weekend.\n\nRT @example_b: Calling it a day on this project.\n\nRT @example_c: Here’s what I’ve been listening to.', shotLanguage: 'Screenshot language', uploadPartial: 'Some images couldn’t be read. Check the text from the images that worked.', uploadRefused: 'Choose up to five images at a time.', uploadCancel: 'Cancel scan', uploadCanceled: 'Scan canceled. Your previous text is unchanged.', paste: 'Paste your posts instead', bio: 'Profile bio', posts: 'Posts', bioPlaceholder: 'Example: Sharing what I learn. Longer posts on weekends.', postPlaceholder: 'Leave a blank line between posts.',
+    submit: 'Autopsy my internet persona', draw: 'No evidence / verdict by vibes', drawHelp: 'No account or posts are checked. The same nickname draws the same card.', nick: 'Nickname', drawButton: 'Give me an unjustified verdict',
+    footer: 'A playful reading of writing style, not a personality assessment.',
+    uploadError: 'Couldn’t read the images. You can paste text instead.', emptyText: 'Add a bio or at least one post.', emptyNickname: 'Enter a nickname.', submitting: 'Investigating the timeline…',
   },
   ja: {
-    title: 'ネットでまともなフリ、してませんか？', accent: 'してませんか？', intro: '相互さんはもう気づいてるかも。投稿数行で、ネット上のもう一人の自分を発掘。',
+    title: 'ネットでまともなフリ、してませんか？', accent: 'してませんか？', intro: '自分のポストをスクショで1枚。相互さんからどんな垢に見えるか、のぞいてみよう。',
     description: 'プロフィールや投稿から、自分の証拠品を提出。登録不要のお遊び診断。',
-    start: '証拠品を提出', sample: '例文を使ってみる', clearSample: '例文を消す', discard: 'まだ送信していない文章があります。このページを離れますか？', samplePosts: 'RT @example_a: 週末は近所の本屋で会いましょう。\n\nRT @example_b: 今日の作業はここまで！\n\nRT @example_c: 最近よく聴く曲をまとめました。', primaryHint: '自分の投稿だけを提出してください。他人の黒歴史は受付対象外。', screenshot: 'スクショ提出（1〜5枚）', shotLanguage: '画像内の言語', uploadPartial: '一部の画像を読み取れませんでした。読み取れた文章を下で確認してください。', uploadRefused: '画像は一度に5枚まで選べます。', uploadCancel: '読み取りを中止', uploadCanceled: '読み取りを中止しました。元の文章はそのままです。', screenshotHelp: '画像は1〜5枚。アップロードせず、端末内で文字を読み取ります。',
-    paste: '直接入力・証拠品の確認', bio: 'プロフィール', posts: '投稿', bioPlaceholder: '例：好きなものを記録しています。たまに長文も。', postPlaceholder: '投稿の間には空行を入れてください。',
-    submit: 'ネット人格を解剖する', example: '結果の例を見る', draw: '証拠なし / 勘で判定', drawHelp: 'アカウントや投稿は読み取りません。同じ名前なら同じカードが出ます。', nick: 'ニックネーム', drawButton: '根拠ゼロで判定',
-    private: '画像は端末内で処理し、送信した文章だけを分析します。共有カードには名前や元の文章は含まれません。', footer: '投稿の書き方を楽しむコンテンツです。性格を診断するものではありません。',
-    gallery: '現在までに確保した標本', cards: ['リプ欄の前線兵', '通知依存予備軍', '歩くプレスリリース', '正体不明', 'リポスト部門', '感情アピール型'], uploadError: '画像を読み取れませんでした。文章を貼り付けることもできます。', uploadBusy: '画像から文字を読み取り中', uploadDone: '下に文章を入力しました。誤字を直してから診断できます。', emptyText: '自己紹介か投稿を入力してください。', emptyNickname: 'ニックネームを入力してください。', submitting: 'タイムラインを捜索中…',
+    sample: '例文を使ってみる', clearSample: '例文を消す', discard: 'まだ送信していない文章があります。このページを離れますか？', samplePosts: 'RT @example_a: 週末は近所の本屋で会いましょう。\n\nRT @example_b: 今日の作業はここまで！\n\nRT @example_c: 最近よく聴く曲をまとめました。', shotLanguage: '画像内の言語', uploadPartial: '一部の画像を読み取れませんでした。読み取れた文章を下で確認してください。', uploadRefused: '画像は一度に5枚まで選べます。', uploadCancel: '読み取りを中止', uploadCanceled: '読み取りを中止しました。元の文章はそのままです。', paste: '文章で入力する', bio: 'プロフィール', posts: '投稿', bioPlaceholder: '例：好きなものを記録しています。たまに長文も。', postPlaceholder: '投稿の間には空行を入れてください。',
+    submit: 'ネット人格を解剖する', draw: '証拠なし / 勘で判定', drawHelp: 'アカウントや投稿は読み取りません。同じ名前なら同じカードが出ます。', nick: 'ニックネーム', drawButton: '根拠ゼロで判定',
+    footer: '投稿の書き方を楽しむコンテンツです。性格を診断するものではありません。',
+    uploadError: '画像を読み取れませんでした。文章を貼り付けることもできます。', emptyText: '自己紹介か投稿を入力してください。', emptyNickname: 'ニックネームを入力してください。', submitting: 'タイムラインを捜索中…',
   },
+};
+const scanCopy = {
+  ko: { pick: '스크린샷 선택', privacy: '사진은 기기에서 읽고, 추출된 글만 분석에 사용해요.', preparing: '사진 준비 중', loading: '글을 읽을 도구 준비 중', language: '사진 속 언어 확인 중', reading: '사진에서 글 읽는 중', review: '작성자나 글을 한 번 확인해 주세요.', conflict: '작성 중인 글을 그대로 뒀어요. 아래의 읽은 글을 확인해 주세요.', extracted: '사진에서 읽은 글', append: '읽은 글 추가', retry: '이 언어로 다시 읽기' },
+  en: { pick: 'Choose screenshots', privacy: 'Images stay on your device. Only the extracted writing is sent for analysis.', preparing: 'Preparing images', loading: 'Loading the text reader', language: 'Checking the screenshot’s language', reading: 'Reading the screenshot', review: 'Check who wrote these posts and fix any misread text.', conflict: 'Your draft is untouched. Review the extracted text below.', extracted: 'Text from the screenshots', append: 'Add extracted text', retry: 'Scan again with this language' },
+  ja: { pick: 'スクショを選ぶ', privacy: '画像は端末内で読み取り、分析には抽出した文章だけを送ります。', preparing: '画像を準備中', loading: '読み取り機能を準備中', language: 'スクショの言語を確認中', reading: 'スクショから文字を読み取り中', review: '投稿者と読み取った文章を確認してください。', conflict: '入力済みの文章はそのままです。下の読み取り結果を確認してください。', extracted: 'スクショから読み取った文章', append: '読み取った文章を追加', retry: 'この言語で読み取り直す' },
 };
 const path = (l) => l === 'ko' ? '/' : `/${l}/`;
 const arrows = {
@@ -99,9 +101,9 @@ function publicOrigin(input) {
 }
 const origin = publicOrigin(process.env.AURACHECK_SITE_URL || 'https://auracheck.dark-smoke-6a9b.workers.dev');
 const dossier = {
- ko:{office:'인터넷 인간 감정소',notice:'민간 비공인 · 인터넷 자아만 취급',cta:'감정 접수하기',warning:'실제 심리 진단 아님. 웃고 넘길 수 있는 사람만.',file:'증거 파일',gallery:'목격 기록',draw:'증거 없는 별도 뽑기',stamp:'본인 등판 가능'},
- en:{office:'Department of Online Human Affairs',notice:'Unofficial. Entirely unserious.',cta:'Open my case',warning:'Not a real diagnosis. Take the joke, not the verdict.',file:'EVIDENCE FILE',gallery:'SIGHTINGS',draw:'UNVERIFIED DRAW',stamp:'SELF-REPORT'},
- ja:{office:'インターネット人間鑑定所',notice:'非公認・ネット人格専門',cta:'鑑定を受ける',warning:'実際の心理診断ではありません。ネタとしてどうぞ。',file:'証拠ファイル',gallery:'目撃記録',draw:'証拠なしのくじ',stamp:'本人出頭可'}
+  ko: { office: '인터넷 인간 감정소', warning: '말투를 읽는 풍자 테스트', gallery: '표본 자료실' },
+  en: { office: 'Department of Online Human Affairs', warning: 'A playful reading of your posting style', gallery: 'Specimen archive' },
+  ja: { office: 'インターネット人間鑑定所', warning: '投稿のクセを楽しむネタ診断', gallery: '標本資料室' },
 };
 const archiveUI = {
  ko:{open:'압수된 표본 100종 전체 열람',closed:'자료실 개방',intro:'감정소 내부 자료. 열람은 자유지만 본인 발견 시 책임지지 않습니다.',search:'표본 이름·번호 검색',filter:'분류',all:'전체',random:'아무 인간이나 한 명 꺼내기',reset:'초기화',empty:'수색 실패. 그런 인간은 아직 접수되지 않았습니다.',count:'건 열람 가능',preview:'예시 열람 · 실제 분석 아님',stamp:'열람주의',back:'자료실로 돌아가기'},
@@ -110,6 +112,7 @@ const archiveUI = {
 };
 for (const [l, t] of Object.entries(content)) {
   const d = dossier[l];
+  const scan = scanCopy[l];
   const ui = archiveUI[l];
   const rows = archiveRows(l);
   const featured = [23,12,4,3,21,7].map(id=>rows.find(row=>row.id===id));
@@ -135,34 +138,31 @@ ${Object.keys(content).map(k=>`<link rel="alternate" hreflang="${k}" href="${e(o
 ${absolute}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="${styleUrl}"></head><body>
 <header class="site-header shell"><a class="logo" href="${path(l)}" aria-label="AuraCheck"><img class="mark" src="/favicon.svg" width="32" height="32" alt="">Aura<span>Check</span></a><nav class="languages" aria-label="Language">${nav}</nav></header>
-<main class="container home-shell" id="main"><div class="office-strip"><span>FORM AC-001 / VOL. 01</span><span>${e(d.stamp)}</span><span>100 TYPES</span></div>
-<section class="hero" aria-labelledby="hero-title"><div class="hero-copy">
-<p class="eyebrow"><i class="signal-dot" aria-hidden="true"></i> ${e(d.office)}</p>
-<h1 id="hero-title">${heading}</h1><p class="lede">${e(t.intro)}</p><a class="case-cta" href="#entry-title">${e(d.cta)} <span aria-hidden="true">↴</span></a><p class="disclaimer-strip">${e(d.warning)}</p>
-</div><div class="hero-art" aria-hidden="true">
-<img src="/assets/zine/internet-subject.svg?v=1" width="720" height="470" alt="" fetchpriority="high"><span class="art-label">${e(d.notice)}</span>
-</div></section>
-<div class="home-grid">
-<section class="card input-card" aria-labelledby="entry-title">
-<div class="entry-label"><p class="eyebrow step"><span class="serial">01</span> / ${e(d.file)}</p><svg class="entry-motif" width="25" height="25" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 1l2.8 8.2L24 6l-5.7 7L24 20l-8.2-3.2L13 25l-2.8-8.2L2 20l5.7-7L2 6l8.2 3.2L13 1Z" fill="#e9ff65" stroke="currentColor" stroke-width="1.4"/></svg></div>
-<h2 id="entry-title">${e(t.start)}</h2><p class="hint">${e(t.primaryHint)}</p>
+<main class="container home-shell" id="main">
+<section class="hero product-hero" aria-labelledby="hero-title"><div class="hero-copy">
+<p class="eyebrow">${e(d.office)}</p>
+<h1 id="hero-title">${heading}</h1><p class="lede">${e(t.intro)}</p>
 <form action="/analyze" method="post" data-form="text">
-<input type="hidden" name="mode" value="text"><input type="hidden" name="lang" value="${l}">
+<input type="hidden" name="mode" value="text"><input type="hidden" name="lang" value="${l}"><input type="hidden" name="view" value="personal">
 <div id="shot" class="shot" data-shot hidden><input type="file" accept="image/*" multiple data-file hidden>
-<button type="button" class="btn btn--ghost" data-pick>${arrows.upload} ${e(t.screenshot)}</button>
-<label class="shot-language">${e(t.shotLanguage)}<select data-ocr-language>${Object.entries(ocrLanguages).map(([code,label])=>`<option value="${code}"${code === l ? ' selected' : ''}>${e(label)}</option>`).join('')}</select></label>
-<p class="hint">${e(t.screenshotHelp)}</p><p class="hint" data-status role="status" aria-atomic="true" hidden></p>
+<button type="button" class="btn btn--ghost" data-pick aria-describedby="shot-privacy">${arrows.upload} ${e(scan.pick)}</button>
+<div data-ocr-retry hidden><label class="shot-language">${e(t.shotLanguage)}<select data-ocr-language>${Object.entries(ocrLanguages).map(([code,label])=>`<option value="${code}"${code === l ? ' selected' : ''}>${e(label)}</option>`).join('')}</select></label><button class="sample-fill" type="button" data-retry-scan>${e(scan.retry)}</button></div>
+<p class="hint" id="shot-privacy">${e(scan.privacy)}</p><p class="hint" data-status role="status" aria-atomic="true" hidden></p>
 <button type="button" class="sample-fill" data-cancel-scan hidden>${e(t.uploadCancel)}</button></div>
 <details class="manual" data-manual open><summary>${e(t.paste)}</summary>
 <div class="field-stack"><label for="bio">${e(t.bio)}</label><textarea id="bio" name="bio" maxlength="1000" rows="2" placeholder="${e(t.bioPlaceholder)}"></textarea>
 <label for="tweets">${e(t.posts)}</label><textarea id="tweets" name="tweets" maxlength="8000" rows="4" placeholder="${e(t.postPlaceholder)}"></textarea></div>
-</details>
-<button type="button" class="sample-fill" data-fill-sample hidden>${e(t.sample)}</button>
 <p class="form-error" role="alert" hidden data-error></p>
 <button class="btn btn--primary block" type="submit">${e(t.submit)} ${arrows.launch}</button>
-<p class="hint privacy">${e(t.private)}</p>
-</form></section>
-<aside class="side-stack"><section class="card sampler"><p class="eyebrow step">${e(d.gallery)} / 100</p><h2>${e(t.gallery)}</h2>
+</details>
+<button type="button" class="sample-fill" data-fill-sample hidden>${e(t.sample)}</button>
+<section class="ocr-review" data-ocr-conflict hidden>
+<label for="ocr-extracted">${e(scan.extracted)}</label><textarea id="ocr-extracted" readonly rows="3"></textarea>
+<button class="sample-fill" type="button" data-append-ocr>${e(scan.append)}</button></section>
+</form></div>
+<figure class="hero-art" aria-hidden="true"><img src="/assets/zine/internet-subject.svg?v=1" width="720" height="470" alt="" decoding="async"></figure>
+</section>
+<section class="card sampler product-archive" aria-labelledby="specimens-title"><h2 id="specimens-title">${e(d.gallery)}</h2>
 <ul class="sample-list">${featuredHTML}</ul>
 <details class="archive" id="archive" data-archive>
 <summary class="archive-toggle"><span><small>${e(ui.closed)} / AC-001–100</small><strong>${e(ui.open)}</strong></span></summary>
@@ -174,16 +174,16 @@ ${absolute}
 <p class="hint archive-preview">${e(ui.preview)}</p><p class="archive-empty" data-archive-empty hidden>${e(ui.empty)}</p>
 <ol class="archive-list" data-archive-list>${archiveHTML}</ol>
 </div></details>
-</section><details class="card draw-card"><summary><span class="eyebrow step">02 / ${e(d.draw)}</span><strong>${e(t.draw)}</strong></summary>
+</section><details class="card draw-card"><summary><strong>${e(t.draw)}</strong></summary>
 <p class="hint">${e(t.drawHelp)}</p>
 <form action="/analyze" method="post" data-form="draw"><input type="hidden" name="mode" value="draw"><input type="hidden" name="lang" value="${l}">
 <label for="nickname">${e(t.nick)}</label><input type="text" id="nickname" name="nickname" maxlength="64" autocomplete="off" required>
 <p class="form-error" role="alert" hidden data-error></p><button class="btn btn--ghost block" type="submit">${e(t.drawButton)}</button></form>
-</details></aside></div>
+</details>
 </main>
 <div data-social-ad data-ad-parent="${e(origin)}" data-ad-title="${{ko:'광고',en:'Advertisement',ja:'広告'}[l]}"></div>
 <footer class="site-footer shell"><span>© AuraCheck</span><span>${e(t.footer)}</span></footer>
-<script type="application/json" id="aura-ui">${JSON.stringify(Object.fromEntries(['sample','clearSample','samplePosts','discard','uploadError','uploadBusy','uploadDone','uploadPartial','uploadRefused','uploadCanceled','emptyText','emptyNickname','submitting'].map(k=>[k,t[k]]))).replace(/</g,'\\u003c')}</script>
+<script type="application/json" id="aura-ui">${JSON.stringify({...Object.fromEntries(['sample','clearSample','samplePosts','discard','uploadError','uploadPartial','uploadRefused','uploadCanceled','emptyText','emptyNickname','submitting'].map(k=>[k,t[k]])), scan}).replace(/</g,'\\u003c')}</script>
 <script src="${scriptUrl}" defer></script></body></html>
 `);
 }
