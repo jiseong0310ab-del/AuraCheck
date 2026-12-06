@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { chromium, webkit } from 'playwright';
+
+const origin = process.env.AURA_PREVIEW_ORIGIN ?? 'http://localhost:8788';
+const engineName = process.env.AURA_BROWSER ?? 'chromium';
+const engine = { chromium, webkit }[engineName];
+if (!engine) throw new Error('Set AURA_BROWSER to chromium or webkit.');
+const executablePath = process.env.AURA_BROWSER_EXECUTABLE;
+const browser = await engine.launch({ executablePath });
+
+const routes = [['ko', '/'], ['en', '/en/'], ['ja', '/ja/']];
+const draft = 'Synthetic text kept on this device until explicitly submitted.';
+const syntheticScreenshotText = 'I built a small game in 3 days.';
+
+function url(path) { return new URL(path, origin).href; }
+
+try {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true,
+  });
+  const form = page.locator('[data-form=text]');
+  const posts = form.locator('[name=tweets]');
+  const sample = form.locator('[data-fill-sample]');
+  const submit = form.locator('[type=submit]');
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+
+  for (const [locale, path] of routes) {
+    await page.goto(url(path));
+    assert.equal(await page.locator('html').getAttribute('lang'), locale);
+    for (const width of [320, 390, 768]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ': overflow at ' + width);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await sample.click();
+    assert.match(await posts.inputValue(), /RT @example_/);
+    await sample.click();
+    assert.equal(await posts.inputValue(), '');
+    await posts.fill(draft);
+    assert(await sample.isHidden());
+    const other = locale === 'ja' ? 'en' : 'ja';
+    let warned = false;
+    page.once('dialog', dialog => { warned = true; return dialog.dismiss(); });
+    await page.locator('nav a[lang=' + other + ']').click();
+    assert(warned, 'did not warn before discarding text');
+    assert.equal(await posts.inputValue(), draft);
+
+    await submit.click();
+    await page.waitForURL('**/result/card?*');
+    assert.equal(await page.locator('html').getAttribute('lang'), locale);
+    const link = await page.locator('[data-copy-url]').getAttribute('data-copy-url');
+    assert(!new URL(link).searchParams.has('e'), 'shared evidence should be removed');
+    assert(!link.includes('Synthetic'));
+    await page.locator('[data-make-card]').click();
+    await page.waitForFunction(() => document.querySelector('[data-card-preview]').naturalWidth === 1080);
+    const saved = page.waitForEvent('download');
+    await page.locator('[data-card-download]').click();
+    const bytes = await readFile(await (await saved).path());
+    assert.equal(bytes.readUInt32BE(16), 1080);
+    assert.equal(bytes.readUInt32BE(20), 1350);
+    await page.goBack();
+    assert.equal(await posts.inputValue(), draft);
+    assert(await posts.isVisible());
+    assert(await submit.isEnabled());
+    console.log(locale + ': mobile layout, sample isolation, navigation, result, public link and PNG passed.');
+  }
+
+  const trained = [];
+  page.on('request', req => {
+    const asset = new URL(req.url()).pathname;
+    if (asset.endsWith('.traineddata.gz')) trained.push(asset);
+  });
+  await page.goto(url('/en/'));
+  await sample.click();
+  const b64 = await page.evaluate(text => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080; canvas.height = 320;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white'; ctx.fillRect(0, 0, 1080, 320);
+    ctx.fillStyle = 'black'; ctx.font = '46px sans-serif'; ctx.fillText(text, 24, 144);
+    return canvas.toDataURL().split(',')[1];
+  }, syntheticScreenshotText);
+  assert.deepEqual(trained, []);
+  await form.locator('[data-file]').setInputFiles([
+    { name: 'valid.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') },
+    { name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('not an image') },
+  ]);
+  await page.waitForFunction(() => document.querySelector('[data-status]').textContent.startsWith('Some images'), null, { timeout: 90000 });
+  assert.match(await posts.inputValue(), /game in 3 days/);
+  assert(!(await posts.inputValue()).includes('RT @example_'));
+  assert(trained.some(asset => asset.endsWith('/eng.traineddata.gz')));
+  assert(!trained.some(asset => /\/(kor|jpn)\.traineddata\.gz$/.test(asset)));
+  const slowPage = await browser.newPage({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true });
+  await slowPage.route('**/tesseract.esm.min.js', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      let attempt = 0;
+      export default { createWorker: async () => {
+        const current = ++attempt;
+        return {
+          terminate: async () => {},
+          recognize: async () => {
+            window.testWorkerWasCalled = true;
+            if (current === 1) await new Promise(resolve => setTimeout(resolve, 800));
+            return { data:{text:current === 1 ? 'Discard this late result.' : 'Retry result worked.'} };
+          },
+        };
+      }};
+    `,
+  }));
+  await slowPage.goto(url('/en/'));
+  await slowPage.locator('[data-fill-sample]').click();
+  const prior = await slowPage.locator('[name=tweets]').inputValue();
+  const image = { name:'test.png', mimeType:'image/png', buffer:Buffer.from(b64,'base64') };
+  await slowPage.locator('[data-file]').setInputFiles(image);
+  await slowPage.waitForFunction(() => window.testWorkerWasCalled);
+  await slowPage.locator('[data-cancel-scan]').click();
+  await slowPage.waitForFunction(() => document.querySelector('[data-status]').textContent.startsWith('Scan canceled'));
+  assert.equal(await slowPage.locator('[name=tweets]').inputValue(), prior);
+  await slowPage.locator('[data-file]').setInputFiles(image);
+  await slowPage.waitForFunction(() => document.querySelector('[name=tweets]').value.includes('Retry result worked.'));
+  await slowPage.waitForFunction(() => document.querySelector('[data-cancel-scan]').hidden);
+  assert(!((await slowPage.locator('[name=tweets]').inputValue()).includes('Discard this')));
+  assert(!(await slowPage.locator('[name=tweets]').inputValue()).includes('RT @example_'));
+  console.log('OCR cancel: delayed result was discarded and a new scan could run immediately.');
+  assert.deepEqual(errors, []);
+  console.log('OCR: English model loads on demand, partial batch works, example was replaced, no script errors.');
+} finally {
+  await browser.close();
+}
