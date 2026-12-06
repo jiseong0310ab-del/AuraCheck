@@ -563,3 +563,39 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 .result[data-edition="wreckreport"] h1 { font-weight: 950; }
 .result[data-edition="wreckreport"]  .result__tags { border-top: 7px solid #a72938; margin-top: 8px; }
 .result[data-edition="radar"] .case-verdict span { display: block; margin-top: 4px; }
+
+.result[data-edition="threadwall"] .case-verdict { border-color: #b43255; }
+
+.result[data-edition="switchboard"] .case-verdict { border-color: #f6a77c; }
+
+.result[data-edition="rapidreply"] .case-verdict { border-color: #498c63; }
+
+.result[data-edition="reactionmask"] .case-verdict { border-color: #a74069; }
+
+.result[data-edition="threadwall"].result--composed {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-areas: 'name name' 'artwork artwork' 'verdict mast' 'tags tags' 'foot foot';
+  background: #f2e4cf; color: #2f272c;
+}
+.result[data-edition="threadwall"] .case-verdict { border-left: 6px solid #b43255; display: block; }
+.result[data-edition="threadwall"] h1 { border-bottom: 2px dotted #b43255; }
+
+.result[data-edition="switchboard"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); grid-template-areas: 'mast mast' 'name name' 'tags artwork' 'verdict verdict' 'foot foot';
+  background: #2a1830; color: #ffedd6;
+}
+.result[data-edition="switchboard"] .result__tags { align-self: center; background: #54313b; }
+.result[data-edition="switchboard"] h1 { font-style: italic; }
+
+.result[data-edition="rapidreply"].result--composed {
+  grid-template-areas: 'mast' 'name' 'tags' 'artwork' 'verdict' 'foot';
+  background: #edf4db; color: #193330;
+}
+.result[data-edition="rapidreply"] h1 { font-family: var(--mono); }
+.result[data-edition="rapidreply"]  .roast { margin: 8px 12px; border: 2px dashed #498c63; }
+
+.result[data-edition="reactionmask"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'mast tags' 'artwork artwork' 'name name' 'verdict verdict' 'foot foot';
+  background: #fde0d0; color: #391f38;
+}
+.result[data-edition="reactionmask"] .result__media { width: 70%; margin: 0 auto; border-radius: 48% 48% 10% 10%; }
+.result[data-edition="reactionmask"] h1 { text-align: right; font-style: italic; }

@@ -546,6 +546,46 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "転んだのは三秒。経緯説明は十七ポスト。", observation: "失敗を時系列で再構成して、実際より長く公開する。", habitat: "「終わった」の翌日に上がる追加報告", reaction: "もう事故発生時刻まで覚えたよ。", alias: "失敗速報の続報班" },
     },
   },
+  61: {
+    edition: 'threadwall',
+    composed: true,
+    masthead: 'RELATIONSHIP MAP / PUBLIC',
+    notes: {
+      ko: { verdict: "맞팔과 손절이 전부 공개 지도에 업데이트됐다.", observation: "프로필과 고정글만 읽어도 이번 주 관계도가 보인다.", habitat: "이름 없이도 누군지 다 아는 인용", reaction: "우리 얘기 거기 다 나와 있던데.", alias: "공개 관계도 갱신 담당" },
+      en: { verdict: "New mutuals and unfollows are already on the public map.", observation: "The bio and pinned post reveal exactly who is close this week.", habitat: "The unnamed quote everybody recognizes", reaction: "Our whole situation was on there.", alias: "Public Relationship Map Editor" },
+      ja: { verdict: "相互も縁切りも公開地図に更新済み。", observation: "自己紹介と固定ポストだけで今週の相関図が読める。", habitat: "名前なしでも誰の話かわかる引用", reaction: "うちの件、そこに全部載ってたよ。", alias: "公開相関図の更新係" },
+    },
+  },
+  65: {
+    edition: 'switchboard',
+    composed: true,
+    masthead: 'ANYONE ON THE LINE?',
+    notes: {
+      ko: { verdict: "열어둔 연락선은 열두 개. 기다리는 건 답장 하나.", observation: "바이오와 고정글에 멘션 환영을 써두고 계속 알림을 본다.", habitat: "“아무나 말 걸어줘” 다음 새로고침", reaction: "나한테 먼저 걸어도 돼.", alias: "맡겨둔 전화 없는 교환원" },
+      en: { verdict: "Twelve lines open. Waiting for one reply.", observation: "Pins “DMs open” and keeps refreshing notifications.", habitat: "One refresh after “someone please talk to me”", reaction: "You can call me first, you know.", alias: "Switchboard with No Incoming Calls" },
+      ja: { verdict: "回線は十二本。待っているのは返信ひとつ。", observation: "プロフと固定に「リプ歓迎」。通知欄を何度も見る。", habitat: "「誰か話しかけて」の次の更新", reaction: "こっちに先に話しかけてもいいよ。", alias: "着信待ちの交換手" },
+    },
+  },
+  68: {
+    edition: 'rapidreply',
+    composed: true,
+    masthead: 'REPLY SERVICE / OPEN 24H',
+    notes: {
+      ko: { verdict: "멘션 올린 지 8초. 이미 상담이 종료됐다.", observation: "짧은 인사에도 감사 인사와 후속 안내를 붙여 답한다.", habitat: "답글 속도가 원글보다 빠른 계정", reaction: "인사한 거였지 문의 접수한 게 아닌데.", alias: "리플 즉시 상담 창구" },
+      en: { verdict: "Eight seconds since the mention. Ticket already resolved.", observation: "Answers a greeting with a thank-you and next steps.", habitat: "The account whose reply is faster than the post", reaction: "That was a hello, not a support ticket.", alias: "Instant Reply Help Desk" },
+      ja: { verdict: "メンションから八秒。もう対応完了。", observation: "挨拶にお礼と次の手順まで添えて返信する。", habitat: "元ポストよりリプが速いアカウント", reaction: "挨拶しただけで問い合わせじゃないよ。", alias: "リプ即応窓口" },
+    },
+  },
+  69: {
+    edition: 'reactionmask',
+    composed: true,
+    masthead: 'REACTION PLAYBACK',
+    notes: {
+      ko: { verdict: "리액션은 저장됐다. 대화 내용은 저장되지 않았다.", observation: "완벽한 놀람과 공감을 보인 뒤 다음 날 같은 질문을 한다.", habitat: "“헐 진짜요?”가 연속 재생되는 대화", reaction: "어제 설명한 게 지금 이 얘기야.", alias: "공감 표정 재생기" },
+      en: { verdict: "Reaction saved. Conversation discarded.", observation: "Delivers perfect surprise, then asks the same question tomorrow.", habitat: "The chat with “omg really?” on loop", reaction: "This is what I explained yesterday.", alias: "Reaction Playback Machine" },
+      ja: { verdict: "リアクションを保存。会話の内容は未保存。", observation: "驚きも共感も完璧。翌日また同じことを聞く。", habitat: "「え、ほんと？」が連続再生される会話", reaction: "昨日説明したのがこの話だよ。", alias: "共感リアクション再生機" },
+    },
+  },
 };
 
 export const fieldLabels = {
