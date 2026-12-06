@@ -18,6 +18,9 @@ export interface Env extends AssistEnv {
   AURA_METRICS?: string;
   /** Complete Adsterra 300×250 banner HTML from the publisher dashboard. */
   ADSTERRA_BANNER_HTML?: string;
+  ADSTERRA_BANNER_KEY?: string;
+  ADSTERRA_POPUNDER_URL?: string;
+  ADSTERRA_SOCIAL_BAR_URL?: string;
   /** Google AdSense 게시자 ID. 예: 'ca-pub-1234567890123456' */
   ADSENSE_CLIENT?: string;
   /** 결과 페이지 중간 광고 슬롯 ID. 예: '1234567890' */

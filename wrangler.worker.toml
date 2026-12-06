@@ -9,3 +9,9 @@ directory = "./public"
 html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
 run_worker_first = ["/analyze", "/contact", "/api/*", "/result/*"]
+
+# Public Adsterra placement identifiers.
+[vars]
+ADSTERRA_BANNER_KEY = "c78ae0d4e2a2c8a14ff57649c0768e9e"
+ADSTERRA_POPUNDER_URL = "https://afders.org/1/c66b28b52b92fb7c964cd9b4ac07a9e3"
+ADSTERRA_SOCIAL_BAR_URL = "https://bicea.org/14/028506b1fb7d01f0fdbf4f76814dcfef"

@@ -177,3 +177,30 @@ describe('public sharing upgrades', () => {
     expect(await frame.text()).toContain(code);
   });
 });
+
+it('places the configured Adsterra formats on eligible pages', async () => {
+  const env = {
+    ADSTERRA_BANNER_KEY: 'a'.repeat(32),
+    ADSTERRA_SOCIAL_BAR_URL: 'https://bicea.org/14/' + 'b'.repeat(32),
+    ADSTERRA_POPUNDER_URL: 'https://afders.org/1/' + 'c'.repeat(32),
+  };
+  const route = (path: string) => app.request(BASE + path, {}, env);
+  const result = await (await route('/result/card?t=12')).text();
+  expect(result.indexOf('data-share-card')).toBeLessThan(result.indexOf('/api/ad-banner'));
+  expect(result.indexOf('/api/ad-banner')).toBeLessThan(result.indexOf('<section class="sw"'));
+  expect(result).toContain('data-social-ad');
+  expect(result).toContain('data-popunder="' + env.ADSTERRA_POPUNDER_URL + '"');
+  for (const path of ['/result/card?t=12&e=attention', '/result/card?t=12&m=draw']) {
+    const page = await (await route(path)).text();
+    expect(page).not.toMatch(/data-popunder|data-social-ad|api\/ad-banner/);
+  }
+  for (const path of ['/result/card?t=12&sample=1', '/result/card?t=12&extra=value']) {
+    expect(await (await route(path)).text()).not.toContain('data-popunder');
+  }
+  expect(await (await route('/api/ad-banner')).text()).toContain('https://bicea.org/22/' + env.ADSTERRA_BANNER_KEY);
+  const social = await route('/api/ad-social');
+  expect(await social.text()).toContain(env.ADSTERRA_SOCIAL_BAR_URL);
+  expect(social.headers.get('content-security-policy')).toContain('sandbox allow-scripts allow-popups');
+  const disabled = await app.request(BASE + '/api/ad-social', {}, { ADSTERRA_SOCIAL_BAR_URL: 'https://example.com/anything' });
+  expect(disabled.status).toBe(204);
+});
