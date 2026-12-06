@@ -76,14 +76,17 @@ export function typeIdFromUsername(username: string): number {
   return (hash32(`auracheck|${username.toLowerCase()}`) % TYPE_COUNT) + 1;
 }
 
+const signatureEntries = Array.from({ length: TYPE_COUNT }, (_, index) =>
+  Object.entries(TYPE_SIGNATURES[index + 1] ?? {}) as [FeatureKey, number][],
+);
+
 /** 특징 벡터로 100개 유형 점수 계산 */
 export function scoreTypes(features: FeatureVector, seed: string): { typeId: number; score: number }[] {
   const scores: { typeId: number; score: number }[] = [];
   for (let typeId = 1; typeId <= TYPE_COUNT; typeId++) {
-    const signature = TYPE_SIGNATURES[typeId] ?? {};
     let score = 0;
-    for (const [key, weight] of Object.entries(signature)) {
-      score += (features[key as FeatureKey] ?? 0) * (weight ?? 0);
+    for (const [key, weight] of signatureEntries[typeId - 1]!) {
+      score += (features[key] ?? 0) * weight;
     }
     score += hashUnit(`${seed}#${typeId}`) * JITTER;
     scores.push({ typeId, score });

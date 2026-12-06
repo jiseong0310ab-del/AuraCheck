@@ -115,9 +115,9 @@ it('publishes independent, content-versioned specimen art and the versioned PNG 
   expect(cardScriptUrl).toBe('/assets/aura-card.js?v=' + assetHash('/assets/aura-card.js'));
 });
 
-it('covers every identity-glitch specimen with individual art and field notes',()=>{for(const id of ZINE_FAMILIES.glitch){expect(specimens[id]?.format).toBe('svg');expect(specimens[id]?.composed).toBe(true);}});
+it('covers every identity-glitch specimen with individual art and field notes',()=>{for(const id of ZINE_FAMILIES.glitch){expect(existsSync('public' + typeArtUrls[id].split('?')[0])).toBe(true);expect(specimens[id]?.composed).toBe(true);}});
 
-it('publishes all 100 independently composed specimens, including the seventeen self-analysis records',()=>{expect(Object.keys(specimens).map(Number).sort((a,b)=>a-b)).toEqual(Array.from({length:100},(_,i)=>i+1));for(const id of ZINE_FAMILIES.mirror){expect(specimens[id]?.format).toBe('svg');expect(specimens[id]?.composed).toBe(true);}});
+it('publishes all 100 independently composed specimens, including the seventeen self-analysis records',()=>{expect(Object.keys(specimens).map(Number).sort((a,b)=>a-b)).toEqual(Array.from({length:100},(_,i)=>i+1));for(const id of ZINE_FAMILIES.mirror){expect(existsSync('public' + typeArtUrls[id].split('?')[0])).toBe(true);expect(specimens[id]?.composed).toBe(true);}});
 
 it('ships small, content-hashed thumbnails for every raster specimen and records real art sizes', () => {
   const assetHash = path => createHash('sha256').update(readFileSync('public' + path)).digest('hex').slice(0, 16);

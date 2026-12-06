@@ -1,7 +1,8 @@
 import { html } from 'hono/html';
 import type { AuraType } from '../data/types';
 import { homePath, resultCopy, type Locale } from '../lib/locale';
-import { adSlot, adsHeadScript, type AdsConfig } from './ads';
+import { adsterraBanner, adSlot, adsHeadScript, type AdsConfig } from './ads';
+import { contactLabel, contactPath } from './contact';
 import { layout } from './layout';
 import { zineFamily } from './zine';
 import { cardScriptUrl, typeArtSizes, typeArtUrls } from '../ui-assets';
@@ -11,6 +12,8 @@ import { archiveNotes } from '../data/archive';
 export interface ResultPageProps {
   type: AuraType; locale: Locale; mode: 'text' | 'username'; preview?: boolean; evidenceLabels: string[];
   canonicalUrl: string; alternates: Record<Locale, string>; ogImage: string; tweetIntentUrl: string; ads: AdsConfig;
+  adsterra: boolean;
+  metrics: boolean;
 }
 export function resultPage(p: ResultPageProps) {
   const { type, locale } = p, t = resultCopy[locale], fromText = p.mode === 'text';
@@ -18,7 +21,9 @@ export function resultPage(p: ResultPageProps) {
   const description = `[${type.name}] ${type.roast}`;
   const home = homePath(locale);
   const slot = p.ads.slots['result-bottom'] ? 'result-bottom' : 'result-middle';
-  const adsOn = Boolean(p.ads.client && p.ads.slots[slot]);
+  const adsOn = Boolean(!p.adsterra && p.ads.client && p.ads.slots[slot]);
+  const formats = { ko: ['카드 형식', '기본 카드', '감정서'], en: ['Card format', 'Original card', 'Case report'], ja: ['カード形式', '通常カード', '鑑定書'] }[locale];
+  const adLabel = { ko: '광고', en: 'Advertisement', ja: '広告' }[locale];
   const number = String(type.id).padStart(2, '0');
   const family = zineFamily(type.id);
   const specimen = specimens[type.id];
@@ -51,13 +56,14 @@ export function resultPage(p: ResultPageProps) {
       ${specimen?.edition !== 'dispatch' ? html`<span class="specimen-seal" aria-hidden="true">${specimen ? '' : html`FILED<br>`}AC-${number}</span>` : ''}</div>
       <div class="case-bottom"><span>${labels.warning}</span><span>✳ AuraCheck</span></div>
     </section>
-    <section class="share card" aria-label="${t.share}" data-share-card data-card-script="${cardScriptUrl}" data-card-art="${artUrl}" data-card-edition="${specimen?.edition ?? ''}" data-card-masthead="${specimen?.masthead ?? ''}" data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.preview ? 'preview' : p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
+    <section class="share card" aria-label="${t.share}" data-share-card ${p.metrics ? html`data-result-metrics="${p.adsterra ? 'adsterra' : adsOn ? 'adsense' : 'none'}"` : ''} data-card-script="${cardScriptUrl}" data-card-art="${artUrl}" data-card-edition="${specimen?.edition ?? ''}" data-card-masthead="${specimen?.masthead ?? ''}" data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.preview ? 'preview' : p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
       <div><p class="eyebrow">${labels.share}</p><h2>${t.share}</h2><p class="hint">${t.shareNote}</p></div>
+      <label class="card-format" hidden>${formats[0]} <select data-card-format><option value="default">${formats[1]}</option><option value="report">${formats[2]}</option></select></label>
       <div class="share__row">
         <button type="button" class="btn btn--primary" data-copy-url="${p.canonicalUrl}" hidden>${t.copy}</button>
         <button type="button" class="btn btn--ghost" data-make-card aria-expanded="false" aria-controls="image-card" hidden>${t.image}</button>
         <button type="button" class="btn btn--ghost" data-native-share data-share-title="${title}" data-share-url="${p.canonicalUrl}" hidden>${t.native}</button>
-        <a class="btn btn--ghost" href="${p.tweetIntentUrl}" target="_blank" rel="noopener noreferrer">${t.x}</a>
+        <a class="btn btn--ghost" data-x-share href="${p.tweetIntentUrl}" target="_blank" rel="noopener noreferrer">${t.x}</a>
       </div>
       <div class="share-card-preview" id="image-card" hidden>
         <img data-card-preview width="1080" height="1350" alt="${t.imageAlt}">
@@ -68,6 +74,7 @@ export function resultPage(p: ResultPageProps) {
       </div>
       <p class="hint" role="status" data-share-feedback hidden></p>
     </section>
+    <a class="btn btn--ghost contact-entry" href="${contactPath(type.id, locale)}">${contactLabel(locale)}</a>
     <div class="result-context">
       <p class="eyebrow">${labels.evidence}</p><p class="hint">${p.preview ? archive.note : fromText ? t.textNote : t.nickNote}</p>
       ${!p.preview && fromText && p.evidenceLabels.length ? html`<div class="signals"><p>${t.signals}</p><ul>${p.evidenceLabels.map((x) => html`<li>${x}</li>`)}</ul></div>` : ''}
@@ -84,7 +91,7 @@ export function resultPage(p: ResultPageProps) {
     </section>
     <a class="btn btn--ghost again" href="${fromText ? home : home + '#shot'}">${fromText ? t.again : t.retry} <svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg></a>
     <a class="archive-back" href="${home}#archive">↳ ${archive.back}</a>
-    ${adsOn ? adSlot(slot, p.ads) : ''}
+    ${p.adsterra ? adsterraBanner(adLabel) : adsOn ? adSlot(slot, p.ads) : ''}
   `;
   return layout({ title, ogTitle: title, description, canonicalUrl: p.canonicalUrl, ogImage: p.ogImage,
     locale, alternates: p.alternates, headExtra: adsOn ? adsHeadScript(p.ads) : undefined,

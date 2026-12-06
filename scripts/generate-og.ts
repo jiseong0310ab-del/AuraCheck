@@ -10,63 +10,37 @@
  *
  * 실행:
  *   npm run og              → public/og/bureau.png (기본 카드)
- *   npm run og -- --types   → + public/og/types/1.png ~ 100.png (유형별 카드)
- *                             만든 뒤 src/config.ts 의 USE_TYPE_OG_IMAGES = true 로 바꾸면 결과 공유 카드가 유형별로 나온다.
+ *   npm run og -- --types   → + public/og/types/1.jpg ~ 100.jpg (유형별 카드)
+ *                             생성 결과를 커밋한다. 유형명은 페이지의 언어별 메타데이터에서 제공한다.
  */
 import { mkdir } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { AURA_TYPES, getTypeById, type AuraType } from '../src/data/types';
-import { characterSvg } from '../src/views/character';
+import { AURA_TYPES, type AuraType } from '../src/data/types';
 
 const OUT_DIR = 'public/og';
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-const BASE_CSS = `
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden;
-    display: flex; align-items: center; gap: 20px;
-    background:
-      radial-gradient(700px 520px at 88% 45%, rgba(255, 61, 46, 0.38), transparent 70%),
-      radial-gradient(500px 300px at 0% 100%, rgba(255, 154, 31, 0.14), transparent 70%),
-      #120c0d;
-    color: #f7efe9;
-    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'WenQuanYi Zen Hei', sans-serif;
-    word-break: keep-all;
-  }
-  .left { flex: 1; padding-left: 80px; }
-  .right { width: 430px; height: 430px; margin-right: 70px; flex: none; }
-  .right svg { width: 100%; height: 100%; }
-  .logo { font-weight: 900; font-size: 38px; letter-spacing: -0.02em; }
-  .logo span { color: #ff3d2e; }
-  .spicy { background: linear-gradient(135deg, #ff3d2e, #ff9a1f); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .muted { color: #b3a19e; }
-`;
 
 function defaultCard(): string {
   return '<!doctype html><html><body style="margin:0">'+readFileSync('scripts/aura-og.svg','utf8').replace('{{SUBJECT}}', 'data:image/svg+xml;base64,' + readFileSync('public/assets/zine/internet-subject.svg').toString('base64'))+'</body></html>';
 }
 
 function typeCard(type: AuraType): string {
-  const nameSize = type.name.length > 16 ? 58 : type.name.length > 10 ? 68 : 84;
-  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>${BASE_CSS}
-    .no { margin: 34px 0 6px; color: #ff9a1f; font-weight: 900; font-size: 26px; letter-spacing: 0.16em; }
-    h1 { font-size: ${nameSize}px; line-height: 1.15; letter-spacing: -0.035em; font-weight: 900; margin: 0 0 24px; }
-    p { font-size: 28px; line-height: 1.5; margin: 0; padding-left: 20px; border-left: 5px solid #ff3d2e; }
-  </style></head><body>
-    <div class="left">
-      <div class="logo">Aura<span>Check</span> 🌶️</div>
-      <div class="no">TYPE ${String(type.id).padStart(2, '0')} <span class="muted">/ 100</span></div>
-      <h1 class="spicy">${escapeHtml(type.name)}</h1>
-      <p>${escapeHtml(type.roast)}</p>
-    </div>
-    <div class="right">${characterSvg(type)}</div>
-  </body></html>`;
+  const webp = 'public/assets/zine/types/' + type.id + '.webp';
+  const svg = 'public/assets/zine/types/' + type.id + '.svg';
+  const art = existsSync(webp)
+    ? 'data:image/webp;base64,' + readFileSync(webp).toString('base64')
+    : 'data:image/svg+xml;base64,' + readFileSync(svg).toString('base64');
+  const number = String(type.id).padStart(3, '0');
+  return `<!doctype html><meta charset="utf-8"><style>
+  *{box-sizing:border-box}body{margin:0;width:1200px;height:630px;padding:36px;background:#e9e4d2;color:#231f19;font-family:system-ui}
+  main{height:100%;display:grid;grid-template-columns:395px 1fr;border:3px solid}
+  section{display:flex;flex-direction:column;justify-content:space-between;padding:38px;border-right:3px solid}
+  header,footer{font-weight:800;letter-spacing:.12em}strong{display:block;font:900 88px/1 monospace;letter-spacing:-.08em;color:#922b25}
+  img{width:100%;height:100%;max-height:552px;object-fit:contain;background:#d8cfb5;padding:14px}
+  </style><main><section><header>AURACHECK</header><strong>AC-${number}</strong><footer>INTERNET PERSONA ARCHIVE</footer></section><img src="${art}" alt=""></main>`;
 }
 
 async function main() {
@@ -87,17 +61,17 @@ async function main() {
 
   const shoot = async (htmlDoc: string, path: string) => {
     await page.setContent(htmlDoc, { waitUntil: 'load' });
-    await page.screenshot({ path, type: 'png' });
+    await page.screenshot(path.endsWith('.jpg') ? { path, type: 'jpeg', quality: 78 } : { path, type: 'png' });
     console.log('✔', path);
   };
 
   await mkdir(OUT_DIR, { recursive: true });
-  await shoot(defaultCard(), `${OUT_DIR}/bureau.png`);
+  if (!withTypes) await shoot(defaultCard(), `${OUT_DIR}/bureau.png`);
 
   if (withTypes) {
     await mkdir(`${OUT_DIR}/types`, { recursive: true });
     for (const type of AURA_TYPES) {
-      await shoot(typeCard(type), `${OUT_DIR}/types/${type.id}.png`);
+      await shoot(typeCard(type), `${OUT_DIR}/types/${type.id}.jpg`);
     }
   }
 

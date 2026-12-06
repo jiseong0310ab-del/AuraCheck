@@ -34,3 +34,12 @@ The separate Worker configuration serves the static home, OCR assets and languag
 - No external model, X API, database or new subscription is needed for this build.
 
 Main moving parts: `scripts/generate-home.mjs` and `public/assets/aura.*` (mobile interface), `public/assets/ocr*.js` (screenshot text), `src/lib/analyzer.ts` (heuristics), `src/data/types.ts` (Korean original archetypes), `src/app.ts` (form, API, and share-card routes).
+
+### Adsterra 배너
+
+Adsterra Publisher에서 300×250 Display Banner를 승인받은 뒤, Cloudflare
+Workers의 **Settings → Variables and Secrets**에서 `ADSTERRA_BANNER_HTML`에
+발급된 HTML 전체를 Secret으로 등록하고 저장·배포합니다. 코드에 배너를 추가할 필요 없이
+자료실 예시와 근거가 없는 공개 분석 카드 하단에 하나씩 나타납니다. 광고는
+격리된 iframe에서 로드되며, 실제 소재와 클릭은 승인된 코드로 확인합니다.
+계정에서 ads.txt 항목을 발급한 경우 `public/ads.txt`에 해당 줄을 추가합니다.

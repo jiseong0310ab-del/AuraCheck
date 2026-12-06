@@ -1,17 +1,17 @@
 import { Hono } from 'hono';
-import { SITE, USE_TYPE_OG_IMAGES } from './config';
 import { localizedSignalLabel } from './data/global-signals';
 import { getTypeById } from './data/types';
 import { localizeType } from './data/type-locales';
 import type { Env } from './env';
 import { evidenceLabels, typeIdFromUsername, MAX_BIO_LENGTH, MAX_TWEETS_LENGTH } from './lib/analyzer';
 import { resolveAnalysis } from './lib/assist/router';
-import { recordAnalysis } from './lib/metrics';
+import { recordAnalysis, recordResultEvent } from './lib/metrics';
 import { asLocale, homePath, LOCALES, type Locale } from './lib/locale';
 import { cardPath, parseResultParams } from './lib/result-url';
 import { buildTweetIntentUrl } from './lib/share';
 import { ANONYMOUS_HANDLE, normalizeUsername } from './lib/username';
 import { getAdsConfig } from './views/ads';
+import { contactPage, contactPath } from './views/contact';
 import { resultPage } from './views/result';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -20,8 +20,9 @@ const labelsFor = (keys: Parameters<typeof evidenceLabels>[0], locale: Locale) =
 app.use('*', async (c, next) => {
   await next();
   c.header('X-Content-Type-Options', 'nosniff');
-  c.header('Referrer-Policy', 'no-referrer');
-  c.header('X-Frame-Options', 'DENY');
+  const banner = c.req.path === '/api/ad-banner';
+  c.header('Referrer-Policy', banner ? 'strict-origin' : 'no-referrer');
+  c.header('X-Frame-Options', banner ? 'SAMEORIGIN' : 'DENY');
   c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
 });
 type Raw = { username?: unknown; nickname?: unknown; bio?: unknown; tweets?: unknown; mode?: unknown; lang?: unknown };
@@ -70,6 +71,40 @@ app.post('/api/analyze', async (c) => {
     url: new URL(cardPath(r.typeId, r.mode, input.locale), c.req.url).href, ranking: r.ranking });
 });
 
+app.get('/api/ad-banner', c => {
+  const code = c.env?.ADSTERRA_BANNER_HTML?.trim();
+  c.header('Cache-Control', 'no-store');
+  if (!code) return c.notFound();
+  c.header('X-Robots-Tag', 'noindex');
+  c.header('Content-Security-Policy', "sandbox allow-scripts allow-popups; frame-ancestors 'self'; base-uri 'none'; object-src 'none'");
+  return c.html('<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;overflow:hidden}</style></head><body>' + code + '</body></html>');
+});
+
+app.post('/api/e', async c => {
+  if (c.env?.AURA_METRICS !== 'log') return c.body(null, 204);
+  // WebKit can omit the beacon Origin under no-referrer. Fetch metadata still identifies the same-origin request.
+  const origin = c.req.header('origin');
+  const sameOrigin = origin === new URL(c.req.url).origin ||
+    ((!origin || origin === 'null') && c.req.header('sec-fetch-site') === 'same-origin');
+  if (!sameOrigin) return c.body(null, 403);
+  const length = Number(c.req.header('content-length'));
+  if (!Number.isInteger(length) || length < 1 || length > 256) return c.body(null, 400);
+  const body = new URLSearchParams(await c.req.text());
+  recordResultEvent(body);
+  return c.body(null, 204);
+});
+
+app.get('/contact', c => {
+  const locale = asLocale(c.req.query('lang'));
+  const a = parseResultParams(c.req.query('a'), undefined).typeId;
+  const b = parseResultParams(c.req.query('b'), undefined).typeId;
+  const url = new URL(c.req.url);
+  if (a && b && url.pathname + url.search !== contactPath(a, locale, b)) {
+    return c.redirect(contactPath(a, locale, b), 302);
+  }
+  return c.html(contactPage(url.origin, locale, a, a ? b : undefined));
+});
+
 app.get('/result/card', (c) => {
   const locale = asLocale(c.req.query('lang'));
   const { typeId, evidence } = parseResultParams(c.req.query('t'), c.req.query('e'));
@@ -85,11 +120,14 @@ app.get('/result/card', (c) => {
   };
   const canonicalUrl = link(locale);
   const alternates = Object.fromEntries(LOCALES.map(l => [l, link(l, true)])) as Record<Locale, string>;
-  const ogImage = url.origin + (USE_TYPE_OG_IMAGES ? `/og/types/${typeId}.png` : SITE.defaultOgImage);
+  const ogImage = url.origin + `/og/types/${typeId}.jpg`;
+  const publicResult = !c.req.query('e') && (preview || mode === 'text');
   const labels = !preview && mode === 'text' ? labelsFor(evidence, locale) : [];
   c.header('Cache-Control', evidence.length ? 'private, no-store' : 'no-cache');
   return c.html(resultPage({ type, locale, mode, preview, evidenceLabels: labels,
-    canonicalUrl, alternates, ogImage, tweetIntentUrl: buildTweetIntentUrl(type, canonicalUrl, locale), ads: getAdsConfig(c.env) }));
+    canonicalUrl, alternates, ogImage, tweetIntentUrl: buildTweetIntentUrl(type, canonicalUrl, locale), ads: getAdsConfig(c.env),
+    adsterra: Boolean(publicResult && c.env?.ADSTERRA_BANNER_HTML?.trim()),
+    metrics: c.env?.AURA_METRICS === 'log' }));
 });
 
 // Preserve earlier links but never show or re-share their account identifiers.

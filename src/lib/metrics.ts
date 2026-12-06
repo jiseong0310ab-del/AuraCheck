@@ -32,3 +32,16 @@ export function recordAnalysis(env: MetricsEnv | undefined, locale: string, r: A
   if (env?.AURA_METRICS !== 'log') return;
   console.log(JSON.stringify(analysisEvent(locale, r, assist)));
 }
+
+const resultEvents = new Set(['result_view', 'share_click', 'png_saved', 'contact_open']);
+const adProviders = new Set(['none', 'adsense', 'adsterra']);
+
+export function recordResultEvent(body: URLSearchParams) {
+  const ev = body.get('ev') ?? '';
+  const lang = body.get('lang') ?? '';
+  const type = Number(body.get('type'));
+  const ad = body.get('ad') ?? '';
+  if (!resultEvents.has(ev) || !['ko', 'en', 'ja'].includes(lang) ||
+      !Number.isInteger(type) || type < 1 || type > 100 || !adProviders.has(ad)) return;
+  console.log(JSON.stringify({ ev, lang, type, ad }));
+}
