@@ -24,7 +24,7 @@ describe('zine art direction',()=>{
   });
 });
 
-it('keeps result-card text readable in the combat family on web and in saved PNGs', () => {
+it('keeps result-card specimen text readable on web and in saved PNGs', () => {
   const luminance = (hex) => {
     const rgb = hex.slice(1).match(/../g).map(value => {
       const s = parseInt(value, 16) / 255;
@@ -49,7 +49,17 @@ it('keeps result-card text readable in the combat family on web and in saved PNG
   }
 });
 
-it('ships bureau cover and notification specimen',()=>{expect(readFileSync('public/assets/zine/internet-subject.svg','utf8')).toContain('STILL ONLINE');expect(readFileSync('public/assets/zine/types/12.svg','utf8')).toContain('DO NOT UNPLUG');for(const path of ['public/index.html','public/en/index.html','public/ja/index.html']){const html=readFileSync(path,'utf8');expect(html).toContain('href="#entry-title"');expect(html).toContain('internet-subject.svg');expect(html).toContain('types/12.svg');}});
+it('ships the bureau cover and uses the new artwork in featured specimens', () => {
+  expect(readFileSync('public/assets/zine/internet-subject.svg', 'utf8')).toContain('STILL ONLINE');
+  for (const path of ['public/index.html', 'public/en/index.html', 'public/ja/index.html']) {
+    const html = readFileSync(path, 'utf8');
+    expect(html).toContain('href="#entry-title"');
+    expect(html).toContain('internet-subject.svg');
+    for (const id of [4, 12]) {
+      expect(html.split(typeArtUrls[id])).toHaveLength(3);
+    }
+  }
+});
 
 import { archiveRows, archiveFamilyKeys } from '../src/data/archive';
 it('generates 100 unique localized archive records and searchable real category keys',()=>{

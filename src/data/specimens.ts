@@ -96,6 +96,105 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: '何でも聞いてください。各分野、一問まで。', observation: '専門用語だけ置いて、出典を聞かれたら浮上しない。', habitat: '初見ジャンルのニュースについた一番乗りの引リツ', reaction: 'で、その論文のタイトルは？', alias: '一問限定の専門家' },
     },
   },
+  4: {
+    edition: 'billboard',
+    masthead: 'ME, PRESENTED BY ME',
+    notes: {
+      ko: { verdict: "광고주도 나. 모델도 나. 첫 인용도 나.", observation: "새 바이오를 올리고 부계정으로 먼저 인용한다.", habitat: "프로필 상단 고정 트윗과 그 아래 셀프 후기", reaction: "이 광고비는 본인한테 지급되나요?", alias: "나 주식회사 홍보실장" },
+      en: { verdict: "Sponsored by me. Starring me. First quote tweet by me.", observation: "Gives each new bio a launch post and a quote from the alt.", habitat: "A pinned post with its own press cycle", reaction: "Is this a campaign or your Tuesday?", alias: "Head of Me Relations" },
+      ja: { verdict: "提供：本人。出演：本人。最初の引リツ：本人。", observation: "プロフ更新を告知して、サブ垢で初引用を取る。", habitat: "固定ポストの下にあるセルフ感想欄", reaction: "これ、広告費は自分に入るの？", alias: "自分株式会社の広報部長" },
+    },
+  },
+  12: {
+    edition: 'charger',
+    masthead: 'LIKE CHARGER',
+    notes: {
+      ko: { verdict: "알림 0건. 새로고침으로 수동 충전 중.", observation: "스스로 누른 마음을 빼고 몇 개인지 다시 센다.", habitat: "올린 지 30초 된 글의 알림 탭", reaction: "방금 올렸잖아. 그만 새로고침해.", alias: "알림 수동 충전 담당" },
+      en: { verdict: "Zero notifications. Switching to manual refresh.", observation: "Refreshes before the post has even made it to the mutuals.", habitat: "The notifications tab, thirty seconds after posting", reaction: "Let the mutuals get out of bed first.", alias: "Department of Low Battery" },
+      ja: { verdict: "通知ゼロ。手動更新で充電中。", observation: "投稿して30秒で、もういいね欄を更新する。", habitat: "投稿直後の通知タブ", reaction: "相互、まだ起きてないよ。", alias: "いいね手動充電係" },
+    },
+  },
+  25: {
+    edition: 'schedule',
+    masthead: 'FEED CONTROL',
+    notes: {
+      ko: { verdict: "고양이 사진 한 장 올리려고 편성회의 세 번.", observation: "첫 문장을 다시 고치다 고양이가 두 번 잠들었다.", habitat: "실트 옆, 업로드 예약 화면", reaction: "고양이는 그냥 지금 올려도 귀엽거든.", alias: "고양이 사진 편성국장" },
+      en: { verdict: "Three scheduling meetings for one cat pic.", observation: "A/B tests the caption while the cat takes another nap.", habitat: "The drafts folder at precisely 6:43 p.m.", reaction: "The cat already tested well with me.", alias: "Director of Cat Reach" },
+      ja: { verdict: "猫写真一枚に編成会議が三回。", observation: "冒頭を直している間に猫が二度寝した。", habitat: "予約投稿画面とトレンド欄の往復", reaction: "猫は今載せてもかわいいよ。", alias: "猫写真編成局長" },
+    },
+  },
+  95: {
+    edition: 'retail',
+    masthead: 'PERSONAL BRAND AISLE',
+    notes: {
+      ko: { verdict: "협업용 자아 재입고. 그냥 나로 있는 옵션은 품절.", observation: "사적인 얘기 하나를 꺼내고 마지막 줄에 문의 링크를 붙인다.", habitat: "프로필 링크 모음의 장바구니 앞", reaction: "그냥 친구로 추가하는 버튼은 어디 있어?", alias: "협업용 자아 재고 관리자" },
+      en: { verdict: "Collab self back in stock. Regular person sold out.", observation: "Adds a booking link to the end of a post about their lunch.", habitat: "The link-in-bio checkout aisle", reaction: "Do you have a mutuals-only plan?", alias: "Personal Brand Shelf Stocker" },
+      ja: { verdict: "案件用の自分、再入荷。素の自分は品切れ。", observation: "昼ごはんの話の末尾にもお問い合わせリンクを足す。", habitat: "プロフのリンク集、その先の購入画面", reaction: "普通に相互になるボタンはどこ？", alias: "案件用自分の在庫係" },
+    },
+  },
+  11: {
+    edition: 'tierlist',
+    masthead: 'MEMBERSHIP DESK',
+    notes: {
+      ko: { verdict: "“다 좋죠.” 하고 자기 취향에만 골드 등급을 붙였다.", observation: "칭찬 댓글 끝에 자기만 아는 버전을 살짝 첨부한다.", habitat: "“다 취향이지만”으로 시작하는 추천글", reaction: "나 방금 칭찬받은 거야, 등급 매겨진 거야?", alias: "칭찬 데스크 등급 심사원" },
+      en: { verdict: "“All valid tastes,” says the only person with a gold membership.", observation: "Compliments your playlist and slips in the edition you should have heard.", habitat: "The replies under a perfectly normal recommendation", reaction: "Thanks? I think I just got put in economy.", alias: "Compliments Desk Tier Reviewer" },
+      ja: { verdict: "「好みは人それぞれ」と言いながら、自分の趣味だけゴールド会員。", observation: "ほめリプの最後に「本家を知ってるとね」を忍ばせる。", habitat: "「好みは自由だけど」で始まるおすすめ欄", reaction: "今ほめられた？　それともランク付けされた？", alias: "ほめ言葉の会員ランク係" },
+    },
+  },
+  19: {
+    edition: 'laughtrack',
+    masthead: 'APPLAUSE ON REQUEST',
+    notes: {
+      ko: { verdict: "단톡이 조용해지자 혼자 웃음 효과를 깔았다.", observation: "아무도 답을 안 하면 자기 농담에 ㅋㅋㅋ를 한 번 더 얹는다.", habitat: "리플이 잠깐 끊긴 단체 대화방", reaction: "그건 네가 방금 친 드립이잖아.", alias: "단톡 웃음 효과 담당" },
+      en: { verdict: "The group chat went quiet. They cued their own laugh track.", observation: "Replies to their own bit with a second, louder “lmao.”", habitat: "The group chat during a perfectly harmless pause", reaction: "You wrote the joke and the audience reaction.", alias: "Group Chat Warm-Up Act" },
+      ja: { verdict: "グルチャが静かになったので、自分で笑い声を足した。", observation: "返事がないと自分のネタに追い草を生やす。", habitat: "たまたま会話が途切れただけのグルチャ", reaction: "それ、今あなたが言ったネタでしょ。", alias: "グルチャ笑い声担当" },
+    },
+  },
+  34: {
+    edition: 'acceptance',
+    masthead: 'VERY HUMBLE AWARDS',
+    notes: {
+      ko: { verdict: "별거 아니라면서 상패 각도가 반사광까지 딱 맞는다.", observation: "“운이 좋았어요”를 올리기 전에 상패가 가장 크게 나오는 사진을 고른다.", habitat: "“쑥스럽지만 공유해요” 아래의 사진 네 장", reaction: "상패 사진 네 장 중 겸손이 제일 작게 나왔어.", alias: "겸손 시상식 연출 감독" },
+      en: { verdict: "“Nothing major.” The trophy has its own lighting setup.", observation: "Picks the best trophy close-up before typing “just got lucky.”", habitat: "A “tiny personal update” with a four-photo carousel", reaction: "Lucky you found that perfect trophy angle too.", alias: "Best Supporting Humility Award" },
+      ja: { verdict: "「大したことじゃないです」。トロフィーには専用照明。", observation: "「運がよかっただけ」と打つ前に賞状の写りを選ぶ。", habitat: "「恐縮ですが」の下に写真が四枚ある投稿", reaction: "謙遜よりトロフィーのほうが大きく写ってるよ。", alias: "謙遜アワード演出係" },
+    },
+  },
+  37: {
+    edition: 'counter',
+    masthead: 'NOBODY IS WATCHING',
+    notes: {
+      ko: { verdict: "아무도 안 보겠지만, 그 아무도 지금 19명.", observation: "“그냥 혼잣말” 올리고 조회수의 일의 자리까지 외운다.", habitat: "조회수 19에서 20으로 넘어가는 게시물", reaction: "나 봤는데 안 본 척해줘야 돼?", alias: "혼잣말 관객 집계원" },
+      en: { verdict: "Nobody will see this. Currently monitoring all 19 nobodies.", observation: "Calls it a void post and refreshes the views like election night.", habitat: "A post with 19 views and one extremely alert author", reaction: "Do you want me to like it or pretend I missed it?", alias: "Void Post Audience Counter" },
+      ja: { verdict: "「誰も見ないと思うけど」。その誰も、ただいま19人。", observation: "独り言のつもりで投稿して、閲覧数の下一桁まで覚える。", habitat: "表示19から20になる瞬間の自ポスト", reaction: "見たけど、見なかったことにしたほうがいい？", alias: "独り言の観客集計係" },
+    },
+  },
+  60: {
+    edition: 'highlight',
+    masthead: 'THE WINNING CUT',
+    notes: {
+      ko: { verdict: "타임라인은 전승. 바닥에 떨어진 탈락 컷은 편집자만 봤다.", observation: "프로젝트가 끝나면 결과표에서 우승한 칸만 크롭한다.", habitat: "수상 사진 다음에 또 수상 사진이 오는 피드", reaction: "너도 탈락한 적 있다는 거 나랑 편집자만 알지.", alias: "전승 하이라이트 편집자" },
+      en: { verdict: "Undefeated on the timeline. The losses are on the cutting-room floor.", observation: "Crops the results sheet around the one winning row.", habitat: "An awards post introducing the next awards post", reaction: "I know how many takes that acceptance speech took.", alias: "Highlight Reel Continuity Editor" },
+      ja: { verdict: "タイムラインでは全勝。落選シーンは編集室の床に。", observation: "結果一覧から受賞した行だけ切り抜く。", habitat: "受賞報告の次も受賞報告のタイムライン", reaction: "その受賞スピーチ、何テイク目か知ってるよ。", alias: "全勝ハイライト編集係" },
+    },
+  },
+  64: {
+    edition: 'lanyard',
+    masthead: 'GUEST OF A GUEST',
+    notes: {
+      ko: { verdict: "잠깐 마주쳤다. 태그까지 넣으니 정기 미팅이 됐다.", observation: "행사 사진을 올리기 전에 제일 유명한 계정부터 태그한다.", habitat: "명찰이 잘 보이는 행사 사진의 첫 댓글", reaction: "그분도 네가 미팅했다고 알고 있을까?", alias: "태그 기반 출입증 발급처" },
+      en: { verdict: "Said hi in the lobby. The tagged post called it a recurring meeting.", observation: "Tags the biggest account in the room before picking a photo.", habitat: "The first reply under a conspicuously readable name badge", reaction: "Does the other person know it was a meeting?", alias: "Guest-of-a-Guest Badge Office" },
+      ja: { verdict: "ロビーで挨拶した。タグを付けたら定例ミーティングになった。", observation: "写真を選ぶ前に会場で一番有名なアカウントをタグ付け。", habitat: "名札がしっかり写ったイベント写真の一番上のリプ", reaction: "相手もミーティングだったと思ってるのかな。", alias: "タグ付き入館証の発行係" },
+    },
+  },
+  85: {
+    edition: 'windowdisplay',
+    masthead: 'APPLIED LEARNING DISPLAY',
+    notes: {
+      ko: { verdict: "완강 인증은 전시 중. 노트는 아직 첫 페이지에서 개봉 대기.", observation: "책을 펴기 전에 책등 사진과 이번 달 배움 목록을 올린다.", habitat: "완독 인증과 수료증이 교대로 올라오는 피드", reaction: "그래서 그 강의에서 뭐가 제일 기억나?", alias: "수료증 쇼윈도 담당" },
+      en: { verdict: "The certificates are on display. The notebook is still shrink-wrapped.", observation: "Posts the reading stack before cracking the first spine.", habitat: "A timeline alternating book hauls and completion badges", reaction: "What was your favorite part of the course?", alias: "Certificate Window Dresser" },
+      ja: { verdict: "修了証は展示中。ノートはまだフィルム付き。", observation: "本を開く前に積んだ背表紙と今月の学びリストを投稿。", habitat: "読了報告と修了証が交互に並ぶタイムライン", reaction: "その講座、何が一番印象に残った？", alias: "修了証ショーウィンドウ係" },
+    },
+  },
 };
 
 export const fieldLabels = {

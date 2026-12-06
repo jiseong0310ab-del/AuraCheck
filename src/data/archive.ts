@@ -11,9 +11,9 @@ export const archiveFamilies = {
 } as const;
 
 export const archiveNotes: Record<Locale, Partial<Record<number, string>>> = {
-  ko:{3:'팔로우한 이유를 아무도 기억 못함.',4:'본인 인생의 홍보팀장.',7:'오늘도 일기장이 공공재가 됨.',12:'알림이 끊기면 생체 신호도 약해짐.',21:'원본 작성자 실종 신고 접수.'},
-  en:{3:'Nobody remembers why they followed.',4:'Head of PR for their own existence.',7:'Diary accidentally set to public.',12:'Vital signs depend on notifications.',21:'Original author reported missing.'},
-  ja:{3:'フォローした理由、誰も覚えていない。',4:'自分株式会社の広報部長。',7:'日記帳、本日も全世界公開。',12:'通知が途切れると生命反応も低下。',21:'原作者の捜索願を受理。'},
+  ko:{3:'팔로우한 이유를 아무도 기억 못함.',7:'오늘도 일기장이 공공재가 됨.',21:'원본 작성자 실종 신고 접수.'},
+  en:{3:'Nobody remembers why they followed.',7:'Diary accidentally set to public.',21:'Original author reported missing.'},
+  ja:{3:'フォローした理由、誰も覚えていない。',7:'日記帳、本日も全世界公開。',21:'原作者の捜索願を受理。'},
 };
 export function archiveRows(locale: Locale) {
   return AURA_TYPES.map(original => {

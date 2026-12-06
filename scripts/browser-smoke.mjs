@@ -58,13 +58,18 @@ try {
     await page.waitForFunction(() => document.querySelector('[data-archive]').open);
     await archive.locator('[data-archive-reset]').click();
     assert.equal(await count.textContent(), '100');
-    const remade = await archive.locator('[data-archive-item][data-family="combat"]').evaluateAll(entries =>
-      entries.map(entry => ({ href: entry.querySelector('a').href, art: entry.querySelector('img').src }))
+    await archive.locator('[data-archive-filter]').selectOption('spotlight');
+    assert.equal(await count.textContent(), '11');
+    const remade = await archive.locator('[data-archive-item]:is([data-family="combat"], [data-family="spotlight"])').evaluateAll(entries =>
+      entries.map(entry => ({ family: entry.dataset.family, href: entry.querySelector('a').href, art: entry.querySelector('img').src }))
         .filter(entry => new URL(entry.art).pathname.endsWith('.webp'))
     );
-    assert.equal(remade.length, 9);
-    const homeArt = await page.locator('.sample-list a[href*="t=23&"] img').getAttribute('src');
-    assert.equal(new URL(homeArt, origin).href, remade.find(entry => new URL(entry.href).searchParams.get('t') === '23').art);
+    assert.equal(remade.filter(entry => entry.family === 'combat').length, 9);
+    assert.equal(remade.filter(entry => entry.family === 'spotlight').length, 11);
+    for (const id of [4, 12, 23]) {
+      const homeArt = await page.locator('.sample-list a[href*="t=' + id + '&"] img').getAttribute('src');
+      assert.equal(new URL(homeArt, origin).href, remade.find(entry => new URL(entry.href).searchParams.get('t') === String(id)).art);
+    }
     for (const { href, art } of remade) {
       await page.goto(href);
       const image = page.locator('.result__art');
