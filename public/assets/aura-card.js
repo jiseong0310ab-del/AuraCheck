@@ -53,6 +53,8 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 const EDITIONS = {
+  blueprint: { paper:'#12417d', ink:'#f1f6f8', accent:'#9ecdeb', x:0, y:314, w:1080, h:645, composition: [[67, 133, 947, 69, 2], [70, 1030, 942, 36, 2], [70, 55, 940], [[34, 41, 1012, 1150]]] },
+  graphite: { paper:'#23252c', ink:'#eee6d0', accent:'#b0a6a1', x:120, y:78, w:829, h:947, composition: [[74, 945, 917, 65, 2], [78, 1090, 920, 35, 2], [75, 59, 901], []] },
   uncharted: { paper:'#efe9d7', ink:'#202d50', accent:'#a53337', x:387, y:115, w:660, h:1050, composition: [[54, 260, 305, 60, 5], [56, 700, 301, 33, 6], [55, 150, 300], [[34, 122, 340, 963]]] },
   cutline: { paper:'#f4f1e8', ink:'#252724', accent:'#aa2d24', x:0, y:489, w:1080, h:600, composition: [[54, 155, 972, 86, 2], [57, 376, 970, 38, 2], [55, 64, 970], []] },
   museum: { paper:'#ece7da', ink:'#242e36', accent:'#425b60', x:45, y:135, w:990, h:692, composition: [[85, 913, 440, 54, 3], [580, 937, 414, 34, 5], [54, 59, 971], [[44, 878, 992, 298]]] },

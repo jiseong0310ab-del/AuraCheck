@@ -426,6 +426,26 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "未知の場所は地図に正確に記載。出発はまだ。", observation: "「要勉強」の一覧は毎週きちんと更新する。", habitat: "学習リストと開始ボタンの間", reaction: "いい地図だね。で、いつ出るの？", alias: "出発前の探検隊" },
     },
   },
+  86: {
+    edition: 'graphite',
+    composed: true,
+    masthead: 'UNLISTED READING ROOM',
+    notes: {
+      ko: { verdict: "공부한 티는 안 냈는데 책갈피가 가방 밖으로 튀어나왔다.", observation: "기초 질문에는 모르는 척하고 혼자 원서까지 읽는다.", habitat: "조용한 새벽 열람 기록", reaction: "그거 처음 본다며. 왜 뒷장까지 외웠어?", alias: "비공개 열람실 단골" },
+      en: { verdict: "Studied in secret. The bookmarks gave it away.", observation: "Plays dumb in the thread and quietly reads the original source.", habitat: "The late-night reading history", reaction: "You said it was new to you. Why do you know page forty?", alias: "Unlisted Reading Room Regular" },
+      ja: { verdict: "勉強は内緒。かばんから栞がはみ出した。", observation: "リプでは知らないふり、裏で原典まで読む。", habitat: "深夜の閲覧履歴", reaction: "初見って言ったよね。なぜ40ページを暗唱できるの？", alias: "非公開閲覧室の常連" },
+    },
+  },
+  100: {
+    edition: 'blueprint',
+    composed: true,
+    masthead: 'PLANNED CASUAL POST',
+    notes: {
+      ko: { verdict: "“그냥 생각난 건데”를 올리기 위한 설계도 열두 장.", observation: "즉흥처럼 보이는 시간과 이모지까지 미리 결정한다.", habitat: "예약 게시물의 기획 폴더", reaction: "이 드립에도 회의록이 있어?", alias: "즉흥 게시물 설계 책임자" },
+      en: { verdict: "Twelve blueprints for “random thought.”", observation: "Schedules the punctuation and emoji of a supposedly spontaneous post.", habitat: "The project folder behind the scheduled draft", reaction: "Were there minutes for this shitpost?", alias: "Chief Architect of the Offhand Post" },
+      ja: { verdict: "「ふと思ったんだけど」のための設計図十二枚。", observation: "思いつきに見える投稿時刻も絵文字も先に決める。", habitat: "予約投稿の企画フォルダ", reaction: "このネタにも議事録あるの？", alias: "思いつき投稿の設計責任者" },
+    },
+  },
 };
 
 export const fieldLabels = {
