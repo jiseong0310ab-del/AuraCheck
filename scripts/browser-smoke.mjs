@@ -34,6 +34,31 @@ try {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ': overflow at ' + width);
     }
     await page.setViewportSize({ width: 390, height: 844 });
+    const archive = page.locator('[data-archive]');
+    const count = archive.locator('[data-archive-count]');
+    assert.equal(await archive.locator('[data-archive-item]').count(), 100);
+    await archive.locator('summary').click();
+    await archive.locator('[data-archive-filter]').selectOption('combat');
+    assert.equal(await count.textContent(), '9');
+    await archive.locator('[data-archive-search]').fill('AC-023');
+    assert.equal(await count.textContent(), '1');
+    assert.equal(await archive.locator('[data-archive-item]:visible').count(), 1);
+    for (const width of [320,390,768]) {
+      await page.setViewportSize({width,height:844});
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ': archive overflow at ' + width);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await archive.locator('[data-archive-random]').click();
+    await page.waitForURL('**/result/card?*');
+    assert.equal(new URL(page.url()).searchParams.get('t'),'23');
+    assert.equal(new URL(page.url()).searchParams.get('sample'),'1');
+    assert.equal(await page.locator('[data-share-card]').getAttribute('data-card-mode'),'preview');
+    await page.locator('.archive-back').click();
+    await page.waitForURL('**/#archive');
+    await page.waitForFunction(() => document.querySelector('[data-archive]').open);
+    await archive.locator('[data-archive-reset]').click();
+    assert.equal(await count.textContent(), '100');
+    await archive.locator('summary').click();
     await sample.click();
     assert.match(await posts.inputValue(), /RT @example_/);
     await sample.click();
