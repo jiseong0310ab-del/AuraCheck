@@ -120,3 +120,43 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 .result[data-edition="schedule"] .result__media { padding: 6px; background: #142446; }
 .result[data-edition="retail"] .result__copy { border-top: 4px dotted #a4293e; }
 .result[data-edition="retail"] .specimen-seal { transform: rotate(7deg); }
+
+.result[data-edition="tierlist"] .result__copy {
+  background: #f2dfb6;
+  color: #311d33;
+}
+.result[data-edition="tierlist"] .case-verdict { border-color: #774365; }
+
+.result[data-edition="laughtrack"] .result__copy {
+  background: #fcefba;
+  color: #282047;
+}
+.result[data-edition="laughtrack"] .case-verdict { border-color: #a13273; }
+.result[data-edition="laughtrack"] { display: flex; flex-direction: column; }
+.result[data-edition="laughtrack"] .result__media { order: -1; }
+
+.result[data-edition="acceptance"] .result__copy {
+  background: #f4dfd2;
+  color: #3d2237;
+}
+.result[data-edition="acceptance"] .case-verdict { border-color: #8c3953; }
+.result[data-edition="acceptance"] { display: flex; flex-direction: column; }
+.result[data-edition="acceptance"] .result__media { order: -1; }
+
+.result[data-edition="counter"] .result__copy {
+  background: #252045;
+  color: #fff1df;
+}
+.result[data-edition="counter"] .case-verdict { border-color: #f79aa7; }
+
+.result[data-edition="tierlist"] .result__copy { border: 6px double #774365; }
+.result[data-edition="tierlist"] .specimen-seal { border-radius: 50%; padding: 12px 8px; }
+.result[data-edition="laughtrack"] .result__copy { border-top: 7px solid #a13273; }
+.result[data-edition="laughtrack"] .case-verdict { letter-spacing: .08em; }
+.result[data-edition="acceptance"] .result__media { background: #f4dfd2; padding: 4% 4% 0; }
+.result[data-edition="acceptance"] .case-verdict { border-bottom: 5px double #8c3953; }
+.result[data-edition="counter"] .case-verdict { font-family: var(--mono); }
+.result[data-edition="counter"] .result__media { background: #252045; padding: 0 2% 2%; }
+.result[data-edition="acceptance"] .result__copy h1 { font-family: Georgia, "Batang", "Yu Mincho", serif; }
+.result[data-edition="counter"] .result__copy { border-bottom: 2px dashed #f79aa7; }
+.result[data-family="spotlight"]:not([data-edition=""]) h1 { text-wrap: balance; }

@@ -132,6 +132,42 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "案件用の自分、再入荷。素の自分は品切れ。", observation: "昼ごはんの話の末尾にもお問い合わせリンクを足す。", habitat: "プロフのリンク集、その先の購入画面", reaction: "普通に相互になるボタンはどこ？", alias: "案件用自分の在庫係" },
     },
   },
+  11: {
+    edition: 'tierlist',
+    masthead: 'MEMBERSHIP DESK',
+    notes: {
+      ko: { verdict: "“다 좋죠.” 하고 자기 취향에만 골드 등급을 붙였다.", observation: "칭찬 댓글 끝에 자기만 아는 버전을 살짝 첨부한다.", habitat: "“다 취향이지만”으로 시작하는 추천글", reaction: "나 방금 칭찬받은 거야, 등급 매겨진 거야?", alias: "칭찬 데스크 등급 심사원" },
+      en: { verdict: "“All valid tastes,” says the only person with a gold membership.", observation: "Compliments your playlist and slips in the edition you should have heard.", habitat: "The replies under a perfectly normal recommendation", reaction: "Thanks? I think I just got put in economy.", alias: "Compliments Desk Tier Reviewer" },
+      ja: { verdict: "「好みは人それぞれ」と言いながら、自分の趣味だけゴールド会員。", observation: "ほめリプの最後に「本家を知ってるとね」を忍ばせる。", habitat: "「好みは自由だけど」で始まるおすすめ欄", reaction: "今ほめられた？　それともランク付けされた？", alias: "ほめ言葉の会員ランク係" },
+    },
+  },
+  19: {
+    edition: 'laughtrack',
+    masthead: 'APPLAUSE ON REQUEST',
+    notes: {
+      ko: { verdict: "단톡이 조용해지자 혼자 웃음 효과를 깔았다.", observation: "아무도 답을 안 하면 자기 농담에 ㅋㅋㅋ를 한 번 더 얹는다.", habitat: "리플이 잠깐 끊긴 단체 대화방", reaction: "그건 네가 방금 친 드립이잖아.", alias: "단톡 웃음 효과 담당" },
+      en: { verdict: "The group chat went quiet. They cued their own laugh track.", observation: "Replies to their own bit with a second, louder “lmao.”", habitat: "The group chat during a perfectly harmless pause", reaction: "You wrote the joke and the audience reaction.", alias: "Group Chat Warm-Up Act" },
+      ja: { verdict: "グルチャが静かになったので、自分で笑い声を足した。", observation: "返事がないと自分のネタに追い草を生やす。", habitat: "たまたま会話が途切れただけのグルチャ", reaction: "それ、今あなたが言ったネタでしょ。", alias: "グルチャ笑い声担当" },
+    },
+  },
+  34: {
+    edition: 'acceptance',
+    masthead: 'VERY HUMBLE AWARDS',
+    notes: {
+      ko: { verdict: "별거 아니라면서 상패 각도가 반사광까지 딱 맞는다.", observation: "“운이 좋았어요”를 올리기 전에 상패가 가장 크게 나오는 사진을 고른다.", habitat: "“쑥스럽지만 공유해요” 아래의 사진 네 장", reaction: "상패 사진 네 장 중 겸손이 제일 작게 나왔어.", alias: "겸손 시상식 연출 감독" },
+      en: { verdict: "“Nothing major.” The trophy has its own lighting setup.", observation: "Picks the best trophy close-up before typing “just got lucky.”", habitat: "A “tiny personal update” with a four-photo carousel", reaction: "Lucky you found that perfect trophy angle too.", alias: "Best Supporting Humility Award" },
+      ja: { verdict: "「大したことじゃないです」。トロフィーには専用照明。", observation: "「運がよかっただけ」と打つ前に賞状の写りを選ぶ。", habitat: "「恐縮ですが」の下に写真が四枚ある投稿", reaction: "謙遜よりトロフィーのほうが大きく写ってるよ。", alias: "謙遜アワード演出係" },
+    },
+  },
+  37: {
+    edition: 'counter',
+    masthead: 'NOBODY IS WATCHING',
+    notes: {
+      ko: { verdict: "아무도 안 보겠지만, 그 아무도 지금 19명.", observation: "“그냥 혼잣말” 올리고 조회수의 일의 자리까지 외운다.", habitat: "조회수 19에서 20으로 넘어가는 게시물", reaction: "나 봤는데 안 본 척해줘야 돼?", alias: "혼잣말 관객 집계원" },
+      en: { verdict: "Nobody will see this. Currently monitoring all 19 nobodies.", observation: "Calls it a void post and refreshes the views like election night.", habitat: "A post with 19 views and one extremely alert author", reaction: "Do you want me to like it or pretend I missed it?", alias: "Void Post Audience Counter" },
+      ja: { verdict: "「誰も見ないと思うけど」。その誰も、ただいま19人。", observation: "独り言のつもりで投稿して、閲覧数の下一桁まで覚える。", habitat: "表示19から20になる瞬間の自ポスト", reaction: "見たけど、見なかったことにしたほうがいい？", alias: "独り言の観客集計係" },
+    },
+  },
 };
 
 export const fieldLabels = {

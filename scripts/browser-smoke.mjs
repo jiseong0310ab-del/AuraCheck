@@ -65,7 +65,7 @@ try {
         .filter(entry => new URL(entry.art).pathname.endsWith('.webp'))
     );
     assert.equal(remade.filter(entry => entry.family === 'combat').length, 9);
-    assert.equal(remade.filter(entry => entry.family === 'spotlight').length, 4);
+    assert.equal(remade.filter(entry => entry.family === 'spotlight').length, 8);
     for (const id of [4, 12, 23]) {
       const homeArt = await page.locator('.sample-list a[href*="t=' + id + '&"] img').getAttribute('src');
       assert.equal(new URL(homeArt, origin).href, remade.find(entry => new URL(entry.href).searchParams.get('t') === String(id)).art);
