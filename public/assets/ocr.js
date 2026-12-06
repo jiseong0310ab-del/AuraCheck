@@ -19,18 +19,20 @@ const MAX_PIXELS = 12_000_000;
 const LANGUAGES = {ko: ['kor', 'eng'], en: ['eng'], ja: ['jpn', 'eng']};
 let active = null;
 
-async function getWorker(locale, logger) {
+function stopWorker(entry) {
+  if (active === entry) active = null;
+  return entry.promise.then(worker => worker.terminate()).catch(() => {});
+}
+
+function getWorker(locale, logger) {
   const language = Object.hasOwn(LANGUAGES, locale) ? locale : 'en';
   if (active?.language === language) {
     active.logger = logger;
-    return active.promise;
+    return active;
   }
-  if (active) {
-    const old = active;
-    active = null;
-    await old.promise.then(worker => worker.terminate()).catch(() => {});
-  }
+  if (active) void stopWorker(active);
   const entry = { language, logger };
+  active = entry;
   entry.promise = Tesseract.createWorker(LANGUAGES[language], 1, {
     workerPath: `${VENDOR}/worker.min.js`,
     corePath: `${VENDOR}/core`,
@@ -41,8 +43,7 @@ async function getWorker(locale, logger) {
     if (active === entry) active = null;
     throw error;
   });
-  active = entry;
-  return entry.promise;
+  return entry;
 }
 
 /**
@@ -90,29 +91,56 @@ async function prepareImage(file) {
  * Keep successful pages even when one selected image is unreadable.
  * Progress only reflects recognized pages, not model-download percentages.
  */
-export async function readScreenshots(files, onProgress, locale) {
+export async function readScreenshots(files, onProgress, locale, signal) {
+  if (signal?.aborted) throw signal.reason;
   const total = files.length;
   let completed = 0;
-  const report = (progress = 0) => onProgress({progress: total ? (completed + progress) / total : 0});
-  const worker = await getWorker(locale, msg => {
+  const report = (progress = 0) => {
+    if (!signal?.aborted) onProgress({progress: total ? (completed + progress) / total : 0});
+  };
+  const entry = getWorker(locale, msg => {
     if (msg.status === 'recognizing text') report(Math.min(1, Math.max(0, msg.progress || 0)));
   });
+  let abort;
+  const canceled = new Promise((_, reject) => {
+    abort = () => {
+      void stopWorker(entry);
+      reject(signal.reason);
+    };
+    signal?.addEventListener('abort', abort, {once:true});
+  });
+  const raced = promise => Promise.race([promise, canceled]);
   const pages = [];
   let failed = 0;
-  for (const file of files) {
-    let canvas;
-    try {
-      canvas = await prepareImage(file);
-      const { data } = await worker.recognize(canvas);
-      if (data.text?.trim()) pages.push(data.text);
-      else failed++;
-    } catch {
-      failed++;
-    } finally {
-      if (canvas) canvas.width = canvas.height = 1;
-      completed++;
-      report();
+  try {
+    const worker = await raced(entry.promise);
+    for (const file of files) {
+      if (signal?.aborted) throw signal.reason;
+      let canvas;
+      try {
+        // Release a decoded canvas even when decoding finishes after Cancel won the race.
+        canvas = await raced(prepareImage(file).then(image => {
+          if (signal?.aborted) {
+            image.width = image.height = 1;
+            throw signal.reason;
+          }
+          return image;
+        }));
+        const { data } = await raced(worker.recognize(canvas));
+        if (data.text?.trim()) pages.push(data.text);
+        else failed++;
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        failed++;
+      } finally {
+        if (canvas) canvas.width = canvas.height = 1;
+        completed++;
+        report();
+      }
     }
+    return { ...parseOcrPages(pages), failed };
+  } finally {
+    signal?.removeEventListener('abort', abort);
+    entry.logger = () => {};
   }
-  return { ...parseOcrPages(pages), failed };
 }
