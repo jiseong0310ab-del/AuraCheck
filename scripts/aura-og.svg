@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#f6f4ed"/>
+<rect x="46" y="52" width="1120" height="546" rx="30" fill="#19172b"/>
+<rect x="34" y="40" width="1120" height="546" rx="30" fill="#dedcff" stroke="#19172b" stroke-width="3"/>
+<circle cx="98" cy="116" r="8" fill="#e9ff65" stroke="#19172b" stroke-width="2"/>
+<text x="124" y="125" font-family="DejaVu Sans Mono,monospace" font-size="22" font-weight="700" letter-spacing="5" fill="#19172b">THE POSTING STYLE LAB</text>
+<text x="84" y="294" font-family="DejaVu Sans,sans-serif" font-size="103" font-weight="700" letter-spacing="-7" fill="#19172b">Aura<tspan fill="#3138eb">Check</tspan></text>
+<text x="93" y="366" font-family="DejaVu Sans,sans-serif" font-size="30" fill="#514d66">What’s your posting aura?</text>
+<rect x="91" y="425" width="218" height="63" rx="10" fill="#e9ff65" stroke="#19172b" stroke-width="3"/>
+<text x="115" y="465" font-family="DejaVu Sans Mono,monospace" font-size="25" font-weight="700" letter-spacing="2" fill="#19172b">100 AURAS</text>
+<g transform="translate(913 315)" stroke="#19172b" stroke-width="3" fill="none">
+ <path d="M-205 0h410M0-198v396" stroke-dasharray="4 7" opacity=".45"/>
+ <circle r="146" fill="#3138eb"/><ellipse rx="194" ry="66" transform="rotate(-28)" stroke="#19172b" stroke-width="9"/>
+ <ellipse rx="194" ry="66" transform="rotate(-28)" stroke="#e9ff65" stroke-width="5"/>
+ <path d="M0-126l26 85 76-37-49 78 59 41-80-4L0 124l-32-87-80 4 59-41-49-78 76 37Z" fill="#ffb4de"/>
+ <circle r="36" fill="#19172b"/><circle r="8" fill="#e9ff65"/>
+</g>
+</svg>

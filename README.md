@@ -24,6 +24,9 @@ The separate Worker configuration serves the static home, OCR assets and languag
 - **Do not use auracheck.pages.dev**: that public address was observed serving a different project. Choose a new project name, or a domain you control. Nothing in this repository transfers an existing domain or creates a Cloudflare account.
 - Verify home/offline-input guidance, screenshot read, POST, result, and anonymous share from the production URL before promotion.
 
+## Visual identity
+- The interface uses the original vector illustration in `public/assets/aura-orbit.svg`. The public link preview is generated from `scripts/aura-og.svg` into `public/og/default.png`; the saveable result PNG is drawn in the browser by `public/assets/aura-card.js`.
+
 ## Privacy and ads
 - Images stay in the browser. Intentional form submissions send text to the analysis function; application code does not persist the original text. Do not provide private or other people's writing without permission.
 - Public share links contain a type number, analysis/draw mode and optional language. No handle, original text or evidence tags are included. Immediate results may show generalized evidence; those URLs are marked no-store when evidence is present. Old result links redirect to unlabelled result cards.
