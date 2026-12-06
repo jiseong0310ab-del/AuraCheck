@@ -1,5 +1,8 @@
 import { html } from 'hono/html';
-import type { AuraType } from '../data/types';
+import { getTypeById, type AuraType } from '../data/types';
+import { localizeType } from '../data/type-locales';
+import { typeProfile } from '../data/type-profiles';
+import { cardPath } from '../lib/result-url';
 import { homePath, resultCopy, type Locale } from '../lib/locale';
 import { adsterraBanner, adSlot, adsHeadScript, type AdsConfig } from './ads';
 import { contactLabel, contactPath } from './contact';
@@ -17,6 +20,7 @@ export interface ResultPageProps {
   socialBar: boolean;
   popunder: string;
   metrics: boolean;
+  personal?: { lowInformation: boolean; signals: string[]; secondary?: { type: AuraType; reason: string } };
 }
 export function resultPage(p: ResultPageProps) {
   const { type, locale } = p, t = resultCopy[locale], fromText = p.mode === 'text';
@@ -38,9 +42,9 @@ export function resultPage(p: ResultPageProps) {
   const [artW, artH] = typeArtSizes[type.id] ?? [600, 480];
   const whole = featured && Math.abs(artW / artH - 1.25) > 0.1;
   const labels = {
-    ko: { office: '인터넷 인간 감정소', verdict: '감정 결과', evidence: '참고 기록', warning: '비공인 인터넷 자아 풍자', share: '본인 등판하기' },
-    en: { office: 'Department of Online Human Affairs', verdict: 'FIELD VERDICT', evidence: 'FIELD NOTES', warning: 'UNOFFICIAL INTERNET SATIRE', share: 'Expose myself' },
-    ja: { office: 'インターネット人間鑑定所', verdict: '鑑定結果', evidence: '参考記録', warning: '非公認・ネット人格ネタ', share: '本人出頭' },
+    ko: { office: '인터넷 인간 감정소', verdict: '감정 결과', evidence: '참고 기록', warning: '비공인 인터넷 자아 풍자', share: '공유' },
+    en: { office: 'Department of Online Human Affairs', verdict: 'FIELD VERDICT', evidence: 'FIELD NOTES', warning: 'UNOFFICIAL INTERNET SATIRE', share: 'Share' },
+    ja: { office: 'インターネット人間鑑定所', verdict: '鑑定結果', evidence: '参考記録', warning: '非公認・ネット人格ネタ', share: '共有' },
   }[locale];
   const note = field ? undefined : archiveNotes[locale][type.id];
   const archive = {
@@ -48,6 +52,16 @@ export function resultPage(p: ResultPageProps) {
     en:{preview:'Archive specimen preview', note:'This is a public example, not an analysis of your writing or a nickname draw.', back:'Return to specimen archive'},
     ja:{preview:'資料室のサンプル閲覧', note:'公開されているタイプの例です。あなたの投稿の分析や名前くじの結果ではありません。', back:'標本資料室に戻る'},
   }[locale];
+  const detail = {
+    ko: { secondary: '보조 아우라', low: '아직 단서가 적어요. 내 말투가 드러나는 게시물을 두세 개 더 넣어 보세요.', signals: '함께 드러난 말투', similar: '비슷한 아우라', mix: '같이 보면 재밌는 유형', try: '내 캡처로 테스트', impression: '타임라인에서 이렇게 보여요' },
+    en: { secondary: 'Secondary aura', low: 'We don’t have much to go on yet. Add a couple of posts that sound unmistakably like you.', signals: 'Other patterns we picked up', similar: 'A neighboring aura', mix: 'An interesting crossover', try: 'Try with my screenshot', impression: 'How this reads on the timeline' },
+    ja: { secondary: 'サブオーラ', low: 'まだ手がかりが少なめ。自分らしいポストをあと2、3件足してみてください。', signals: 'ほかに見えた投稿のクセ', similar: '近いオーラ', mix: '並べると面白いタイプ', try: '自分のスクショで試す', impression: 'タイムラインではこう見える' },
+  }[locale];
+  const rivals = typeProfile(type.id).rivals;
+  const close = getTypeById(rivals[0] ?? 0);
+  const mix = getTypeById(rivals.find(id => zineFamily(id) !== family) ?? rivals[1] ?? 0);
+  const related = (item: AuraType, label: string) => html`<div><span>${label}</span>
+    <a href="${cardPath(item.id, 'text', locale)}">${localizeType(item, locale).name}</a></div>`;
   const body = html`
     <div class="case-rail"><span>${labels.office}</span><span>AC / ${number}</span></div><p class="eyebrow label-rail">${labels.warning}</p>
     <section class="result card${specimen?.composed ? ' result--composed' : ''}" data-family="${family}" data-edition="${specimen?.edition ?? ''}" data-type="${type.id}" data-featured="${featured ? 'true' : 'false'}" aria-labelledby="type-name">
@@ -60,7 +74,7 @@ export function resultPage(p: ResultPageProps) {
       <div class="case-bottom"><span>${labels.warning}</span><span>✳ AuraCheck</span></div>
     </section>
     <section class="share card" aria-label="${t.share}" data-share-card ${p.metrics ? html`data-result-metrics="${p.adsterra ? 'adsterra' : adsOn ? 'adsense' : 'none'}"` : ''} data-card-script="${cardScriptUrl}" data-card-art="${artUrl}" data-card-edition="${specimen?.edition ?? ''}" data-card-masthead="${specimen?.masthead ?? ''}" data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.preview ? 'preview' : p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
-      <div><p class="eyebrow">${labels.share}</p><h2>${t.share}</h2><p class="hint">${t.shareNote}</p></div>
+      <div><h2>${t.share}</h2><p class="hint">${t.shareNote}</p></div>
       <label class="card-format" hidden>${formats[0]} <select data-card-format><option value="default">${formats[1]}</option><option value="report">${formats[2]}</option></select></label>
       <div class="share__row">
         <button type="button" class="btn btn--primary" data-copy-url="${p.canonicalUrl}" hidden>${t.copy}</button>
@@ -77,11 +91,22 @@ export function resultPage(p: ResultPageProps) {
       </div>
       <p class="hint" role="status" data-share-feedback hidden></p>
     </section>
+    ${!p.personal ? html`<a class="btn btn--primary result-try" href="${home}#shot">${detail.try}</a>` : ''}
     <a class="btn btn--ghost contact-entry" href="${contactPath(type.id, locale)}">${contactLabel(locale)}</a>
     <div class="result-context">
       <p class="eyebrow">${labels.evidence}</p><p class="hint">${p.preview ? archive.note : fromText ? t.textNote : t.nickNote}</p>
       ${!p.preview && fromText && p.evidenceLabels.length ? html`<div class="signals"><p>${t.signals}</p><ul>${p.evidenceLabels.map((x) => html`<li>${x}</li>`)}</ul></div>` : ''}
     </div>
+    ${p.personal ? html`<section class="personal-reading" aria-label="${labels.evidence}">
+      ${p.personal.lowInformation ? html`<p class="hint">${detail.low}</p>` : ''}
+      ${p.personal.secondary ? html`<div class="secondary-aura"><p class="eyebrow">${detail.secondary}</p>
+        <h2>${p.personal.secondary.type.name}</h2><p>${p.personal.secondary.reason}</p></div>` : ''}
+      ${p.personal.signals.length ? html`<div class="signals"><p>${detail.signals}</p>
+        <ul>${p.personal.signals.map(signal => html`<li>${signal}</li>`)}</ul></div>` : ''}
+    </section>` : ''}
+    ${field && !p.personal?.lowInformation ? html`<p class="timeline-impression"><strong>${detail.impression}</strong> ${field.observation}</p>` : ''}
+    ${fromText && close ? html`<aside class="related-auras">${related(close, detail.similar)}
+      ${mix && mix.id !== close.id ? related(mix, detail.mix) : ''}</aside>` : ''}
     ${field ? html`<details class="field-notes"><summary>${fields.title}</summary><dl>
       <div><dt>${fields.alias}</dt><dd>${field.alias}</dd></div>
       <div><dt>${fields.observation}</dt><dd>${field.observation}</dd></div>
@@ -93,7 +118,7 @@ export function resultPage(p: ResultPageProps) {
       <article class="card sw__card"><span aria-hidden="true">✦</span><h2>${t.strength}</h2><p>${type.strength}</p></article>
       <article class="card sw__card"><span aria-hidden="true">◇</span><h2>${t.weakness}</h2><p>${type.weakness}</p></article>
     </section>
-    <a class="btn btn--ghost again" href="${fromText ? home : home + '#shot'}">${fromText ? t.again : t.retry} <svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg></a>
+    <a class="btn btn--ghost again" href="${home}#shot">${fromText ? t.again : t.retry} <svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg></a>
     <a class="archive-back" href="${home}#archive">↳ ${archive.back}</a>
     ${adsOn ? adSlot(slot, p.ads) : ''}
     ${p.socialBar ? html`<div data-social-ad data-ad-title="${adLabel}" data-ad-origin="${p.adFrameOrigin}"></div>` : ''}
