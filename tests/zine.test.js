@@ -1,3 +1,4 @@
+// Node-only asset checks run in Vitest, outside the Worker TypeScript type environment.
 import { describe, expect, it } from 'vitest';
 import { ZINE_FAMILIES, zineFamily } from '../src/views/zine';
 import { existsSync, readFileSync } from 'node:fs';
