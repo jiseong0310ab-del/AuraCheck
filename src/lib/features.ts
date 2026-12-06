@@ -17,6 +17,8 @@ import {
 } from '../data/keywords';
 
 import { localeSignalPatterns } from '../data/global-signals';
+import { extraPatterns } from '../data/lexicon-v2';
+import { buildUnit, matchWeight, meaningfulLength, stripScreenChrome, type TextUnit } from './context';
 
 export type FeatureVector = Record<FeatureKey, number>;
 
@@ -46,27 +48,60 @@ function compile(p: Pattern): CompiledPattern {
   return { kind: 'regex', value: new RegExp(p.source, flags) };
 }
 
+/**
+ * 같은 특징 안에서 다른 문자열 패턴을 포함하는 긴 문자열 패턴은 버린다.
+ * ('것 같아' 가 있으면 '것 같아요' 는 중복 집계만 만든다)
+ */
+function dedupe(patterns: Pattern[]): Pattern[] {
+  const strings = [...new Set(patterns.filter((p): p is string => typeof p === 'string').map(p => p.toLowerCase()))];
+  const kept = strings.filter(p => !strings.some(q => q !== p && q.length > 0 && p.includes(q)));
+  return [...kept, ...patterns.filter((p): p is RegExp => typeof p !== 'string')];
+}
+
 const COMPILED = Object.entries(KEYWORD_FEATURES).map(([key, def]) => ({
   key: key as KeywordFeatureKey,
   sensitivity: 'sensitivity' in def ? def.sensitivity : 1,
-  patterns: [...def.patterns, ...localeSignalPatterns[key as KeywordFeatureKey]].map(compile),
+  patterns: dedupe([...def.patterns, ...localeSignalPatterns[key as KeywordFeatureKey], ...(extraPatterns[key as KeywordFeatureKey] ?? [])]).map(compile),
 }));
 
-/** 겹치지 않게 등장 횟수를 센다. */
-function countOccurrences(haystack: string, p: CompiledPattern): number {
+/** 겹치지 않는 매치 위치들 */
+function matchSpans(haystack: string, p: CompiledPattern): [number, number][] {
+  const spans: [number, number][] = [];
   if (p.kind === 'regex') {
     p.value.lastIndex = 0;
-    return haystack.match(p.value)?.length ?? 0;
+    for (const m of haystack.matchAll(p.value)) {
+      if (m[0].length === 0) continue;
+      spans.push([m.index ?? 0, (m.index ?? 0) + m[0].length]);
+    }
+    return spans;
   }
-  if (!p.value) return 0;
-  let count = 0;
+  if (!p.value) return spans;
   let from = 0;
   for (;;) {
     const idx = haystack.indexOf(p.value, from);
-    if (idx === -1) return count;
-    count++;
+    if (idx === -1) return spans;
+    spans.push([idx, idx + p.value.length]);
     from = idx + p.value.length;
   }
+}
+
+export interface ContextStats { negated: number; quoted: number; reposted: number; hyperbole: number; irony: number }
+
+/** 단위(바이오·게시물)별로 매치를 찾아 문맥 가중치를 곱해 더한다. */
+function weightedHits(units: TextUnit[], key: string, patterns: CompiledPattern[], stats: ContextStats): number {
+  let hits = 0;
+  for (const unit of units) {
+    for (const p of patterns) {
+      for (const [a, b] of matchSpans(unit.text, p)) {
+        const ctx = matchWeight(unit, a, b, key);
+        if (ctx.negated) stats.negated++;
+        if (ctx.quoted) stats.quoted++;
+        if (unit.repost) stats.reposted++;
+        hits += ctx.weight;
+      }
+    }
+  }
+  return hits;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -122,7 +157,7 @@ const RE_HANGUL = /[가-힣]/g;
 const RE_JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu;
 const RE_LATIN = /[A-Za-z]/g;
 /** 바이오의 직함 구분자: | / · • ㅣ , 그리고 ' - ' */
-const RE_BIO_SEPARATOR = /[|｜/·•ㅣ,]|\s-\s/g;
+const RE_BIO_SEPARATOR = /[|｜/／·•・ㅣ,]|\s-\s/g;
 
 const countMatches = (text: string, re: RegExp): number => {
   re.lastIndex = 0;
@@ -133,11 +168,27 @@ const countMatches = (text: string, re: RegExp): number => {
 // 메인: 특징 추출
 // ─────────────────────────────────────────────────────────────
 
-export function extractFeatures({ bio, tweets }: FeatureInput): FeatureVector {
-  const bioText = bio.trim();
-  const tweetList = splitTweets(tweets);
+export interface FeatureMeta {
+  /** 링크·멘션·기호를 뺀 글자 수 */
+  chars: number;
+  posts: number;
+  bioChars: number;
+  /** 한국어·일본어·라틴 문자 비중 */
+  script: { ko: number; ja: number; latin: number };
+  mixedLanguage: boolean;
+  context: ContextStats;
+}
+
+export function extractFeatures(input: FeatureInput): FeatureVector {
+  return extractFeatureReport(input).features;
+}
+
+export function extractFeatureReport({ bio: rawBio, tweets: rawTweets }: FeatureInput): { features: FeatureVector; meta: FeatureMeta } {
+  const bioText = stripScreenChrome(rawBio).trim();
+  const tweetList = splitTweets(stripScreenChrome(rawTweets));
   const fullText = [bioText, ...tweetList].join('\n');
-  const lower = fullText.toLowerCase();
+  const units = [...(bioText ? [buildUnit(bioText, 'bio')] : []), ...tweetList.map(t => buildUnit(t, 'post'))];
+  const stats: ContextStats = { negated: 0, quoted: 0, reposted: 0, hyperbole: 0, irony: 0 };
   const withoutLinksOrEmail = (text: string) => text.replace(RE_MAIL, ' ').replace(RE_URL, ' ');
   const prose = withoutLinksOrEmail(fullText);
   const postProse = tweetList.map(withoutLinksOrEmail);
@@ -150,9 +201,14 @@ export function extractFeatures({ bio, tweets }: FeatureInput): FeatureVector {
   const f = {} as FeatureVector;
 
   // 1) 키워드 특징 ─────────────────────────────────────────────
+  for (const unit of units) {
+    if (unit.hyperbole) stats.hyperbole++;
+    if (unit.irony) stats.irony++;
+  }
   for (const { key, sensitivity, patterns } of COMPILED) {
-    let hits = 0;
-    for (const p of patterns) hits += countOccurrences(lower, p);
+    let hits = weightedHits(units, key, patterns, stats);
+    // 과장된 자조·반어 문장은 그 자체로 자조 신호
+    if (key === 'selfMock') hits += stats.hyperbole + stats.irony;
     // 1회 ≈ 0.55, 2회 ≈ 0.8, 3회 ≈ 0.9 (150자 기준)
     f[key] = saturate((hits * 0.8 * sensitivity) / divisor);
   }
@@ -183,7 +239,11 @@ export function extractFeatures({ bio, tweets }: FeatureInput): FeatureVector {
   f.long = clamp01((chars - 300) / 900); // 300자부터 올라가서 1200자면 1
   f.short = clamp01((200 - chars) / 140); // 60자 이하면 1, 200자 이상이면 0
   f.bioLong = clamp01((bioText.length - 60) / 100); // 트위터 바이오 최대 160자
-  f.bioEmpty = bioText.length === 0 ? 1 : 0;
+  // 바이오 칸을 비워 둔 것은 '바이오가 없다'는 뜻이 아니다(붙여넣지 않았을 뿐).
+  // 바이오를 넣었는데 글자가 거의 없을 때만 '비어 있는 바이오'로 본다.
+  const bioChars = meaningfulLength(bioText);
+  const bioLetters = bioText.match(/\p{L}/gu)?.length ?? 0;
+  f.bioEmpty = bioText.length > 0 && bioLetters < 3 ? 1 : 0;
   f.singlePost = tweetCount === 1 ? 1 : tweetCount === 0 && bioText ? 0.5 : 0;
 
   // 바이오에 구분자가 많다 = 직함이 여러 개 (개발자 | 작가 | 투자자 ...)
@@ -209,9 +269,25 @@ export function extractFeatures({ bio, tweets }: FeatureInput): FeatureVector {
   // 아무 특징도 안 잡히면 lowSignal ↑ ('그냥 사는 사람', '정체불명' 후보)
   let maxSignal = 0;
   for (const { key } of COMPILED) maxSignal = Math.max(maxSignal, f[key]);
-  maxSignal = Math.max(maxSignal, f.rt, f.reply, f.thread, f.hashtag, f.link);
+  // 감정 상품화: 감정 표현과 판매 안내가 한 묶음에 같이 있을 때
+  f.emoSell = clamp01(Math.min(f.commerce, Math.max(f.empathy, f.posEmo)) * 2);
+  f.moodSell = clamp01(Math.min(f.commerce, f.aesthetic) * 2);
+  maxSignal = Math.max(maxSignal, f.rt, f.reply, f.thread, f.hashtag, f.link, f.identity, f.emoSwing);
   // 최대 신호 0.2 이하 → 1, 0.45 → 0.5, 0.7 이상 → 0
   f.lowSignal = clamp01(1 - (maxSignal - 0.2) * 2);
 
-  return f;
+  const scriptText = prose.replace(RE_MENTION, ' ').replace(/^rt\s/gim, ' ');
+  const sk = countMatches(scriptText, RE_HANGUL), sj = countMatches(scriptText, RE_JAPANESE), sl = countMatches(scriptText, RE_LATIN);
+  const total = sk + sj + sl;
+  const share = (n: number) => (total === 0 ? 0 : Math.round((n / total) * 100) / 100);
+  const script = { ko: share(sk), ja: share(sj), latin: share(sl) };
+  const meta: FeatureMeta = {
+    chars: meaningfulLength(fullText),
+    posts: tweetCount,
+    bioChars,
+    script,
+    mixedLanguage: [script.ko, script.ja, script.latin].filter(x => x >= 0.15).length >= 2,
+    context: stats,
+  };
+  return { features: f, meta };
 }

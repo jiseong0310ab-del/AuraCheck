@@ -21,7 +21,7 @@
 
 ## 지표 (`bench/run.ts`)
 
-Top-1(엄격), Top-1(관대: 정답 + `bench/rivals.json` 이웃), Top-3 포함률, Macro F1(100종), 언어·변형·계열별 성능, 혼동 상위 20쌍, 유형별 재현율, 재현율 0 유형 목록, 짧은 입력의 저신호 유형 쏠림(short collapse), 정보 부족 입력 처리, 문맥 오판율, 게시물 순서 뒤집기 안정성, 예측 분포 쏠림, 엔진이 표시한 불확실성과 실제 정확도의 관계.
+Top-1(엄격), Top-1(관대: 정답 + `src/data/type-profiles.ts`의 이웃 유형), Top-3 포함률, Macro F1(100종), 언어·변형·계열별 성능, 혼동 상위 20쌍, 유형별 재현율, 재현율 0 유형 목록, 짧은 입력의 저신호 유형 쏠림(short collapse), 정보 부족 입력 처리, 문맥 오판율, 게시물 순서 뒤집기 안정성, 예측 분포 쏠림, 엔진이 표시한 불확실성과 실제 정확도의 관계.
 
 ```sh
 npm run bench -- --split test --out bench/results/my-run.json

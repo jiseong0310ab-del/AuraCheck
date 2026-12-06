@@ -8,6 +8,7 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { LOW_SIGNAL_TYPES, TYPE_RIVALS } from '../src/data/type-profiles';
 
 export type Lang = 'ko' | 'en' | 'ja';
 export type Split = 'dev' | 'val' | 'test';
@@ -32,7 +33,7 @@ export interface ContextCase { lang: Lang; kind: string; text: string; notTypes:
 export const SPLITS: Split[] = ['dev', 'val', 'test'];
 export const LANGS: Lang[] = ['ko', 'en', 'ja'];
 /** 정보가 거의 없을 때 고르는 게 자연스러운 유형 (정체불명·한 번 올리면 끝·그냥 사는 사람·껍질 두꺼움·흘러가는 대로·의미 제로) */
-export const LOW_SIGNAL_TYPES = [3, 22, 30, 97, 99, 44];
+export { LOW_SIGNAL_TYPES };
 
 const ROOT = new URL('.', import.meta.url).pathname;
 type SeedFile = { family: string } & Record<Lang, Record<string, string[]>>;
@@ -52,10 +53,8 @@ export function loadSeeds() {
   return seeds;
 }
 
-export const RIVALS: Record<number, number[]> = Object.fromEntries(
-  Object.entries(JSON.parse(readFileSync(join(ROOT, 'rivals.json'), 'utf8')) as Record<string, unknown>)
-    .filter(([k]) => /^\d+$/.test(k)).map(([k, v]) => [Number(k), v as number[]]),
-);
+/** 이웃 유형 = 관대한 정답 집합. 엔진과 같은 데이터(src/data/type-profiles.ts)를 쓴다. */
+export const RIVALS: Record<number, number[]> = TYPE_RIVALS;
 
 export function loadContextCases(): ContextCase[] {
   return (JSON.parse(readFileSync(join(ROOT, 'context-cases.json'), 'utf8')) as { cases: ContextCase[] }).cases;

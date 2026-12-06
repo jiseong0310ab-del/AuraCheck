@@ -1,21 +1,21 @@
 /**
- * AuraCheck 분석기 (규칙 기반, 유료 AI API 없음)
+ * AuraCheck 분석기 — Aura Engine 2.0 (규칙 기반, 외부 AI API 없이 단독 동작)
  *
  * 동작 방식
- *  [텍스트 모드]  바이오/트윗이 있으면
- *     1. extractFeatures() 로 특징 점수(0~1)를 뽑고
- *     2. 100개 유형마다 Σ(특징 × 가중치) 를 계산한 뒤
- *     3. 아주 작은 결정적 지터(입력 해시 기반)를 더해 동점을 깨고
- *     4. 1등 유형을 반환한다.
- *  [아이디 모드]  아이디만 있으면
- *     - X API 는 유료라서 프로필을 가져올 수 없다 → 아이디 해시로 유형을 고정 배정한다.
- *     - 같은 아이디는 언제나 같은 결과 (DB 없이도 재현 가능).
+ *  [텍스트 모드]  바이오/게시물이 있으면
+ *     1. extractFeatureReport() 가 문맥(부정·인용·타인 지칭·과장된 자조)을 반영한 특징 점수(0~1)를 뽑고
+ *     2. 100개 유형마다 Σ(특징 × 가중치) 를 계산해
+ *     3. 아주 작은 결정적 동점 깨기(게시물 순서와 무관)를 더한 뒤
+ *     4. 1위 유형과 함께 후보·점수차·입력 충분성·불확실성을 돌려준다.
+ *  [아이디 모드]  아이디(닉네임)만 있으면 해시로 유형을 고정 배정한다(계정 조회 없음).
  *
  * 같은 입력 → 항상 같은 결과. 저장도 안 하고, 랜덤도 아니다.
+ * 내부 점수는 유형끼리 비교하는 값일 뿐 확률이나 심리학적 정확도가 아니다. 사용자에게 수치로 보여주지 않는다.
  */
-import { FEATURE_LABELS, type FeatureKey } from '../data/keywords';
+import { FEATURE_LABELS, KEYWORD_FEATURES, type FeatureKey } from '../data/keywords';
+import { LOW_SIGNAL_TYPES, TYPE_RIVALS } from '../data/type-profiles';
 import { TYPE_COUNT } from '../data/types';
-import { extractFeatures, type FeatureVector } from './features';
+import { extractFeatureReport, splitTweets, type FeatureMeta, type FeatureVector } from './features';
 import { hash32, hashUnit } from './hash';
 import { TYPE_SIGNATURES } from './signatures';
 
@@ -23,11 +23,14 @@ import { TYPE_SIGNATURES } from './signatures';
 export const MAX_BIO_LENGTH = 1000;
 export const MAX_TWEETS_LENGTH = 8000;
 
-/** 동점 깨기용 지터 크기. 너무 키우면 랜덤 뽑기가 된다. */
-const JITTER = 0.08;
+/** 동점 깨기용 지터. 실제 신호 차이를 뒤집지 않을 만큼만 작게. */
+const JITTER = 0.01;
 
 /** 결과 페이지에 보여줄 "감지된 신호" 최대 개수 */
 const MAX_EVIDENCE = 3;
+
+/** 1·2위 점수차가 이보다 작으면 '애매함'. 벤치마크(dev+val)에서 이 구간의 1위 일치율이 40% 안팎이었다. */
+export const CLOSE_MARGIN = 0.1;
 
 export interface AnalyzeInput {
   username: string;
@@ -35,13 +38,37 @@ export interface AnalyzeInput {
   tweets?: string;
 }
 
+export type Sufficiency = 'low' | 'medium' | 'high';
+export type UncertaintyReason = 'LOW_INFORMATION' | 'CLOSE_MARGIN' | 'RIVAL_COMPETITION' | 'CONFLICTING_SIGNALS' | 'MIXED_LANGUAGE';
+
+export interface AnalysisDetail {
+  engine: 'aura-2';
+  /** 상위 10개 후보와 내부 점수 */
+  candidates: { typeId: number; score: number }[];
+  /** 1위와 2위의 내부 점수 차이 */
+  margin: number;
+  /** 확인된 행동 특징 (0.3 이상, 큰 순) */
+  signals: FeatureKey[];
+  /** 함께 나타난 상반된 특징 쌍 */
+  conflicts: [FeatureKey, FeatureKey][];
+  sufficiency: Sufficiency;
+  uncertain: boolean;
+  /** 보조 분석(Gemini Assist 등)을 붙인다면 도움이 될 만한 사례인가. 정보 부족은 보조 분석 대상이 아니다. */
+  needsAssist: boolean;
+  reasons: UncertaintyReason[];
+  language: { primary: 'ko' | 'en' | 'ja' | 'unknown'; mixed: boolean };
+  context: FeatureMeta['context'];
+}
+
 export interface AnalyzeResult {
   typeId: number;
   mode: 'text' | 'username';
   /** 이 유형으로 판정된 근거 특징 (점수 기여도 순) */
   evidence: FeatureKey[];
-  /** 디버그/튜닝용 상위 5개 후보 */
+  /** 상위 5개 후보 (기존 API 호환) */
   ranking: { typeId: number; score: number }[];
+  /** 텍스트 모드에서만 채워지는 내부 판정 정보 */
+  detail?: AnalysisDetail;
 }
 
 /** 아이디만으로 유형 결정 (대소문자 무시) */
@@ -79,6 +106,62 @@ function pickEvidence(typeId: number, features: FeatureVector): FeatureKey[] {
     .map((x) => x.key);
 }
 
+/** 서로 반대 방향의 특징. 둘 다 강하면 글 안에서 신호가 충돌한다. */
+const OPPOSING: [FeatureKey, FeatureKey][] = [
+  ['brag', 'humble'], ['assertive', 'hedge'], ['posEmo', 'negEmo'], ['comm', 'antiComm'],
+  ['commerce', 'antiCommerce'], ['compare', 'antiCompare'], ['trend', 'antiTrend'], ['change', 'stable'],
+  ['success', 'failure'], ['attention', 'covert'], ['meaning', 'meaningless'], ['logic', 'negEmo'],
+];
+
+/** 길이·형식처럼 행동이 아닌 특징은 '확인된 행동'에서 뺀다 */
+const NON_BEHAVIOR = new Set<FeatureKey>(['short', 'long', 'singlePost', 'bioEmpty', 'bioLong', 'lowSignal', 'english', 'serious', 'emoji', 'exclaim', 'question', 'ellipsis', 'link', 'mention']);
+const BEHAVIOR_KEYS = new Set<string>([...Object.keys(KEYWORD_FEATURES), 'rt', 'reply', 'thread', 'identity', 'hashtag', 'emoSwing', 'contradiction']);
+
+function describe(features: FeatureVector, meta: FeatureMeta, ranking: { typeId: number; score: number }[]): AnalysisDetail {
+  const signals = (Object.entries(features) as [FeatureKey, number][])
+    .filter(([k, v]) => v >= 0.3 && !NON_BEHAVIOR.has(k) && BEHAVIOR_KEYS.has(k))
+    .sort((a, b) => b[1] - a[1])
+    .map(([k]) => k);
+  const conflicts = OPPOSING.filter(([a, b]) => (features[a] ?? 0) >= 0.4 && (features[b] ?? 0) >= 0.4);
+
+  const sufficiency: Sufficiency =
+    meta.chars < 12 || signals.length === 0 ? 'low'
+      : meta.chars >= 60 && signals.length >= 2 ? 'high'
+        : 'medium';
+
+  const [first, second] = ranking;
+  const margin = Math.round(((first?.score ?? 0) - (second?.score ?? 0)) * 1000) / 1000;
+  const rivals = first && second ? (TYPE_RIVALS[first.typeId] ?? []).includes(second.typeId) || (TYPE_RIVALS[second.typeId] ?? []).includes(first.typeId) : false;
+
+  const reasons: UncertaintyReason[] = [];
+  if (sufficiency === 'low') reasons.push('LOW_INFORMATION');
+  if (margin < CLOSE_MARGIN) reasons.push('CLOSE_MARGIN');
+  if (rivals && margin < CLOSE_MARGIN * 1.5) reasons.push('RIVAL_COMPETITION');
+  if (conflicts.length) reasons.push('CONFLICTING_SIGNALS');
+  if (meta.mixedLanguage) reasons.push('MIXED_LANGUAGE');
+
+  const { ko, ja, latin } = meta.script;
+  const primary = ko + ja + latin === 0 ? 'unknown' : ko >= ja && ko >= latin ? 'ko' : ja >= latin ? 'ja' : 'en';
+  const uncertain = sufficiency === 'low' || margin < CLOSE_MARGIN || conflicts.length > 0;
+  // 정보 자체가 없거나 저신호 유형끼리의 경쟁이면 외부 보조 분석으로도 나아지지 않는다.
+  const lowSignalRace = first && second && LOW_SIGNAL_TYPES.includes(first.typeId) && LOW_SIGNAL_TYPES.includes(second.typeId);
+  const needsAssist = sufficiency !== 'low' && !lowSignalRace && (margin < CLOSE_MARGIN || conflicts.length > 0 || (meta.mixedLanguage && margin < CLOSE_MARGIN * 1.5));
+
+  return {
+    engine: 'aura-2',
+    candidates: ranking.slice(0, 10).map(r => ({ typeId: r.typeId, score: Math.round(r.score * 1000) / 1000 })),
+    margin,
+    signals,
+    conflicts,
+    sufficiency,
+    uncertain,
+    needsAssist,
+    reasons,
+    language: { primary, mixed: meta.mixedLanguage },
+    context: meta.context,
+  };
+}
+
 export function analyze(input: AnalyzeInput): AnalyzeResult {
   const bio = (input.bio ?? '').slice(0, MAX_BIO_LENGTH);
   const tweets = (input.tweets ?? '').slice(0, MAX_TWEETS_LENGTH);
@@ -93,8 +176,9 @@ export function analyze(input: AnalyzeInput): AnalyzeResult {
     };
   }
 
-  const features = extractFeatures({ bio, tweets });
-  const seed = `${input.username.toLowerCase()}|${hash32(bio)}|${hash32(tweets)}`;
+  const { features, meta } = extractFeatureReport({ bio, tweets });
+  // 게시물 순서와 무관한 시드: 같은 글 묶음이면 붙여넣은 순서가 달라도 같은 결과
+  const seed = `${hash32(bio)}|${hash32(splitTweets(tweets).sort().join('\n'))}`;
   const ranking = scoreTypes(features, seed);
   const winner = ranking[0]!;
 
@@ -103,6 +187,7 @@ export function analyze(input: AnalyzeInput): AnalyzeResult {
     mode: 'text',
     evidence: pickEvidence(winner.typeId, features),
     ranking: ranking.slice(0, 5).map((r) => ({ typeId: r.typeId, score: Math.round(r.score * 1000) / 1000 })),
+    detail: describe(features, meta, ranking),
   };
 }
 

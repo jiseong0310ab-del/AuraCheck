@@ -22,9 +22,8 @@ const split = (args.split ?? 'dev') as Split | 'all';
 const label = args.label ?? root;
 
 type Ranked = { typeId: number; score?: number }[];
-type Engine = (input: { username: string; bio?: string; tweets?: string }) => {
-  typeId: number; ranking: Ranked; candidates?: Ranked; uncertain?: boolean; sufficiency?: string;
-};
+type Detail = { candidates: Ranked; uncertain: boolean; sufficiency: string; needsAssist: boolean };
+type Engine = (input: { username: string; bio?: string; tweets?: string }) => { typeId: number; ranking: Ranked; detail?: Detail };
 const mod = await import(resolve(root, 'src/lib/analyzer.ts'));
 const engine: Engine = mod.analyze;
 const types = await import(resolve(root, 'src/data/types.ts'));
@@ -32,8 +31,11 @@ const zine = await import(resolve(root, 'src/views/zine.ts'));
 
 const run = (bio: string, tweets: string) => {
   const r = engine({ username: 'bench', bio, tweets });
-  const ranked = (r.candidates ?? r.ranking).map(x => x.typeId);
-  return { top1: r.typeId, top3: [r.typeId, ...ranked.filter(t => t !== r.typeId)].slice(0, 3), uncertain: r.uncertain, sufficiency: r.sufficiency };
+  const ranked = (r.detail?.candidates ?? r.ranking).map(x => x.typeId);
+  return {
+    top1: r.typeId, top3: [r.typeId, ...ranked.filter(t => t !== r.typeId)].slice(0, 3),
+    top10: ranked.slice(0, 10), uncertain: r.detail?.uncertain, sufficiency: r.detail?.sufficiency, needsAssist: r.detail?.needsAssist,
+  };
 };
 
 const all = buildCases();
@@ -115,6 +117,14 @@ const calibration = hasUnc ? {
   uncertain: summarize(preds.filter(r => r.uncertain)),
 } : null;
 
+// 후보 압축 검증: 외부 보조 분석에 상위 k개만 넘길 때 정답이 후보 안에 남는 비율
+const candidateRecall = preds[0]?.top10.length ? {
+  top5: pct(preds.filter(r => r.top10.slice(0, 5).includes(r.c.type)).length, preds.length),
+  top8: pct(preds.filter(r => r.top10.slice(0, 8).includes(r.c.type)).length, preds.length),
+  top10: pct(preds.filter(r => r.top10.includes(r.c.type)).length, preds.length),
+} : null;
+const assistRate = preds.some(r => r.needsAssist !== undefined) ? pct(preds.filter(r => r.needsAssist).length, preds.length) : null;
+
 const familyOf = (t: number) => zine.zineFamily(t) as string;
 const result = {
   label,
@@ -131,6 +141,8 @@ const result = {
   distinctPredicted: dist.size,
   mostPredicted,
   calibration,
+  candidateRecall,
+  assistRate,
   topConfusions,
   zeroRecallTypes: Object.entries(recall).filter(([, v]) => v === 0).map(([k]) => Number(k)),
   recall,
@@ -147,5 +159,6 @@ console.log('byFamily', JSON.stringify(result.byFamily));
 console.log(`shortCollapse ${shortCollapse}% | lowInfo→lowSignalType ${lowInfo.lowSignalTypeRate}% flagged ${lowInfo.flaggedUncertainRate}% | context violations ${context.violationRate}% | order stability ${result.orderStability}% | distinct ${dist.size}`);
 console.log('mostPredicted', JSON.stringify(mostPredicted));
 if (calibration) console.log('calibration', JSON.stringify(calibration));
+if (candidateRecall) console.log('candidateRecall', JSON.stringify(candidateRecall), 'assistRate', assistRate);
 console.log('zeroRecall', result.zeroRecallTypes.length, JSON.stringify(result.zeroRecallTypes));
 console.log('leakage max', result.leakage.maxSimilarity, 'flagged', result.leakage.flagged.length);
