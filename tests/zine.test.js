@@ -13,6 +13,9 @@ describe('zine art direction',()=>{
     expect(new Set(art).size).toBe(100);
     expect(art[20]).toContain('REPOST MACHINE');expect(art[22]).toContain('REPLY SECTION');expect(art[3]).toContain('WALKING AD');
   });
+  it('has the five full-scene illustrations in the editorial pilot',()=>{
+    for(const id of [3,4,7,21,23]) expect(readFileSync('public/assets/zine/types/'+id+'.svg','utf8')).toContain('viewBox="0 0 600 480"');
+  });
   it('uses semantic rather than modulo families',()=>{
     expect(zineFamily(23)).toBe('combat');expect(zineFamily(21)).toBe('archive');expect(zineFamily(4)).toBe('spotlight');
   });

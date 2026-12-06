@@ -54,13 +54,14 @@ const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#e63d32
 
 async function loadArt(type, family) {
   const img = new Image();
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>{img.onerror=reject;img.src='/assets/zine/'+family+'.svg';};img.src='/assets/zine/types/'+type+'.svg';});
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>{img.onerror=reject;img.src='/assets/zine/'+family+'.svg';};img.src='/assets/zine/types/'+type+'.svg?v=editorial1';});
   return img;
 }
 export async function makeAuraCard({ name, roast, type, family, mode, locale }) {
   const copy = LABELS[locale] || LABELS.en;
   family = Object.hasOwn(PALETTES, family) ? family : 'ghost';
-  const [field,ink,accent] = PALETTES[family];
+  const featured = {3:['#152538','#e1edff','#8195a8'],4:['#f2ce80','#47251c','#d44930'],7:['#f7d7cb','#792945','#b95072'],21:['#d4e1d2','#243b37','#6e8a76'],23:['#dc3a32','#171717','#f7e9d3']}[type];
+  const [field,ink,accent] = featured || PALETTES[family];
   const canvas = document.createElement('canvas'); canvas.width=1080; canvas.height=1350;
   const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx) throw new Error('Canvas unavailable');
   const n=String(type).padStart(2,'0');
@@ -70,14 +71,16 @@ export async function makeAuraCard({ name, roast, type, family, mode, locale }) 
     ctx.fillStyle=ink;ctx.fillRect(0,0,1080,118);
     ctx.textBaseline='top';ctx.fillStyle=field;ctx.font='900 48px system-ui,sans-serif';ctx.fillText('AuraCheck',48,28);
     ctx.textAlign='right';ctx.font='700 25px monospace';ctx.fillText('TIMELINE FILE / '+n,1032,44);ctx.textAlign='left';
-    const artFirst=['combat','mirror','ghost'].includes(family);
-    const titleY=artFirst?710:174;const artY=artFirst?153:510;
-    ctx.fillStyle=ink;ctx.font='800 28px monospace';ctx.fillText('TYPE '+n+' / 100',54,titleY-35);
-    textBlock(ctx,name,{x:52,y:titleY+14,width:975,size:80,min:48,maxLines:3,color:ink,weight:900,locale});
-    ctx.save();ctx.translate(540,artY+230);ctx.rotate(family==='combat'?-.04:family==='heart' ? .035 : 0);ctx.drawImage(art,-290,-230,580,467);ctx.restore();
-    ctx.fillStyle=accent;ctx.fillRect(51,artY+466,978,8);
-    const roastY=artFirst?1040:1012;
-    textBlock(ctx,roast,{x:53,y:roastY,width:974,size:40,min:28,maxLines:3,color:ink,weight:700,locale});
+    const titleY=164;
+    ctx.fillStyle=ink;ctx.font='700 28px monospace';ctx.fillText('TYPE '+n+' / 100',54,titleY-30);
+    textBlock(ctx,name,{x:52,y:titleY+8,width:975,size:76,min:48,maxLines:3,color:ink,weight:900,locale});
+    const artWidth=featured?980:790;
+    const artHeight=featured?784:636;
+    const scale=Math.min(artWidth/art.naturalWidth,570/art.naturalHeight);
+    const dw=art.naturalWidth*scale,dh=art.naturalHeight*scale;
+    ctx.drawImage(art,(1080-dw)/2,432+(570-dh)/2,dw,dh);
+    ctx.fillStyle=accent;ctx.fillRect(52,1011,976,4);
+    textBlock(ctx,roast,{x:53,y:1030,width:974,size:39,min:27,maxLines:3,color:ink,weight:700,locale});
     ctx.fillStyle=ink;ctx.fillRect(0,1215,1080,135);
     textBlock(ctx,copy[mode]||copy.text,{x:53,y:1233,width:974,size:26,min:22,maxLines:1,color:field,weight:800,locale});
     textBlock(ctx,copy.cue,{x:53,y:1273,width:974,size:31,min:24,maxLines:1,color:field,weight:800,locale});
