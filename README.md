@@ -20,12 +20,12 @@ The separate Worker configuration serves the static home, OCR assets and languag
 
 ## Deploy to a new Cloudflare Pages project
 - Connect GitHub, select the repository's intended production branch, set build command `npm run build`, output `public`; keep the root directory at the repository root and Framework preset None.
-- Set `AURACHECK_SITE_URL` to the actual production HTTPS origin (no path) if you want the generated home canonical/locale tags and absolute share image. It is deliberately unset by default; result pages use their request origin.
+- Set `AURACHECK_SITE_URL` to the actual production HTTPS origin (no path) when deploying the canonical site to a different address. Generated home share cards default to the existing production Worker; result pages use their request origin.
 - **Do not use auracheck.pages.dev**: that public address was observed serving a different project. Choose a new project name, or a domain you control. Nothing in this repository transfers an existing domain or creates a Cloudflare account.
 - Verify home/offline-input guidance, screenshot read, POST, result, and anonymous share from the production URL before promotion.
 
 ## Visual identity
-- The interface uses the original vector illustration in `public/assets/aura-orbit.svg`. The public link preview is generated from `scripts/aura-og.svg` into `public/og/default.png`; the saveable result PNG is drawn in the browser by `public/assets/aura-card.js`.
+- The interface uses the CRT subject illustration in `public/assets/zine/internet-subject.svg`. The public link preview is generated from `scripts/aura-og.svg` into `public/og/bureau.png`; the saveable result PNG is drawn in the browser by `public/assets/aura-card.js`.
 
 ## Privacy and ads
 - Images stay in the browser. Intentional form submissions send text to the analysis function; application code does not persist the original text. Do not provide private or other people's writing without permission.

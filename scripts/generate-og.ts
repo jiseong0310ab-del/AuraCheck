@@ -9,7 +9,7 @@
  *   npx playwright install chromium
  *
  * 실행:
- *   npm run og              → public/og/default.png (기본 카드)
+ *   npm run og              → public/og/bureau.png (기본 카드)
  *   npm run og -- --types   → + public/og/types/1.png ~ 100.png (유형별 카드)
  *                             만든 뒤 src/config.ts 의 USE_TYPE_OG_IMAGES = true 로 바꾸면 결과 공유 카드가 유형별로 나온다.
  */
@@ -49,7 +49,7 @@ const BASE_CSS = `
 `;
 
 function defaultCard(): string {
-  return '<!doctype html><html><body style="margin:0">'+readFileSync('scripts/aura-og.svg','utf8')+'</body></html>';
+  return '<!doctype html><html><body style="margin:0">'+readFileSync('scripts/aura-og.svg','utf8').replace('{{SUBJECT}}', 'data:image/svg+xml;base64,' + readFileSync('public/assets/zine/internet-subject.svg').toString('base64'))+'</body></html>';
 }
 
 function typeCard(type: AuraType): string {
@@ -82,7 +82,7 @@ async function main() {
     process.exit(1);
   }
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.AURA_BROWSER_EXECUTABLE });
   const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
 
   const shoot = async (htmlDoc: string, path: string) => {
@@ -92,7 +92,7 @@ async function main() {
   };
 
   await mkdir(OUT_DIR, { recursive: true });
-  await shoot(defaultCard(), `${OUT_DIR}/default.png`);
+  await shoot(defaultCard(), `${OUT_DIR}/bureau.png`);
 
   if (withTypes) {
     await mkdir(`${OUT_DIR}/types`, { recursive: true });

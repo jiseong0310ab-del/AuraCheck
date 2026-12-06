@@ -63,7 +63,7 @@ function publicOrigin(input) {
   if (url.hostname === 'auracheck.pages.dev') throw new Error('This hostname serves another project. Set the actual AuraCheck deployment.');
   return url.origin;
 }
-const origin = publicOrigin(process.env.AURACHECK_SITE_URL);
+const origin = publicOrigin(process.env.AURACHECK_SITE_URL || 'https://auracheck.dark-smoke-6a9b.workers.dev');
 const dossier = {
  ko:{office:'인터넷 인간 감정소',notice:'민간 비공인 · 인터넷 자아만 취급',cta:'감정 접수하기',warning:'실제 심리 진단 아님. 웃고 넘길 수 있는 사람만.',file:'증거 파일',gallery:'목격 기록',draw:'증거 없는 별도 뽑기',stamp:'본인 등판 가능'},
  en:{office:'Department of Online Human Affairs',notice:'Unofficial. Entirely unserious.',cta:'Open my case',warning:'Not a real diagnosis. Take the joke, not the verdict.',file:'EVIDENCE FILE',gallery:'SIGHTINGS',draw:'UNVERIFIED DRAW',stamp:'SELF-REPORT'},
@@ -90,7 +90,7 @@ for (const [l, t] of Object.entries(content)) {
 ${Object.keys(content).map(k=>`<link rel="alternate" hreflang="${k}" href="${e(origin + path(k))}">`).join('')}
 <link rel="alternate" hreflang="x-default" href="${e(origin+'/')}">
 <meta property="og:url" content="${e(origin+path(l))}">
-<meta property="og:image" content="${e(origin+'/og/default.png')}"><meta name="twitter:card" content="summary_large_image">` : '';
+<meta property="og:image" content="${e(origin+'/og/bureau.png')}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : '';
   const dir = l === 'ko' ? 'public' : `public/${l}`;
   mkdirSync(dir,{recursive:true});
   writeFileSync(`${dir}/index.html`, `<!doctype html>
