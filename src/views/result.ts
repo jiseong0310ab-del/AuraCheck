@@ -18,13 +18,14 @@ export function resultPage(p: ResultPageProps) {
   const adsOn = Boolean(p.ads.client && p.ads.slots[slot]);
   const number = String(type.id).padStart(2, '0');
   const family = zineFamily(type.id);
+  const featured = [3, 4, 7, 21, 23].includes(type.id);
   const body = html`
     <p class="eyebrow label-rail"><i class="signal-dot" aria-hidden="true"></i> ${t.eyebrow}</p>
-    <section class="result card" data-family="${family}" aria-labelledby="type-name">
+    <section class="result card" data-family="${family}" data-type="${type.id}" data-featured="${featured ? 'true' : 'false'}" aria-labelledby="type-name">
       <div class="result__copy"><div class="result__tags"><p class="badge">${fromText ? t.text : t.nickname}</p><span class="result__no">TYPE ${number} / 100</span></div>
       <h1 id="type-name">${type.name}</h1><blockquote class="roast">${type.roast}</blockquote></div>
       <div class="result__media" aria-hidden="true">
-        <img class="result__art" src="/assets/zine/types/${type.id}.svg" width="360" height="290" alt="">
+        <img class="result__art" src="/assets/zine/types/${type.id}.svg?v=editorial1" width="${featured ? 600 : 360}" height="${featured ? 480 : 290}" alt="">
         
       </div>
     </section>

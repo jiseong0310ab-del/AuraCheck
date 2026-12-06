@@ -15,7 +15,7 @@ export function layout(meta: PageMeta, body: Html) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${meta.title}</title><meta name="description" content="${meta.description}">
 <link rel="canonical" href="${meta.canonicalUrl}"><meta name="robots" content="noindex, follow">
-<meta name="theme-color" content="#161616">
+<meta name="theme-color" content="#f5f3ef">
 <meta property="og:type" content="website"><meta property="og:site_name" content="AuraCheck">
 <meta property="og:locale" content="${{ko:'ko_KR',en:'en_US',ja:'ja_JP'}[meta.locale]}">
 <meta property="og:title" content="${meta.ogTitle}"><meta property="og:description" content="${meta.description}">
