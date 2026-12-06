@@ -96,6 +96,42 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: '何でも聞いてください。各分野、一問まで。', observation: '専門用語だけ置いて、出典を聞かれたら浮上しない。', habitat: '初見ジャンルのニュースについた一番乗りの引リツ', reaction: 'で、その論文のタイトルは？', alias: '一問限定の専門家' },
     },
   },
+  4: {
+    edition: 'billboard',
+    masthead: 'ME, PRESENTED BY ME',
+    notes: {
+      ko: { verdict: "광고주도 나. 모델도 나. 첫 인용도 나.", observation: "새 바이오를 올리고 부계정으로 먼저 인용한다.", habitat: "프로필 상단 고정 트윗과 그 아래 셀프 후기", reaction: "이 광고비는 본인한테 지급되나요?", alias: "나 주식회사 홍보실장" },
+      en: { verdict: "Sponsored by me. Starring me. First quote tweet by me.", observation: "Gives each new bio a launch post and a quote from the alt.", habitat: "A pinned post with its own press cycle", reaction: "Is this a campaign or your Tuesday?", alias: "Head of Me Relations" },
+      ja: { verdict: "提供：本人。出演：本人。最初の引リツ：本人。", observation: "プロフ更新を告知して、サブ垢で初引用を取る。", habitat: "固定ポストの下にあるセルフ感想欄", reaction: "これ、広告費は自分に入るの？", alias: "自分株式会社の広報部長" },
+    },
+  },
+  12: {
+    edition: 'charger',
+    masthead: 'LIKE CHARGER',
+    notes: {
+      ko: { verdict: "알림 0건. 새로고침으로 수동 충전 중.", observation: "스스로 누른 마음을 빼고 몇 개인지 다시 센다.", habitat: "올린 지 30초 된 글의 알림 탭", reaction: "방금 올렸잖아. 그만 새로고침해.", alias: "알림 수동 충전 담당" },
+      en: { verdict: "Zero notifications. Switching to manual refresh.", observation: "Refreshes before the post has even made it to the mutuals.", habitat: "The notifications tab, thirty seconds after posting", reaction: "Let the mutuals get out of bed first.", alias: "Department of Low Battery" },
+      ja: { verdict: "通知ゼロ。手動更新で充電中。", observation: "投稿して30秒で、もういいね欄を更新する。", habitat: "投稿直後の通知タブ", reaction: "相互、まだ起きてないよ。", alias: "いいね手動充電係" },
+    },
+  },
+  25: {
+    edition: 'schedule',
+    masthead: 'FEED CONTROL',
+    notes: {
+      ko: { verdict: "고양이 사진 한 장 올리려고 편성회의 세 번.", observation: "첫 문장을 다시 고치다 고양이가 두 번 잠들었다.", habitat: "실트 옆, 업로드 예약 화면", reaction: "고양이는 그냥 지금 올려도 귀엽거든.", alias: "고양이 사진 편성국장" },
+      en: { verdict: "Three scheduling meetings for one cat pic.", observation: "A/B tests the caption while the cat takes another nap.", habitat: "The drafts folder at precisely 6:43 p.m.", reaction: "The cat already tested well with me.", alias: "Director of Cat Reach" },
+      ja: { verdict: "猫写真一枚に編成会議が三回。", observation: "冒頭を直している間に猫が二度寝した。", habitat: "予約投稿画面とトレンド欄の往復", reaction: "猫は今載せてもかわいいよ。", alias: "猫写真編成局長" },
+    },
+  },
+  95: {
+    edition: 'retail',
+    masthead: 'PERSONAL BRAND AISLE',
+    notes: {
+      ko: { verdict: "협업용 자아 재입고. 그냥 나로 있는 옵션은 품절.", observation: "사적인 얘기 하나를 꺼내고 마지막 줄에 문의 링크를 붙인다.", habitat: "프로필 링크 모음의 장바구니 앞", reaction: "그냥 친구로 추가하는 버튼은 어디 있어?", alias: "협업용 자아 재고 관리자" },
+      en: { verdict: "Collab self back in stock. Regular person sold out.", observation: "Adds a booking link to the end of a post about their lunch.", habitat: "The link-in-bio checkout aisle", reaction: "Do you have a mutuals-only plan?", alias: "Personal Brand Shelf Stocker" },
+      ja: { verdict: "案件用の自分、再入荷。素の自分は品切れ。", observation: "昼ごはんの話の末尾にもお問い合わせリンクを足す。", habitat: "プロフのリンク集、その先の購入画面", reaction: "普通に相互になるボタンはどこ？", alias: "案件用自分の在庫係" },
+    },
+  },
 };
 
 export const fieldLabels = {

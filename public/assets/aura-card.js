@@ -53,6 +53,10 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 const EDITIONS = {
+  retail: { paper:'#ffe3ce', ink:'#351c24', accent:'#a4293e', x:34, y:146, w:1012, h:725, artFirst:true },
+  schedule: { paper:'#dceab4', ink:'#142446', accent:'#385371', x:30, y:334, w:1020, h:750 },
+  charger: { paper:'#e4f1eb', ink:'#132c35', accent:'#a94725', x:70, y:340, w:940, h:735 },
+  billboard: { paper:'#291634', ink:'#fff2d8', accent:'#f6bb51', x:0, y:130, w:1080, h:755, artFirst:true },
   verdict: { paper:'#f3e5ce', ink:'#241815', accent:'#9d2523', x:86, y:338, w:908, h:744 },
   quotes: { paper:'#eac972', ink:'#231711', accent:'#992a24', x:28, y:147, w:1024, h:690, artFirst:true },
   dispatch: { paper:'#a62321', ink:'#fff0d8', accent:'#211612', x:0, y:333, w:1080, h:759 },
@@ -77,7 +81,7 @@ function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, loc
   ctx.fillText('AC-' + n.padStart(3, '0'), 1026, 55);
   ctx.textAlign = 'left';
   ctx.fillStyle = accent;
-  ctx.fillRect(54, 109, 972, edition === 'dispatch' || edition === 'broadcast' ? 10 : 4);
+  ctx.fillRect(54, 109, 972, ['dispatch', 'broadcast', 'billboard'].includes(edition) ? 10 : 4);
   if (edition === 'proof') {
     ctx.font = '800 25px monospace';
     ctx.fillText('01  INPUT', 55, 176);
@@ -93,7 +97,7 @@ function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, loc
   const top = y + (h - dh) / 2;
   if (edition === 'quotes') ctx.fillRect(left + 14, top + 14, dw, dh);
   ctx.drawImage(art, left, top, dw, dh);
-  if (edition === 'verdict' || edition === 'admissions') {
+  if (['verdict', 'admissions', 'charger'].includes(edition)) {
     ctx.strokeStyle = accent;
     ctx.lineWidth = 4;
     ctx.strokeRect(left - 12, top - 8, dw + 24, dh + 16);
@@ -118,7 +122,7 @@ async function loadArt(artUrl, family) {
 export async function makeAuraCard({ name, roast, type, family, mode, locale, artUrl, edition, masthead }) {
   const copy = LABELS[locale] || LABELS.en;
   family = Object.hasOwn(PALETTES, family) ? family : 'ghost';
-  const featured = {3:['#152538','#e1edff','#8195a8'],4:['#f2ce80','#47251c','#d44930'],7:['#f7d7cb','#792945','#b95072'],12:['#f0d5b9','#442520','#a03439'],21:['#d4e1d2','#243b37','#6e8a76']}[type];
+  const featured = {3:['#152538','#e1edff','#8195a8'],7:['#f7d7cb','#792945','#b95072'],21:['#d4e1d2','#243b37','#6e8a76']}[type];
   const [field,ink,accent] = featured || PALETTES[family];
   const canvas = document.createElement('canvas'); canvas.width=1080; canvas.height=1350;
   const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx) throw new Error('Canvas unavailable');
