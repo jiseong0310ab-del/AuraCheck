@@ -153,6 +153,14 @@ describe('public sharing upgrades', () => {
     expect(page).not.toContain('e=attention');
   });
 
+  it('accepts same-origin WebKit beacons under no-referrer', async () => {
+    const post = (site: string) => app.request(BASE + '/api/e', {
+      method: 'POST', headers: { origin: 'null', 'sec-fetch-site': site, 'content-length': '4' }, body: 'test',
+    }, { AURA_METRICS: 'log' });
+    expect((await post('same-origin')).status).toBe(204);
+    expect((await post('cross-site')).status).toBe(403);
+  });
+
   it('renders the Adsterra slot only on configured public cards and isolates its document', async () => {
     const code = '<script>document.body.textContent = "banner";</script>';
     const opts = { ADSTERRA_BANNER_HTML: code };

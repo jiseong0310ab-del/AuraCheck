@@ -82,7 +82,11 @@ app.get('/api/ad-banner', c => {
 
 app.post('/api/e', async c => {
   if (c.env?.AURA_METRICS !== 'log') return c.body(null, 204);
-  if (c.req.header('origin') !== new URL(c.req.url).origin) return c.body(null, 403);
+  // WebKit can omit the beacon Origin under no-referrer. Fetch metadata still identifies the same-origin request.
+  const origin = c.req.header('origin');
+  const sameOrigin = origin === new URL(c.req.url).origin ||
+    ((!origin || origin === 'null') && c.req.header('sec-fetch-site') === 'same-origin');
+  if (!sameOrigin) return c.body(null, 403);
   const length = Number(c.req.header('content-length'));
   if (!Number.isInteger(length) || length < 1 || length > 256) return c.body(null, 400);
   const body = new URLSearchParams(await c.req.text());
