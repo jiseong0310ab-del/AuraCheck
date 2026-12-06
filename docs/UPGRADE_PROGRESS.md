@@ -16,7 +16,7 @@
 | 4 | `upgrade/p03-gemini-assist` | c32eaab | Gemini Assist·Router(기본 OFF) | `docs/upgrade/03-gemini-assist.md` |
 | 5 | `upgrade/p05-art-review` | 722b36b | 100종 그림 검수, 비율 처리, 썸네일 | `docs/upgrade/05-art-review.md` |
 | 6 | `upgrade/p09-seo-security-ops` | db58370 | 엔진 속도, 색인 정책·sitemap, 헤더, 공유 문구, 운영 지표 | `docs/upgrade/09-perf-security-seo-ops.md` |
-| 7 | `upgrade/p10-handoff` | (이 커밋) | 진행 기록, 궁합 설계 | `docs/upgrade/08-contact-experiment-design.md` |
+| 7 | `upgrade/p10-handoff` | 98d3c42 | 진행 기록, 궁합 설계 | `docs/upgrade/08-contact-experiment-design.md` |
 
 벤치마크를 Phase 01보다 먼저 만든 이유: 엔진을 고치기 전에 기존 엔진 성능을 같은 사례로 재 두기 위해서.
 
