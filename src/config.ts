@@ -7,8 +7,8 @@ export const SITE = {
   name: 'AuraCheck',
   /** 홈/공유 문구에 쓰는 한 줄 소개 */
   tagline: '트위터 프로필, 매운맛으로 털어드림',
-  /** 기본 OG 이미지 (public/og/default.png, 1200x630) */
-  defaultOgImage: '/og/default.png',
+  /** 기본 OG 이미지 (public/og/bureau.png, 1200x630) */
+  defaultOgImage: '/og/bureau.png',
   /** 트위터 공유 시 붙는 해시태그 (# 없이) */
   shareHashtag: 'AuraCheck',
 } as const;

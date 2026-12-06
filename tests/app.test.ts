@@ -56,7 +56,7 @@ describe('GET result cards', () => {
     expect(html).toContain(getTypeById(12)!.name);
     expect(html).toContain('반응 갈구');
     expect(html).toContain('data-copy-url="https://auracheck.test/result/card?t=12"');
-    expect(html).toContain('https://auracheck.test/og/default.png');
+    expect(html).toContain('https://auracheck.test/og/bureau.png');
     expect(html).not.toContain('data-ad-key=');
   });
   it('exposes only public result data to the downloadable card', async () => {

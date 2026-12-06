@@ -57,3 +57,13 @@ it('generates 100 unique localized archive records and searchable real category 
   expect(markup).toContain('sample=1');
  }
 });
+
+it('includes an absolute bureau share image on all generated home pages', () => {
+  for (const path of ['public/index.html', 'public/en/index.html', 'public/ja/index.html']) {
+    const home = readFileSync(path, 'utf8');
+    expect(home).toMatch(/<meta property="og:image" content="https:\/\/[^"/]+\/og\/bureau\.png">/);
+  }
+  const card = readFileSync('public/og/bureau.png');
+  expect(card.subarray(1, 4).toString()).toBe('PNG');
+  expect([card.readUInt32BE(16), card.readUInt32BE(20)]).toEqual([1200, 630]);
+});

@@ -1,1 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#f4f0e6" opacity=".2"/></pattern></defs><rect width="1200" height="630" fill="#161616"/><rect x="29" y="30" width="1142" height="570" fill="#f4f0e6"/><path d="M29 30h1142v13H29zm0 557h1142v13H29z" fill="#ef4935"/><rect x="58" y="61" width="1084" height="508" fill="#161616"/><rect x="58" y="61" width="1084" height="508" fill="url(#d)"/><g font-family="DejaVu Sans Mono,monospace" font-weight="bold"><text x="85" y="109" font-size="22" fill="#c4f43e">INTERNET PERSONA ARCHIVE</text><text x="80" y="282" font-size="150" fill="#f4f0e6">AURA</text><text x="80" y="432" font-size="150" fill="#c4f43e">CHECK</text><text x="88" y="501" font-size="27" fill="#f4f0e6">YOUR TIMELINE CALLED.</text><rect x="88" y="521" width="370" height="30" fill="#ef4935"/><text x="96" y="543" font-size="20" fill="#161616">100 TYPES / NO FILTER</text><g transform="translate(748 151) rotate(-13 140 145)"><rect width="267" height="300" fill="#ef4935"/><rect x="13" y="13" width="241" height="274" fill="#161616"/><path d="M28 100h64l111-64v153l-111-52H28zm43 38 20 70h32l-14-70" fill="#f4f0e6"/><text x="37" y="258" fill="#f4f0e6" font-size="28">REPLY</text></g><g transform="translate(890 247) rotate(10 115 140)"><rect width="230" height="278" fill="#c4f43e"/><rect x="15" y="15" width="200" height="139" fill="#161616"/><path d="m117 30-45 61h39l-17 49 66-72h-41z" fill="#c4f43e"/><text x="20" y="230" font-size="34" fill="#161616">ONLINE</text></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><pattern id="paper" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".8" fill="#181914" opacity=".12"/></pattern></defs>
+  <rect width="1200" height="630" fill="#e9e4d2"/>
+  <rect width="1200" height="630" fill="url(#paper)"/>
+  <path d="M46 103h1108M46 546h1108M46 57v32m0-16h16m1092-16v32m0-16h-16" fill="none" stroke="#211f17" stroke-width="2"/>
+  <g font-family="DejaVu Sans Mono,monospace" font-weight="700" fill="#211f17">
+    <text x="72" y="80" font-size="22" letter-spacing="1.4">DEPARTMENT OF ONLINE HUMAN AFFAIRS</text>
+    <text x="1128" y="80" text-anchor="end" font-size="21">FILE AC / 001–100</text>
+    <text x="73" y="166" font-size="19" letter-spacing="1.8" fill="#781f18">FIELD REPORT / UNOFFICIAL</text>
+    <text x="66" y="290" font-size="112" letter-spacing="-6">AURA</text>
+    <text x="66" y="402" font-size="112" letter-spacing="-6">CHECK</text>
+    <text x="74" y="482" font-size="26" letter-spacing="-1">YOUR TIMELINE IS EVIDENCE.</text>
+    <text x="72" y="587" font-size="22">100 SPECIMENS ON FILE</text>
+    <text x="1128" y="587" text-anchor="end" font-size="22">READ AT OWN RISK ↗</text>
+  </g>
+  <g transform="translate(600 127) rotate(2 250 200)">
+    <rect x="9" y="9" width="525" height="380" fill="#211f17"/>
+    <rect width="525" height="380" fill="#e9e4d2" stroke="#211f17" stroke-width="2"/>
+    <image x="13" y="10" width="499" height="325" href="{{SUBJECT}}"/>
+    <path d="M14 340h497" stroke="#211f17"/>
+    <text x="17" y="365" fill="#211f17" font-family="DejaVu Sans Mono,monospace" font-weight="700" font-size="17">EXHIBIT A / INTERNET HUMAN, UNCLASSIFIED</text>
+  </g>
+  <g transform="translate(931 433) rotate(-9)">
+    <rect width="205" height="48" fill="#e9e4d2" stroke="#932c22" stroke-width="4"/>
+    <text x="102" y="33" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-size="25" font-weight="700" fill="#932c22">CONFISCATED</text>
+  </g>
+</svg>
