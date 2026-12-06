@@ -68,6 +68,8 @@
     const pick = area.querySelector('[data-pick]');
     const status = area.querySelector('[data-status]');
     const language = area.querySelector('[data-ocr-language]');
+    const cancel = area.querySelector('[data-cancel-scan]');
+    let scan = null;
     if (typeof createImageBitmap !== 'function' || typeof Worker !== 'function' || typeof WebAssembly !== 'object') continue;
     area.hidden = false;
     manual.open = Boolean(error);
@@ -81,15 +83,23 @@
         return;
       }
       f.dataset.busy = 'ocr';
+      const controller = new AbortController();
+      scan = controller;
+      const { signal } = controller;
       pick.disabled = language.disabled = submit.disabled = true;
-      status.hidden = false;
+      status.hidden = cancel.hidden = false;
       status.textContent = copy.uploadBusy;
       if (sample) sample.disabled = true;
+      let announced = 0;
       try {
-        const ocr = await import('/assets/ocr.js');
+        const ocr = await untilAborted(import('/assets/ocr.js'), signal);
         const result = await ocr.readScreenshots(chosen, ({progress}) => {
-          status.textContent = copy.uploadBusy + ' · ' + Math.round(progress * 100) + '%';
-        }, language.value);
+          const step = Math.floor(progress * 4);
+          if (step <= announced) return;
+          announced = step;
+          status.textContent = copy.uploadBusy + ' · ' + step * 25 + '%';
+        }, language.value, signal);
+        if (signal.aborted) return;
         manual.open = true;
         if ((result.bio + result.tweets).replace(/\s/g, '').length < 2) throw new Error('insufficient OCR text');
         const bio = f.elements.bio;
@@ -111,15 +121,20 @@
         showError('');
       } catch {
         manual.open = true;
-        status.textContent = copy.uploadError;
+        status.textContent = signal.aborted ? copy.uploadCanceled : copy.uploadError;
       } finally {
+        scan = null;
         delete f.dataset.busy;
+        const focusBack = document.activeElement === cancel;
+        cancel.hidden = true;
         pick.disabled = language.disabled = submit.disabled = false;
+        if (focusBack) pick.focus();
         picker.value = '';
         if (sample) sample.disabled = false;
       }
     }
     pick.addEventListener('click', () => picker.click());
+    cancel.addEventListener('click', () => scan?.abort());
     picker.addEventListener('change', () => read(picker.files));
     area.addEventListener('dragover', event => event.preventDefault());
     area.addEventListener('drop', event => { event.preventDefault(); read(event.dataTransfer.files); });
@@ -128,6 +143,18 @@
       if (images.length && !f.dataset.busy) { event.preventDefault(); read(images); }
     });
     if (location.hash === '#shot') requestAnimationFrame(() => area.scrollIntoView({block:'start'}));
+  }
+
+  function untilAborted(promise, signal) {
+    if (signal.aborted) {
+      promise.catch(() => {});
+      return Promise.reject(signal.reason);
+    }
+    return new Promise((resolve, reject) => {
+      const abort = () => reject(signal.reason);
+      signal.addEventListener('abort', abort, {once:true});
+      promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+    });
   }
 
   const dirty = form => form.dataset.busy === 'ocr' || (
