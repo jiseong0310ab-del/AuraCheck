@@ -50,7 +50,7 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
   lines.forEach((line, i) => ctx.fillText(line, x, y + i * size * 1.22, width));
 }
 
-const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#e63d32","#fff4e5","#191919"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
+const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 async function loadArt(type, family) {
   const img = new Image();
@@ -60,7 +60,7 @@ async function loadArt(type, family) {
 export async function makeAuraCard({ name, roast, type, family, mode, locale }) {
   const copy = LABELS[locale] || LABELS.en;
   family = Object.hasOwn(PALETTES, family) ? family : 'ghost';
-  const featured = {3:['#152538','#e1edff','#8195a8'],4:['#f2ce80','#47251c','#d44930'],7:['#f7d7cb','#792945','#b95072'],21:['#d4e1d2','#243b37','#6e8a76'],23:['#dc3a32','#171717','#f7e9d3']}[type];
+  const featured = {3:['#152538','#e1edff','#8195a8'],4:['#f2ce80','#47251c','#d44930'],7:['#f7d7cb','#792945','#b95072'],21:['#d4e1d2','#243b37','#6e8a76'],23:['#ef5145','#171717','#f7e9d3']}[type];
   const [field,ink,accent] = featured || PALETTES[family];
   const canvas = document.createElement('canvas'); canvas.width=1080; canvas.height=1350;
   const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx) throw new Error('Canvas unavailable');
