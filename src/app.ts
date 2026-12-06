@@ -75,7 +75,7 @@ app.get('/result/card', (c) => {
   const alternates = Object.fromEntries(LOCALES.map(l => [l, new URL(cardPath(typeId, mode, l, evidence), url.origin).href])) as Record<Locale, string>;
   const ogImage = url.origin + (USE_TYPE_OG_IMAGES ? `/og/types/${typeId}.png` : SITE.defaultOgImage);
   const labels = mode === 'text' ? labelsFor(evidence, locale) : [];
-  c.header('Cache-Control', evidence.length ? 'private, no-store' : 'public, max-age=120');
+  c.header('Cache-Control', evidence.length ? 'private, no-store' : 'no-cache');
   return c.html(resultPage({ type, locale, mode, evidenceLabels: labels,
     canonicalUrl, alternates, ogImage, tweetIntentUrl: buildTweetIntentUrl(type, canonicalUrl, locale), ads: getAdsConfig(c.env) }));
 });

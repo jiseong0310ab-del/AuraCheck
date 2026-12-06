@@ -1,3 +1,6 @@
+import css from '../public/assets/aura.css?raw';
+import js from '../public/assets/aura.js?raw';
+import { appStyleUrl, appScriptUrl } from '../src/ui-assets';
 import koHome from '../public/index.html?raw';
 import enHome from '../public/en/index.html?raw';
 import jaHome from '../public/ja/index.html?raw';
@@ -25,7 +28,7 @@ describe('global versions', () => {
     for (const k of Object.keys(FEATURE_LABELS) as FeatureKey[]) for (const locale of ['en','ja'] as const) expect(localizedSignalLabel(k,locale).length).toBeGreaterThan(1);
     expect(extractFeatures({bio:'just a person writing in English',tweets:''}).english).toBe(0);
   });
-  it.each([['ko',koHome],['en',enHome],['ja',jaHome]])('publishes the %s static form without wrong-origin metadata', (locale,html)=>{
+  it.each([['ko',koHome],['en',enHome],['ja',jaHome]])('publishes the %s static form without wrong-origin metadata', async (locale,html)=>{
     expect(html).toContain('<html lang="'+locale+'">');
     expect(html).toContain('name="lang" value="'+locale+'"');
     expect(html).toContain('name="mode" value="text"');
@@ -37,6 +40,13 @@ describe('global versions', () => {
     expect(ui.samplePosts).toContain('RT @example_');
     expect(ui.discard).not.toBe('');
     expect(ui.uploadCanceled).not.toBe('');
+    expect(html).toContain('href="' + appStyleUrl + '"');
+    expect(html).toContain('src="' + appScriptUrl + '"');
+    for (const [url, content] of [[appStyleUrl, css], [appScriptUrl, js]] as const) {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(content));
+      const version = Array.from(new Uint8Array(digest).slice(0,8), b => b.toString(16).padStart(2,'0')).join('');
+      expect(url.split('?v=')[1]).toBe(version);
+    }
     expect(html).not.toContain('auracheck.pages.dev');
   });
 });

@@ -2,6 +2,7 @@ import { html } from 'hono/html';
 import type { HtmlEscapedString } from 'hono/utils/html';
 import { resultCopy, type Locale } from '../lib/locale';
 import { brand } from './brand';
+import { appStyleUrl, appScriptUrl } from '../ui-assets';
 type Html = HtmlEscapedString | Promise<HtmlEscapedString>;
 interface PageMeta {
   title: string; ogTitle: string; description: string; canonicalUrl: string; ogImage: string;
@@ -22,12 +23,12 @@ export function layout(meta: PageMeta, body: Html) {
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${meta.ogTitle}">
 <meta name="twitter:description" content="${meta.description}"><meta name="twitter:image" content="${meta.ogImage}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/aura.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${appStyleUrl}">
 ${meta.headExtra ?? ''}
 </head><body>
 ${brand(meta.locale, meta.alternates)}
 <main class="container result-shell" id="main">${body}</main>
 <footer class="site-footer shell"><span>© AuraCheck</span><span>${resultCopy[meta.locale].safety}</span></footer>
-<script src="/assets/aura.js" defer></script>
+<script src="${appScriptUrl}" defer></script>
 </body></html>`;
 }
