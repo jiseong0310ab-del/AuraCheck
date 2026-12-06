@@ -514,3 +514,52 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 .result[data-edition="profiletriptych"] .result__tags { background: #cfbfd6; }
 .result[data-edition="profiletriptych"] .roast { margin: 10px 16px; border-left: 7px solid #a14b70; }
 .result[data-edition="openingnight"] .case-verdict span { display: block; margin-top: 4px; }
+
+.result[data-edition="constellation"] .case-verdict { border-color: #e6b579; }
+
+.result[data-edition="lifeboat"] .case-verdict { border-color: #705c4c; }
+
+.result[data-edition="radar"] .case-verdict { border-color: #c6e37a; }
+
+.result[data-edition="rewind"] .case-verdict { border-color: #83485c; }
+
+.result[data-edition="wreckreport"] .case-verdict { border-color: #a72938; }
+
+.result[data-edition="constellation"].result--composed {
+  grid-template-areas: 'mast' 'name' 'artwork' 'verdict' 'tags' 'foot';
+  background: #212339; color: #ffedca;
+}
+.result[data-edition="constellation"] h1 { font-family: Georgia,'Yu Mincho',serif; text-align: center; }
+.result[data-edition="constellation"]  .roast { text-align: right; margin: 14px 10px; border-bottom: 1px solid #e6b579; }
+
+.result[data-edition="lifeboat"].result--composed {
+  grid-template-areas: 'name' 'artwork' 'mast' 'verdict' 'tags' 'foot';
+  background: #cfebe2; color: #123842;
+}
+.result[data-edition="lifeboat"] .case-verdict { justify-content: space-between; border-top: 4px double #705c4c; }
+.result[data-edition="lifeboat"] .roast { background: #fff6e2; margin: 5px 20px 10px; }
+.result[data-edition="lifeboat"] h1 { font-style: italic; }
+
+.result[data-edition="radar"].result--composed {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-areas: 'mast artwork' 'name artwork' 'verdict artwork' 'tags artwork' 'foot foot';
+  background: #172431; color: #e9efda;
+}
+.result[data-edition="radar"] h1 { font: 800 clamp(1.16rem,4.5vw,2.25rem)/1.13 var(--mono); }
+.result[data-edition="radar"] .result__media { align-self: center; }
+.result[data-edition="radar"] .case-verdict { display: block; }
+
+.result[data-edition="rewind"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'mast mast' 'name name' 'artwork artwork' 'tags verdict' 'foot foot';
+  background: #f0d8bc; color: #322132;
+}
+.result[data-edition="rewind"] .result__media { padding: 8px 16px; background: #322132; }
+.result[data-edition="rewind"] .roast { border-left: 2px solid #83485c; }
+
+.result[data-edition="wreckreport"].result--composed {
+  grid-template-areas: 'mast' 'artwork' 'tags' 'name' 'verdict' 'foot';
+  background: #f8dd49; color: #271e26;
+}
+.result[data-edition="wreckreport"] .result__media { width: 78%; margin: 0 auto; transform: rotate(-1deg); border: 4px solid #a72938; }
+.result[data-edition="wreckreport"] h1 { font-weight: 950; }
+.result[data-edition="wreckreport"]  .result__tags { border-top: 7px solid #a72938; margin-top: 8px; }
+.result[data-edition="radar"] .case-verdict span { display: block; margin-top: 4px; }

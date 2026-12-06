@@ -496,6 +496,56 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "朝のプロフ「なんでもできる」。夜のプロフ「全部終わった」。", observation: "気分が変わるたびプロフィールも更新する。", habitat: "同じ日のプロフを撮った三枚のスクショ", reaction: "昼版には何があったの？", alias: "プロフ日中変動記録" },
     },
   },
+  43: {
+    edition: 'constellation',
+    composed: true,
+    masthead: 'THE COFFEE OMEN',
+    notes: {
+      ko: { verdict: "컵 자국 하나 관측. 운명과의 연결은 본인이 그렸다.", observation: "우연히 반복된 사소한 일을 묶어 인생 결론을 올린다.", habitat: "커피 사진 아래 한 문단짜리 신탁", reaction: "그건 컵 받침이 없어서 그래.", alias: "컵 자국 점성술사" },
+      en: { verdict: "One coffee ring observed. The line to destiny was added later.", observation: "Threads together small coincidences and posts a life lesson.", habitat: "An oracle under a photo of a coffee cup", reaction: "That just means you need a coaster.", alias: "Coffee Ring Astrologer" },
+      ja: { verdict: "コーヒーの輪染みを一つ観測。運命への線は本人が追記。", observation: "小さな偶然をつなげて人生訓を投稿する。", habitat: "コーヒー写真の下の御告げ", reaction: "コースターがなかっただけだよ。", alias: "輪染み占星術師" },
+    },
+  },
+  45: {
+    edition: 'lifeboat',
+    composed: true,
+    masthead: 'EVERYONE ABOARD',
+    notes: {
+      ko: { verdict: "남의 슬픔은 전부 구조 완료. 본인 자리는 남겨두지 않았다.", observation: "사연마다 달려가 위로 리플을 달고 자기 일은 뒤로 미룬다.", habitat: "서로 울어주는 인용에서 가장 바쁜 계정", reaction: "너도 보트에 타야 돼.", alias: "남의 눈물 구조대" },
+      en: { verdict: "Rescued everybody’s feelings. Forgot to leave a seat for themself.", observation: "Rushes to the replies to comfort everyone and postpones their own stuff.", habitat: "Busiest mutual in an emotional quote chain", reaction: "You’re allowed to get in the boat too.", alias: "Other People’s Feelings Lifeguard" },
+      ja: { verdict: "みんなの気持ちを救助完了。自分の席は確保し忘れた。", observation: "慰めのリプに駆けつけ、自分の用事はあと回し。", habitat: "一緒に泣く相互の中でいちばん忙しい人", reaction: "あなたもボートに乗っていいんだよ。", alias: "他人の涙の救助隊" },
+    },
+  },
+  48: {
+    edition: 'radar',
+    composed: true,
+    masthead: 'UNCONFIRMED INCOMING',
+    notes: {
+      ko: { verdict: "“ㅇㅋ” 한 건 포착. 위협 수위는 확대 해석 중.", observation: "마침표 하나를 팀 전체의 기류처럼 읽는다.", habitat: "짧은 답장 뒤 의미 분석 회의", reaction: "내가 그때 그냥 한 손으로 쳤어.", alias: "답장 감도 최대 레이더" },
+      en: { verdict: "One “ok” detected. Alarm at max.", observation: "Reads a full stop as a group decision about them.", habitat: "The debrief immediately after a short reply", reaction: "I was typing with one hand.", alias: "Reply Radar at Maximum Sensitivity" },
+      ja: { verdict: "「了解」を一件捕捉。脅威レベルは拡大解釈中。", observation: "句点ひとつからグループ全体の空気を読む。", habitat: "短い返信の直後に始まる意味分析会議", reaction: "あのとき片手で打ってただけ。", alias: "感度最大の返信レーダー" },
+    },
+  },
+  55: {
+    edition: 'rewind',
+    composed: true,
+    masthead: 'ALWAYS IN REWIND',
+    notes: {
+      ko: { verdict: "타임라인 최신 글도 시작은 “그때 우리 때는.”", observation: "지금 유행을 이야기하다 옛날 타임라인으로 되감는다.", habitat: "옛 계정 캡처를 또 올리는 기념일", reaction: "그 시절 얘기 지난주에도 재방송했어.", alias: "전성기 재방 편성자" },
+      en: { verdict: "The newest post still opens with “back in my day.”", observation: "Starts on a current meme and rewinds to an older timeline.", habitat: "An anniversary post with the same ancient screenshot", reaction: "That episode already reran last week.", alias: "Glory Days Rerun Scheduler" },
+      ja: { verdict: "最新ポストも出だしは「昔はね」。", observation: "今のネタから昔のTLへ巻き戻す。", habitat: "古い垢のスクショをまた載せる記念日", reaction: "その時代の話、先週も再放送してた。", alias: "全盛期再放送担当" },
+    },
+  },
+  59: {
+    edition: 'wreckreport',
+    composed: true,
+    masthead: 'THE INCIDENT MINUTE BY MINUTE',
+    notes: {
+      ko: { verdict: "넘어진 건 3초. 경위 설명은 17트윗.", observation: "실패 과정을 시간대별로 다시 올려 원본보다 길게 남긴다.", habitat: "“망했다” 다음 날 올라오는 추가 경위", reaction: "나 이제 사고 시각까지 외웠어.", alias: "실패 속보 연속 보도팀" },
+      en: { verdict: "The fall took three seconds. The incident thread took seventeen posts.", observation: "Reconstructs every minute of a small failure in more detail than the event itself.", habitat: "The follow-up investigation one day after “I blew it”", reaction: "I know the exact time of impact now.", alias: "Failure Rolling News Desk" },
+      ja: { verdict: "転んだのは三秒。経緯説明は十七ポスト。", observation: "失敗を時系列で再構成して、実際より長く公開する。", habitat: "「終わった」の翌日に上がる追加報告", reaction: "もう事故発生時刻まで覚えたよ。", alias: "失敗速報の続報班" },
+    },
+  },
 };
 
 export const fieldLabels = {

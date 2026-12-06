@@ -53,6 +53,11 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 const EDITIONS = {
+  wreckreport: { paper:'#f8dd49', ink:'#271e26', accent:'#a72938', x:93, y:130, w:900, h:797, composition: [[59, 948, 954, 65, 2], [62, 1102, 940, 32, 2], [59, 54, 949], [[50, 120, 980, 818]]] },
+  rewind: { paper:'#f0d8bc', ink:'#322132', accent:'#83485c', x:0, y:330, w:1080, h:638, composition: [[63, 139, 944, 73, 2], [67, 1014, 946, 41, 3], [65, 57, 950], []] },
+  radar: { paper:'#172431', ink:'#e9efda', accent:'#c6e37a', x:331, y:151, w:705, h:953, composition: [[45, 300, 280, 60, 4], [49, 714, 265, 34, 6], [48, 166, 272], [[37, 141, 292, 992]]] },
+  lifeboat: { paper:'#cfebe2', ink:'#123842', accent:'#705c4c', x:0, y:205, w:1080, h:700, composition: [[55, 100, 947, 65, 2], [65, 1010, 945, 41, 3], [64, 42, 938], []] },
+  constellation: { paper:'#212339', ink:'#ffedca', accent:'#e6b579', x:47, y:255, w:987, h:754, composition: [[54, 129, 972, 72, 2], [65, 1070, 955, 37, 2], [58, 55, 939], []] },
   profiletriptych: { paper:'#eee4f0', ink:'#2a2035', accent:'#a14b70', x:0, y:334, w:1080, h:695, composition: [[58, 138, 965, 72, 2], [58, 1053, 964, 36, 2], [56, 58, 969], []] },
   waterline: { paper:'#132c35', ink:'#e3f5eb', accent:'#9accb8', x:310, y:165, w:731, h:855, composition: [[43, 290, 255, 51, 5], [65, 1067, 929, 34, 3], [57, 73, 952], []] },
   weathercard: { paper:'#ffe788', ink:'#172e53', accent:'#415eaf', x:0, y:415, w:1080, h:587, composition: [[72, 159, 943, 86, 2], [68, 1030, 947, 35, 2], [69, 61, 927], []] },
