@@ -73,11 +73,11 @@ export async function makeAuraCard({ name, roast, type, family, mode, locale }) 
     const artFirst=['combat','mirror','ghost'].includes(family);
     const titleY=artFirst?710:174;const artY=artFirst?153:510;
     ctx.fillStyle=ink;ctx.font='800 28px monospace';ctx.fillText('TYPE '+n+' / 100',54,titleY-35);
-    textBlock(ctx,name,{x:52,y:titleY+14,width:975,size:94,min:57,maxLines:3,color:ink,weight:900,locale});
-    ctx.save();ctx.translate(540,artY+230);ctx.rotate(family==='combat'?-.04:family==='heart'?.035:0);ctx.drawImage(art,-290,-230,580,467);ctx.restore();
+    textBlock(ctx,name,{x:52,y:titleY+14,width:975,size:80,min:48,maxLines:3,color:ink,weight:900,locale});
+    ctx.save();ctx.translate(540,artY+230);ctx.rotate(family==='combat'?-.04:family==='heart' ? .035 : 0);ctx.drawImage(art,-290,-230,580,467);ctx.restore();
     ctx.fillStyle=accent;ctx.fillRect(51,artY+466,978,8);
     const roastY=artFirst?1040:1012;
-    textBlock(ctx,roast,{x:53,y:roastY,width:974,size:40,min:28,maxLines:4,color:ink,weight:700,locale});
+    textBlock(ctx,roast,{x:53,y:roastY,width:974,size:40,min:28,maxLines:3,color:ink,weight:700,locale});
     ctx.fillStyle=ink;ctx.fillRect(0,1215,1080,135);
     textBlock(ctx,copy[mode]||copy.text,{x:53,y:1233,width:974,size:26,min:22,maxLines:1,color:field,weight:800,locale});
     textBlock(ctx,copy.cue,{x:53,y:1273,width:974,size:31,min:24,maxLines:1,color:field,weight:800,locale});
