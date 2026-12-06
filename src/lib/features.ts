@@ -120,12 +120,12 @@ function joinUnits(units: TextUnit[]): Joined {
 
 type ByScript = Record<Script, Joined>;
 function joinByScript(units: TextUnit[]): ByScript {
-  return {
-    any: joinUnits(units),
-    ko: joinUnits(units.filter(u => HAS_KO.test(u.text))),
-    ja: joinUnits(units.filter(u => HAS_JA.test(u.text))),
-    latin: joinUnits(units.filter(u => HAS_LATIN.test(u.text))),
+  const all = joinUnits(units);
+  const byScript = (pattern: RegExp) => {
+    const matching = units.filter(unit => pattern.test(unit.text));
+    return matching.length === units.length ? all : joinUnits(matching);
   };
+  return { any: all, ko: byScript(HAS_KO), ja: byScript(HAS_JA), latin: byScript(HAS_LATIN) };
 }
 
 function unitAt(j: Joined, pos: number): number {

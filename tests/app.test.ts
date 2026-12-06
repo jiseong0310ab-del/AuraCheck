@@ -56,7 +56,7 @@ describe('GET result cards', () => {
     expect(html).toContain(getTypeById(12)!.name);
     expect(html).toContain('반응 갈구');
     expect(html).toContain('data-copy-url="https://auracheck.test/result/card?t=12"');
-    expect(html).toContain('https://auracheck.test/og/bureau.png');
+    expect(html).toContain('https://auracheck.test/og/types/12.jpg');
     expect(html).not.toContain('data-ad-key=');
   });
   it('exposes only public result data to the downloadable card', async () => {
@@ -142,3 +142,30 @@ describe('JSON API', () => {
     expect(res.headers.get('permissions-policy')).toContain('camera=()');
   }
  });
+
+describe('public sharing upgrades', () => {
+  it('canonicalizes a contact pair and renders its two types without private parameters', async () => {
+    const response = await app.request(BASE + '/contact?a=23&b=12&lang=ja&e=attention');
+    expect(response.headers.get('location')).toBe('/contact?a=12&b=23&lang=ja');
+    const page = await (await app.request(BASE + '/contact?a=12&b=23&lang=ja')).text();
+    expect(page).toContain('インターネット人間接触実験');
+    expect(page).toContain('download="auracheck-contact-12-23.png"');
+    expect(page).not.toContain('e=attention');
+  });
+
+  it('renders the Adsterra slot only on configured public cards and isolates its document', async () => {
+    const code = '<script>document.body.textContent = "banner";</script>';
+    const opts = { ADSTERRA_BANNER_HTML: code };
+    const request = (path: string, env = opts) => app.request(BASE + path, {}, env);
+    expect(await (await request('/result/card?t=12', { ADSTERRA_BANNER_HTML: '' })).text()).not.toContain('/api/ad-banner');
+    expect(await (await request('/result/card?t=12&e=attention')).text()).not.toContain('/api/ad-banner');
+    expect(await (await request('/result/card?t=12&m=draw')).text()).not.toContain('/api/ad-banner');
+    const result = await (await request('/result/card?t=12&sample=1')).text();
+    expect(result).toContain('src="/api/ad-banner"');
+    expect(result).not.toContain(code);
+    const frame = await request('/api/ad-banner');
+    expect(frame.headers.get('content-security-policy')).toMatch(/sandbox allow-scripts allow-popups/);
+    expect(frame.headers.get('x-frame-options')).toBe('SAMEORIGIN');
+    expect(await frame.text()).toContain(code);
+  });
+});

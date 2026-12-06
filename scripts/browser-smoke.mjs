@@ -169,6 +169,24 @@ try {
     console.log(locale + ': mobile layout, sample isolation, navigation, result, public link and PNG passed.');
   }
 
+  await page.goto(url('/result/card?t=10&lang=en'));
+  const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+  assert.equal(new URL(og).pathname, '/og/types/10.jpg');
+  assert((await page.request.get(og)).ok());
+  await page.locator('[data-card-format]').selectOption('report');
+  await page.locator('[data-make-card]').click();
+  await page.waitForFunction(() => document.querySelector('[data-card-preview]').naturalWidth === 1080);
+  await page.locator('.contact-entry').click();
+  await page.locator('[data-contact-link]').fill(url('/result/card?t=23&e=attention'));
+  await page.locator('[data-contact-form] button').click();
+  await page.waitForURL('**/contact?a=10&b=23&lang=en');
+  assert.equal(await page.locator('.contact-pair img').count(), 2);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('[data-make-card]').click();
+  await page.waitForFunction(() => document.querySelector('[data-card-preview]').naturalWidth === 1080);
+  assert.equal(await page.locator('[data-card-download]').getAttribute('download'), 'auracheck-contact-10-23.png');
+  console.log('Type-specific OG, case report and the contact card passed.');
+
   const trained = [];
   page.on('request', req => {
     const asset = new URL(req.url()).pathname;

@@ -1,20 +1,4 @@
-/**
- * 광고 영역
- *
- * 지금은 placeholder 박스가 나온다. 실제 광고로 바꾸는 방법:
- *
- *  [방법 A: Google AdSense, 코드 수정 없음]
- *    Cloudflare Pages 환경 변수에 아래 3개를 넣고 재배포하면 끝.
- *      ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
- *      ADSENSE_SLOT_RESULT_MIDDLE=XXXXXXXXXX
- *      ADSENSE_SLOT_RESULT_BOTTOM=XXXXXXXXXX
- *    + public/ads.txt 에 AdSense 가 알려주는 한 줄을 넣는다.
- *
- *  [방법 B: 다른 광고 네트워크]
- *    아래 renderLiveAd() 안의 마크업을 그 네트워크의 코드로 바꾸면 된다.
- *
- * 홈(public/index.html)은 정적 파일이라 광고 코드를 HTML 에 직접 넣어야 한다 (주석 참고).
- */
+/** Result-page slots for AdSense and the isolated Adsterra display banner. */
 import { html } from 'hono/html';
 import type { Env } from '../env';
 
@@ -70,4 +54,13 @@ function renderPlaceholder(key: AdSlotKey) {
 export function adSlot(key: AdSlotKey, ads: AdsConfig) {
   const slotId = ads.slots[key];
   return ads.client && slotId ? renderLiveAd(ads.client, slotId, key) : renderPlaceholder(key);
+}
+
+/** The ad unit is loaded only when the slot approaches the viewport. */
+export function adsterraBanner(label: string) {
+  return html`<aside class="ad ad--banner" aria-label="${label}">
+    <span class="ad__tag">${label}</span>
+    <iframe title="${label}" width="300" height="250" loading="lazy" sandbox="allow-scripts allow-popups"
+      referrerpolicy="no-referrer" src="/api/ad-banner"></iframe>
+  </aside>`;
 }

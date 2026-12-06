@@ -20,12 +20,3 @@ export const SITE = {
  * - true : public/images/types/{id}.png 를 쓴다. 이미지 100장을 넣은 뒤 true 로 바꾸면 끝.
  */
 export const USE_TYPE_IMAGE_FILES = false;
-
-/**
- * 유형별 OG 이미지
- *
- * - false: 모든 결과가 기본 OG 이미지(SITE.defaultOgImage)를 쓴다 (지금 상태).
- * - true : public/og/types/{id}.png 를 쓴다.
- *          `npm run og -- --types` 로 100장을 만든 뒤 true 로 바꾸면 된다.
- */
-export const USE_TYPE_OG_IMAGES = false;

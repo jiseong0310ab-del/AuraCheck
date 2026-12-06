@@ -819,3 +819,22 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 @media(max-width:720px){.result .result__media .result__art.result__art--whole{max-height:420px}}
 /* Japanese headings: break at phrase boundaries where supported (Chromium), instead of mid-word. */
 :lang(ja) .result h1,:lang(ja) .hero h1{word-break:auto-phrase}
+
+.ad--banner {
+  width: min(300px, 100vw - 12px);
+  margin-inline: calc((100% - min(300px, 100vw - 12px)) / 2);
+  display: grid;
+  justify-items: center;
+  gap: .5rem;
+}
+.ad--banner iframe { display: block; border: 0; max-width: 100%; }
+
+.contact-entry { margin-block: 1rem; }
+.contact-panel { display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 2rem); margin-block: 1rem; min-width: 0; }
+.contact-panel label:not([hidden]) { display: grid; gap: .4rem; min-width: 0; }
+.contact-panel :is(select, input) { width: 100%; padding: .65rem; font: inherit; }
+.contact-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.contact-pair a { display: grid; align-content: start; gap: .4rem; overflow-wrap: anywhere; }
+.contact-pair img { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: contain; }
+.card-format:not([hidden]) { display: inline-flex; align-items: center; gap: .5rem; margin-block: .6rem; }
+.card-format select { padding: .35rem; font: inherit; }

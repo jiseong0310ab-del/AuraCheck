@@ -248,6 +248,45 @@
       }
     });
   }
+  const contactForm = document.querySelector('[data-contact-form]');
+  if (contactForm) {
+    const input = contactForm.querySelector('[data-contact-link]');
+    const other = contactForm.elements.b;
+    const fromLink = () => {
+      input.setCustomValidity('');
+      if (!input.value.trim()) return;
+      try {
+        const link = new URL(input.value.trim());
+        const type = Number(link.searchParams.get('t'));
+        if (link.origin === location.origin && link.pathname === '/result/card' &&
+            Number.isInteger(type) && type >= 1 && type <= 100) {
+          other.value = String(type);
+          return;
+        }
+      } catch { /* Report invalid links on the field. */ }
+      input.setCustomValidity(contactForm.dataset.contactInvalid);
+    };
+    input.closest('label').hidden = false;
+    input.addEventListener('input', fromLink);
+    other.addEventListener('change', () => { input.value = ''; input.setCustomValidity(''); });
+  }
+
+  const resultMetrics = document.querySelector('[data-result-metrics]');
+  if (resultMetrics && typeof navigator.sendBeacon === 'function') {
+    const record = ev => {
+      const body = new URLSearchParams({ ev, lang: locale, type: resultMetrics.dataset.cardType, ad: resultMetrics.dataset.resultMetrics });
+      navigator.sendBeacon('/api/e', body);
+    };
+    record('result_view');
+    for (const [selector, event] of [
+      ['[data-copy-url], [data-native-share], [data-x-share], [data-card-share]', 'share_click'],
+      ['[data-card-download]', 'png_saved'],
+      ['.contact-entry', 'contact_open'],
+    ]) {
+      document.querySelectorAll(selector).forEach(node => node.addEventListener('click', () => record(event)));
+    }
+  }
+
   for (const button of document.querySelectorAll('[data-make-card]')) {
     if (typeof HTMLCanvasElement.prototype.toBlob !== 'function') continue;
     button.hidden = false;
@@ -256,8 +295,17 @@
     const image = preview.querySelector('[data-card-preview]');
     const download = preview.querySelector('[data-card-download]');
     const shareImage = preview.querySelector('[data-card-share]');
+    const format = section.querySelector('[data-card-format]');
+    if (format) format.closest('label').hidden = false;
     let fileSharePayload;
     let url;
+    format?.addEventListener('change', () => {
+      if (url) URL.revokeObjectURL(url);
+      url = fileSharePayload = undefined;
+      shareImage.hidden = preview.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+      shareFeedback(button, '');
+    });
     shareImage.addEventListener('click', async () => {
       if (!fileSharePayload || shareImage.disabled) return;
       shareImage.disabled = true;
@@ -278,11 +326,15 @@
         return;
       }
       button.disabled = true;
+      if (format) format.disabled = true;
       try {
         if (!url) {
           const { makeAuraCard } = await import(section.dataset.cardScript);
           const card = await makeAuraCard({
             artUrl: section.dataset.cardArt,
+            secondArtUrl: section.dataset.cardArtTwo,
+            secondName: section.dataset.cardNameTwo,
+            format: format?.value,
             edition: section.dataset.cardEdition,
             masthead: section.dataset.cardMasthead,
             name: section.dataset.cardName,
@@ -311,6 +363,7 @@
         shareFeedback(button, section.dataset.cardError);
       } finally {
         button.disabled = false;
+        if (format) format.disabled = false;
       }
     });
     window.addEventListener('pagehide', event => {

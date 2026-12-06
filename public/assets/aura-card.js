@@ -231,7 +231,32 @@ async function loadArt(artUrl, family) {
   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>{img.onerror=reject;img.src='/assets/zine/'+family+'.svg';};img.src=artUrl;});
   return img;
 }
-export async function makeAuraCard({ name, roast, type, family, mode, locale, artUrl, edition, masthead }) {
+function drawCaseReport(ctx, artworks, names, { title, roast, locale, number }) {
+  const paper = '#eee6d1', ink = '#20221e', red = '#862a28';
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(35, 35, 1010, 1280);
+  ctx.textBaseline = 'top';
+  textBlock(ctx, title, { x:75, y:73, width:930, size:54, min:35, maxLines:2, color:ink, weight:900, locale });
+  ctx.fillStyle = red;
+  ctx.fillRect(75, 216, 930, 6);
+  const width = artworks.length === 2 ? 445 : 930;
+  artworks.forEach((art, i) => {
+    const x = 75 + i * 485;
+    const scale = Math.min(width / art.naturalWidth, 620 / art.naturalHeight);
+    const w = art.naturalWidth * scale, h = art.naturalHeight * scale;
+    ctx.drawImage(art, x + (width - w) / 2, 245 + (620 - h) / 2, w, h);
+    textBlock(ctx, names[i], { x, y:883, width, size:artworks.length === 2 ? 43 : 62, min:32, maxLines:2, color:ink, weight:900, locale });
+  });
+  ctx.fillStyle = red;
+  ctx.fillRect(75, 1035, 930, 4);
+  textBlock(ctx, roast, { x:75, y:1063, width:930, size:39, min:28, maxLines:3, color:ink, weight:750, locale });
+  textBlock(ctx, number ? 'AuraCheck   /   AC-' + number.padStart(3, '0') : 'AuraCheck', { x:75, y:1254, width:930, size:28, min:24, maxLines:1, color:red, weight:850, locale });
+}
+
+export async function makeAuraCard({ name, roast, type, family, mode, locale, artUrl, edition, masthead, secondArtUrl, secondName, format }) {
   const copy = LABELS[locale] || LABELS.en;
   family = Object.hasOwn(PALETTES, family) ? family : 'ghost';
   const [field,ink,accent] = PALETTES[family];
@@ -240,7 +265,11 @@ export async function makeAuraCard({ name, roast, type, family, mode, locale, ar
   const n=String(type).padStart(2,'0');
   try {
     const art=await loadArt(artUrl, family);
-    if (Object.hasOwn(EDITIONS, edition)) {
+    if (secondArtUrl || format === 'report') {
+      const artworks = secondArtUrl ? [art, await loadArt(secondArtUrl, family)] : [art];
+      const title = secondArtUrl ? masthead : ({ ko: '인터넷 인간 감정서', en: 'Internet Persona Case Report', ja: 'インターネット人間鑑定書' }[locale] || 'AuraCheck');
+      drawCaseReport(ctx, artworks, [name, secondName], { title, roast, locale, number: secondArtUrl ? undefined : n });
+    } else if (Object.hasOwn(EDITIONS, edition)) {
       const content = { edition, masthead, name, roast, copy, mode, locale, n };
       const style = EDITIONS[edition];
       if (style.composition) drawComposition(ctx, art, style, content);
