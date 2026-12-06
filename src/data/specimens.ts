@@ -285,6 +285,51 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "空気圧は測定済み。自分の意見は予報外。", observation: "リプ欄の風向きが決まってから書きかけの返事を直す。", habitat: "グルチャに最初の返信が来る直前", reaction: "十秒前まで逆のこと書いてなかった？", alias: "TL気圧観測係" },
     },
   },
+  30: {
+    edition: 'allclear',
+    masthead: 'NO INCIDENT RECORDED',
+    notes: {
+      ko: { verdict: "오늘도 무사고. 감정소 장비만 괜히 켰다.", observation: "날씨 얘기하고 밥 먹고 로그아웃한다.", habitat: "아무 일 없는 동네 타임라인", reaction: "이 계정 보고 나도 일찍 잤어.", alias: "무사고 로그 보관원" },
+      en: { verdict: "No incident. We powered up the equipment for nothing.", observation: "Posts the weather, eats dinner, and logs off.", habitat: "An uneventful corner of the timeline", reaction: "This account made me go to bed early.", alias: "Quiet Shift Log Keeper" },
+      ja: { verdict: "本日異常なし。鑑定機器だけ無駄に起動。", observation: "天気の話をして、ご飯を食べて、ログアウト。", habitat: "何事も起こらない近所のTL", reaction: "この垢を見て自分も早く寝た。", alias: "異常なしの記録係" },
+    },
+  },
+  63: {
+    edition: 'solocam',
+    masthead: 'TABLE FOR ONE / LIVE',
+    notes: {
+      ko: { verdict: "혼밥 테이블 1석. 인증용 객석은 타임라인 전 열.", observation: "혼자 먹기 전에 혼자 먹는 사진부터 열 장 남긴다.", habitat: "1인석 조명이 제일 좋은 자리", reaction: "혼자 갔는데 조명팀은 몇 명이야?", alias: "혼밥 중계 감독" },
+      en: { verdict: "Table for one. Broadcast to the entire timeline.", observation: "Takes ten photos of dinner alone before taking the first bite.", habitat: "The best-lit single seat in the restaurant", reaction: "How many people were on the lighting crew?", alias: "Solo Dining Broadcast Director" },
+      ja: { verdict: "おひとり席は一席。配信先はTL全席。", observation: "一口目の前に、ひとり飯の証拠写真を十枚撮る。", habitat: "店内でいちばん照明のいい一人席", reaction: "ひとりで行ったのに照明班は何人？", alias: "ひとり飯中継ディレクター" },
+    },
+  },
+  70: {
+    edition: 'disinterest',
+    masthead: 'OFFICIAL NO COMMENT',
+    notes: {
+      ko: { verdict: "관심 없다는 공지. 오늘 자로 세 번째 개정판.", observation: "관련 글을 인용하며 본인이 왜 관심 없는지 한 문단 더 붙인다.", habitat: "안 본다면서 전부 챙겨 본 인용란", reaction: "관심 없는 분야치고 업데이트가 빠르네.", alias: "무관심 공지 담당" },
+      en: { verdict: "Not interested. Third revised statement today.", observation: "Quote posts the topic with another paragraph about not following it.", habitat: "The entire quote tab they supposedly skipped", reaction: "Fast updates for somebody who doesn’t follow this.", alias: "Secretary for Official Disinterest" },
+      ja: { verdict: "興味ありません。本日三回目の改訂版。", observation: "話題のポストを引用し、興味のなさを一段落追加する。", habitat: "見ないと言いつつ全部見た引用欄", reaction: "興味ない割に情報が早いね。", alias: "無関心のお知らせ係" },
+    },
+  },
+  96: {
+    edition: 'offers',
+    masthead: 'OFFERS DECLINED',
+    notes: {
+      ko: { verdict: "광고 제안 정중히 거절합니다. 받은 제안 0건.", observation: "받은 편지함이 비었는데 프로필에는 협찬 거절 문구를 단다.", habitat: "첫 메일보다 먼저 달린 광고 사절 공지", reaction: "그 공지에 답장할 광고주가 있어야 할 텐데.", alias: "선제 협찬 거절 부서" },
+      en: { verdict: "No sponsorships, please. Offers received: zero.", observation: "Adds a firm sponsorship policy to a completely empty inbox.", habitat: "The sponsorship refusal posted before the first offer", reaction: "Who’s supposed to respect the embargo?", alias: "Preemptive Sponsorship Refusal Desk" },
+      ja: { verdict: "案件はお断りします。受信した依頼はゼロ件。", observation: "受信箱は空っぽ。プロフには案件お断りを掲げる。", habitat: "最初の依頼より先に出たお断り文", reaction: "その告知、読む企業がいるといいね。", alias: "先回り案件お断り係" },
+    },
+  },
+  97: {
+    edition: 'vault',
+    masthead: 'RESTRICTED PROFILE VAULT',
+    notes: {
+      ko: { verdict: "잠금 일곱 개를 열었다. 안에는 기본 프로필 사진 한 장.", observation: "바이오를 보러 갔다가 링크도 사진도 없는 첫 화면으로 돌아온다.", habitat: "열람 권한만 계속 요구하는 프로필", reaction: "내가 문을 연 거 맞아? 처음으로 돌아왔는데.", alias: "기본 이미지 금고지기" },
+      en: { verdict: "Seven locks later: a single default avatar.", observation: "A visit to the bio leads right back to a profile with no posts or links.", habitat: "A profile that keeps asking for clearance", reaction: "Did I open a door or go back to the lobby?", alias: "Default Avatar Vault Keeper" },
+      ja: { verdict: "鍵を七つ開けた。中には初期アイコン一枚。", observation: "プロフをのぞいて、投稿もリンクもない最初の画面に戻る。", habitat: "閲覧権限だけ延々と求めてくるアカウント", reaction: "今ドア開けたよね？　ロビーに戻ってるけど。", alias: "初期アイコンの金庫番" },
+    },
+  },
 };
 
 export const fieldLabels = {

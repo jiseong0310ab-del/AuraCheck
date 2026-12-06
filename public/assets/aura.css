@@ -284,3 +284,50 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 .result[data-edition="darkroom"] .result__media { background: #362c3c; padding: 3% 3% 0; }
 .result[data-edition="darkroom"] .result__copy { border-top: 5px solid #87536a; }
 .result[data-edition="barometer"] .result__media { background: #203038; padding: 0 2% 2%; }
+
+.result[data-edition="allclear"] .result__copy {
+  background: #edead7;
+  color: #2d3832;
+}
+.result[data-edition="allclear"] .case-verdict { border-color: #6c7d64; }
+.result[data-edition="allclear"] { display: flex; flex-direction: column; }
+.result[data-edition="allclear"] .result__media { order: -1; }
+
+.result[data-edition="solocam"] .result__copy {
+  background: #e4e1ee;
+  color: #383044;
+}
+.result[data-edition="solocam"] .case-verdict { border-color: #795c8f; }
+.result[data-edition="solocam"] { display: flex; flex-direction: column; }
+.result[data-edition="solocam"] .result__media { order: -1; }
+
+.result[data-edition="disinterest"] .result__copy {
+  background: #243039;
+  color: #f2eade;
+}
+.result[data-edition="disinterest"] .case-verdict { border-color: #dab476; }
+
+.result[data-edition="offers"] .result__copy {
+  background: #e5e9dd;
+  color: #333a30;
+}
+.result[data-edition="offers"] .case-verdict { border-color: #725e40; }
+
+.result[data-edition="vault"] .result__copy {
+  background: #202b43;
+  color: #e7eef6;
+}
+.result[data-edition="vault"] .case-verdict { border-color: #9ab6d9; }
+.result[data-edition="vault"] { display: flex; flex-direction: column; }
+.result[data-edition="vault"] .result__media { order: -1; }
+
+.result[data-edition="allclear"] .result__copy { border-top: 5px double #6c7d64; }
+.result[data-edition="allclear"] .case-verdict { font-family: var(--mono); }
+.result[data-edition="solocam"] .result__copy { border-top: 5px solid #795c8f; }
+.result[data-edition="solocam"] .case-verdict { letter-spacing: .08em; }
+.result[data-edition="disinterest"] .case-verdict { border-bottom: 4px solid #dab476; }
+.result[data-edition="disinterest"] .result__media { background: #243039; padding: 0 2% 2%; }
+.result[data-edition="offers"] .result__copy { border: 4px double #725e40; }
+.result[data-edition="offers"] .result__media { background: #e5e9dd; padding: 0 3% 3%; }
+.result[data-edition="vault"] .result__copy { border-top: 4px solid #9ab6d9; }
+.result[data-edition="vault"] .case-verdict { font-family: var(--mono); }
