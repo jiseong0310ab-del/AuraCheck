@@ -53,6 +53,9 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 const EDITIONS = {
+  windowdisplay: { paper:'#e3eddd', ink:'#17322d', accent:'#376d61', x:58, y:130, w:964, h:752, artFirst:true },
+  lanyard: { paper:'#e9e4f8', ink:'#221b41', accent:'#643180', x:78, y:344, w:924, h:740 },
+  highlight: { paper:'#152735', ink:'#fff2d3', accent:'#efb64d', x:16, y:131, w:1048, h:752, artFirst:true },
   counter: { paper:'#252045', ink:'#fff1df', accent:'#f79aa7', x:40, y:345, w:1000, h:735 },
   acceptance: { paper:'#f4dfd2', ink:'#3d2237', accent:'#8c3953', x:76, y:113, w:928, h:770, artFirst:true },
   laughtrack: { paper:'#fcefba', ink:'#282047', accent:'#a13273', x:20, y:126, w:1040, h:758, artFirst:true },
@@ -85,7 +88,7 @@ function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, loc
   ctx.fillText('AC-' + n.padStart(3, '0'), 1026, 55);
   ctx.textAlign = 'left';
   ctx.fillStyle = accent;
-  ctx.fillRect(54, 109, 972, ['dispatch', 'broadcast', 'billboard', 'laughtrack'].includes(edition) ? 10 : 4);
+  ctx.fillRect(54, 109, 972, ['dispatch', 'broadcast', 'billboard', 'laughtrack', 'highlight'].includes(edition) ? 10 : 4);
   if (edition === 'proof') {
     ctx.font = '800 25px monospace';
     ctx.fillText('01  INPUT', 55, 176);
@@ -101,7 +104,7 @@ function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, loc
   const top = y + (h - dh) / 2;
   if (edition === 'quotes') ctx.fillRect(left + 14, top + 14, dw, dh);
   ctx.drawImage(art, left, top, dw, dh);
-  if (['verdict', 'admissions', 'charger', 'tierlist', 'acceptance'].includes(edition)) {
+  if (['verdict', 'admissions', 'charger', 'tierlist', 'acceptance', 'lanyard', 'windowdisplay'].includes(edition)) {
     ctx.strokeStyle = accent;
     ctx.lineWidth = 4;
     ctx.strokeRect(left - 12, top - 8, dw + 24, dh + 16);

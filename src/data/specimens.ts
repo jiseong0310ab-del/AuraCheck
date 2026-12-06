@@ -168,6 +168,33 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "「誰も見ないと思うけど」。その誰も、ただいま19人。", observation: "独り言のつもりで投稿して、閲覧数の下一桁まで覚える。", habitat: "表示19から20になる瞬間の自ポスト", reaction: "見たけど、見なかったことにしたほうがいい？", alias: "独り言の観客集計係" },
     },
   },
+  60: {
+    edition: 'highlight',
+    masthead: 'THE WINNING CUT',
+    notes: {
+      ko: { verdict: "타임라인은 전승. 바닥에 떨어진 탈락 컷은 편집자만 봤다.", observation: "프로젝트가 끝나면 결과표에서 우승한 칸만 크롭한다.", habitat: "수상 사진 다음에 또 수상 사진이 오는 피드", reaction: "너도 탈락한 적 있다는 거 나랑 편집자만 알지.", alias: "전승 하이라이트 편집자" },
+      en: { verdict: "Undefeated on the timeline. The losses are on the cutting-room floor.", observation: "Crops the results sheet around the one winning row.", habitat: "An awards post introducing the next awards post", reaction: "I know how many takes that acceptance speech took.", alias: "Highlight Reel Continuity Editor" },
+      ja: { verdict: "タイムラインでは全勝。落選シーンは編集室の床に。", observation: "結果一覧から受賞した行だけ切り抜く。", habitat: "受賞報告の次も受賞報告のタイムライン", reaction: "その受賞スピーチ、何テイク目か知ってるよ。", alias: "全勝ハイライト編集係" },
+    },
+  },
+  64: {
+    edition: 'lanyard',
+    masthead: 'GUEST OF A GUEST',
+    notes: {
+      ko: { verdict: "잠깐 마주쳤다. 태그까지 넣으니 정기 미팅이 됐다.", observation: "행사 사진을 올리기 전에 제일 유명한 계정부터 태그한다.", habitat: "명찰이 잘 보이는 행사 사진의 첫 댓글", reaction: "그분도 네가 미팅했다고 알고 있을까?", alias: "태그 기반 출입증 발급처" },
+      en: { verdict: "Said hi in the lobby. The tagged post called it a recurring meeting.", observation: "Tags the biggest account in the room before picking a photo.", habitat: "The first reply under a conspicuously readable name badge", reaction: "Does the other person know it was a meeting?", alias: "Guest-of-a-Guest Badge Office" },
+      ja: { verdict: "ロビーで挨拶した。タグを付けたら定例ミーティングになった。", observation: "写真を選ぶ前に会場で一番有名なアカウントをタグ付け。", habitat: "名札がしっかり写ったイベント写真の一番上のリプ", reaction: "相手もミーティングだったと思ってるのかな。", alias: "タグ付き入館証の発行係" },
+    },
+  },
+  85: {
+    edition: 'windowdisplay',
+    masthead: 'APPLIED LEARNING DISPLAY',
+    notes: {
+      ko: { verdict: "완강 인증은 전시 중. 노트는 아직 첫 페이지에서 개봉 대기.", observation: "책을 펴기 전에 책등 사진과 이번 달 배움 목록을 올린다.", habitat: "완독 인증과 수료증이 교대로 올라오는 피드", reaction: "그래서 그 강의에서 뭐가 제일 기억나?", alias: "수료증 쇼윈도 담당" },
+      en: { verdict: "The certificates are on display. The notebook is still shrink-wrapped.", observation: "Posts the reading stack before cracking the first spine.", habitat: "A timeline alternating book hauls and completion badges", reaction: "What was your favorite part of the course?", alias: "Certificate Window Dresser" },
+      ja: { verdict: "修了証は展示中。ノートはまだフィルム付き。", observation: "本を開く前に積んだ背表紙と今月の学びリストを投稿。", habitat: "読了報告と修了証が交互に並ぶタイムライン", reaction: "その講座、何が一番印象に残った？", alias: "修了証ショーウィンドウ係" },
+    },
+  },
 };
 
 export const fieldLabels = {
