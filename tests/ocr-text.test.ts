@@ -58,12 +58,12 @@ describe.each(['ocr-light.txt', 'ocr-dark.txt'])('실제 OCR 결과 정리 (%s)'
     expect(parsed.bio).not.toContain('팔로워');
   });
 
-  it('트윗 3개로 나누고, 재게시는 RT 로 표시', () => {
+  it('작성자의 원글만 남기고 재게시 원문은 제외', () => {
     const tweets = parsed.tweets.split('\n\n');
-    expect(tweets).toHaveLength(3);
+    expect(tweets).toHaveLength(2);
     expect(tweets[0]).toMatch(/^오늘도 1% 성장했다/);
-    expect(tweets[1]).toMatch(/^RT 생산성/);
-    expect(tweets[2]).toContain('참고로 이건 상식임');
+    expect(parsed.tweets).not.toContain('생산성');
+    expect(tweets[1]).toContain('참고로 이건 상식임');
   });
 
   it('화면 장식이 섞이지 않는다', () => {
@@ -81,11 +81,11 @@ describe.each(['ocr-light.txt', 'ocr-dark.txt'])('실제 OCR 결과 정리 (%s)'
 });
 
 describe('여러 장 합치기', () => {
-  it('아이디/바이오는 첫 장, 트윗은 전부', () => {
+  it('확인된 프로필 작성자의 트윗만 합친다', () => {
     const tweetsOnly = '정보왕 @info_king · 2시간\n남의 글\n\n매운맛 개발자 @spicy_dev · 1일\n두 번째 장 트윗';
     const parsed = parseOcrPages([fixture('ocr-light.txt'), tweetsOnly]);
     expect(parsed.handle).toBe('spicy_dev');
-    expect(parsed.tweets.split('\n\n')).toHaveLength(5);
+    expect(parsed.tweets.split('\n\n')).toHaveLength(3);
     expect(parsed.tweets).toContain('두 번째 장 트윗');
   });
 
@@ -123,4 +123,16 @@ describe('Japanese and English OCR regression coverage', () => {
   it.each(['I’ve posted 3 updates today.', 'I reposted this yesterday.', 'Pinned this 2 years ago.', 'Followers are people, not numbers.', 'Posts and Replies look different.'])('keeps ordinary English sentences: %s', (line) => {
     expect(classifyLine(line)).toEqual({kind:'text',value:line});
   });
+});
+
+
+it('pauses automatic submission when the screenshot contains competing or unassigned authors', () => {
+  const mixed = parseOcrPages(['A @owner · 2h\nThis is my original post.\nB @elsewhere · 3h\nAnother person wrote this.']);
+  expect(mixed.review).toBe(true);
+  expect(mixed.tweets).not.toContain('Another person');
+  expect(parseOcrPages(['An unlabelled block of text needs a person to check it.']).review).toBe(true);
+});
+
+it.each(['24 Views', '좋아요 123', '2.1万件の表示', '2025年12月6日', '오후 10:42 · 2025. 12. 6.'])('excludes interface stats or dates (%s)', line => {
+  expect(classifyLine(line).kind).toBe('drop');
 });

@@ -13,7 +13,7 @@
  * 내부 점수는 유형끼리 비교하는 값일 뿐 확률이나 심리학적 정확도가 아니다. 사용자에게 수치로 보여주지 않는다.
  */
 import { FEATURE_LABELS, KEYWORD_FEATURES, type FeatureKey } from '../data/keywords';
-import { LOW_SIGNAL_TYPES, TYPE_RIVALS } from '../data/type-profiles';
+import { LOW_SIGNAL_TYPES, TYPE_RIVALS, typeProfile } from '../data/type-profiles';
 import { TYPE_COUNT } from '../data/types';
 import { extractFeatureReport, splitTweets, type FeatureMeta, type FeatureVector } from './features';
 import { hash32, hashUnit } from './hash';
@@ -207,6 +207,20 @@ export function analyzeDetailed(input: AnalyzeInput): { result: AnalyzeResult; f
     },
     features,
   };
+}
+
+/** A secondary reading needs an observed core signal outside the winning type's signature. */
+export function secondaryAura(result: AnalyzeResult): { typeId: number; signal: FeatureKey } | undefined {
+  const detail = result.detail;
+  if (!detail || detail.sufficiency !== 'high') return;
+  const primary = new Set([...typeProfile(result.typeId).core, ...result.evidence]);
+  const leadingScore = detail.candidates.find(candidate => candidate.typeId === result.typeId)?.score ?? 0;
+  for (const candidate of detail.candidates.slice(0, 5)) {
+    if (candidate.typeId === result.typeId || candidate.score < Math.max(.3, leadingScore * .58)) continue;
+    const core = typeProfile(candidate.typeId).core;
+    const signal = detail.signals.find(key => !primary.has(key) && core.includes(key));
+    if (signal) return { typeId: candidate.typeId, signal };
+  }
 }
 
 /** 특징 키 목록 → 화면 라벨 목록 */

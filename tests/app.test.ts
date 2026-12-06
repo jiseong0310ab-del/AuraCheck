@@ -226,3 +226,18 @@ it('isolates production ad frames while rendering them on an analysis result wit
     expect(normal.headers.get('content-security-policy')).not.toContain('allow-same-origin');
   }
 });
+
+it('renders opt-in analysis privately while keeping its share link public', async () => {
+  const raw = 'My own private marker cannot appear on the card. I posted a long thread yesterday.';
+  const response = await app.request(BASE + '/analyze', {
+    method: 'POST', body: new URLSearchParams({ mode: 'text', view: 'personal', lang: 'en', tweets: raw }),
+  });
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('private, no-store');
+  const html = await response.text();
+  expect(html).toContain('noindex, follow');
+  expect(html).toContain('personal-reading');
+  expect(html).toMatch(/data-copy-url="https:\/\/auracheck\.test\/result\/card\?t=\d+&amp;lang=en"/);
+  expect(html).not.toContain(raw);
+  expect(html).not.toContain('data-popunder');
+});
