@@ -53,6 +53,11 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 const EDITIONS = {
+  barometer: { paper:'#203038', ink:'#edf1e6', accent:'#8cbea8', x:47, y:337, w:986, h:735 },
+  darkroom: { paper:'#e6dce6', ink:'#362c3c', accent:'#87536a', x:25, y:132, w:1030, h:752, artFirst:true },
+  erasure: { paper:'#efdfd0', ink:'#383547', accent:'#825d77', x:72, y:337, w:936, h:752 },
+  scorecard: { paper:'#dedfea', ink:'#282841', accent:'#594d83', x:55, y:132, w:970, h:758, artFirst:true },
+  boundary: { paper:'#e9eddf', ink:'#26342d', accent:'#556b53', x:62, y:335, w:956, h:736 },
   fossil: { paper:'#eee0c0', ink:'#302a29', accent:'#6f5142', x:68, y:126, w:944, h:760, artFirst:true },
   bunker: { paper:'#24313c', ink:'#f7ebd1', accent:'#d9a45f', x:28, y:125, w:1024, h:757, artFirst:true },
   redaction: { paper:'#ede1d6', ink:'#2e2229', accent:'#952f47', x:72, y:330, w:936, h:754 },
@@ -93,7 +98,7 @@ function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, loc
   ctx.fillText('AC-' + n.padStart(3, '0'), 1026, 55);
   ctx.textAlign = 'left';
   ctx.fillStyle = accent;
-  ctx.fillRect(54, 109, 972, ['dispatch', 'broadcast', 'billboard', 'laughtrack', 'highlight'].includes(edition) ? 10 : 4);
+  ctx.fillRect(54, 109, 972, ['dispatch', 'broadcast', 'billboard', 'laughtrack', 'highlight', 'sightings', 'bunker'].includes(edition) ? 10 : 4);
   if (edition === 'proof') {
     ctx.font = '800 25px monospace';
     ctx.fillText('01  INPUT', 55, 176);
@@ -109,7 +114,7 @@ function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, loc
   const top = y + (h - dh) / 2;
   if (edition === 'quotes') ctx.fillRect(left + 14, top + 14, dw, dh);
   ctx.drawImage(art, left, top, dw, dh);
-  if (['verdict', 'admissions', 'charger', 'tierlist', 'acceptance', 'lanyard', 'windowdisplay'].includes(edition)) {
+  if (['verdict', 'admissions', 'charger', 'tierlist', 'acceptance', 'lanyard', 'windowdisplay', 'boundary', 'erasure', 'darkroom'].includes(edition)) {
     ctx.strokeStyle = accent;
     ctx.lineWidth = 4;
     ctx.strokeRect(left - 12, top - 8, dw + 24, dh + 16);

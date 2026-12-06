@@ -239,3 +239,48 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 .result[data-edition="bunker"] .result__copy { border-top: 4px dashed #d9a45f; }
 .result[data-edition="fossil"] .result__media { background: #eee0c0; padding: 4% 4% 0; }
 .result[data-edition="fossil"] .result__copy h1 { font-family: Georgia, "Batang", "Yu Mincho", serif; }
+
+.result[data-edition="boundary"] .result__copy {
+  background: #e9eddf;
+  color: #26342d;
+}
+.result[data-edition="boundary"] .case-verdict { border-color: #556b53; }
+
+.result[data-edition="scorecard"] .result__copy {
+  background: #dedfea;
+  color: #282841;
+}
+.result[data-edition="scorecard"] .case-verdict { border-color: #594d83; }
+.result[data-edition="scorecard"] { display: flex; flex-direction: column; }
+.result[data-edition="scorecard"] .result__media { order: -1; }
+
+.result[data-edition="erasure"] .result__copy {
+  background: #efdfd0;
+  color: #383547;
+}
+.result[data-edition="erasure"] .case-verdict { border-color: #825d77; }
+
+.result[data-edition="darkroom"] .result__copy {
+  background: #e6dce6;
+  color: #362c3c;
+}
+.result[data-edition="darkroom"] .case-verdict { border-color: #87536a; }
+.result[data-edition="darkroom"] { display: flex; flex-direction: column; }
+.result[data-edition="darkroom"] .result__media { order: -1; }
+
+.result[data-edition="barometer"] .result__copy {
+  background: #203038;
+  color: #edf1e6;
+}
+.result[data-edition="barometer"] .case-verdict { border-color: #8cbea8; }
+
+.result[data-edition="boundary"] .result__copy { border: 4px double #556b53; }
+.result[data-edition="boundary"] .result__media { background: #e9eddf; padding: 0 4% 4%; }
+.result[data-edition="scorecard"] .result__copy { border-top: 6px double #594d83; }
+.result[data-edition="scorecard"] .case-verdict,
+.result[data-edition="barometer"] .case-verdict { font-family: var(--mono); }
+.result[data-edition="erasure"] .case-verdict { border-bottom: 2px dashed #825d77; }
+.result[data-edition="erasure"] .result__media { background: #efdfd0; padding: 0 3% 3%; }
+.result[data-edition="darkroom"] .result__media { background: #362c3c; padding: 3% 3% 0; }
+.result[data-edition="darkroom"] .result__copy { border-top: 5px solid #87536a; }
+.result[data-edition="barometer"] .result__media { background: #203038; padding: 0 2% 2%; }

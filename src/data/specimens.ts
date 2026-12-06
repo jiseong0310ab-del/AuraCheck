@@ -240,6 +240,51 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "返信は出土せず。既読マークは保存状態良好。", observation: "会えば普通に挨拶する。その日も返信は来ない。", habitat: "アプリのアイコンが何度も変わったDM欄", reaction: "返事が来たら博物館に寄贈する。", alias: "既読化石標本" },
     },
   },
+  13: {
+    edition: 'boundary',
+    masthead: 'ACCESS STOPS HERE',
+    notes: {
+      ko: { verdict: "멘션은 자유 출입. DM은 여기까지가 로비입니다.", observation: "타임라인에선 웃으며 받아주고 DM으로 옮기자는 순간 대화를 닫는다.", habitat: "친절하게 닫히는 DM 입구", reaction: "정중해서 벽인 줄도 늦게 알았어.", alias: "리플 로비 출입 담당" },
+      en: { verdict: "Replies are open. The DMs end at reception.", observation: "Answers warmly in public and goes quiet when the thread moves to DMs.", habitat: "The politely closed inbox entrance", reaction: "That was the nicest door I’ve ever walked into.", alias: "Replies Lobby Attendant" },
+      ja: { verdict: "リプは自由にどうぞ。DMは受付までです。", observation: "リプでは気さくに返す。DMへ移る話になると会話を閉じる。", habitat: "丁寧に閉まるDMの入口", reaction: "感じがよすぎて、壁だと気づくのに時間かかった。", alias: "リプ欄ロビー受付" },
+    },
+  },
+  17: {
+    edition: 'scorecard',
+    masthead: 'SILENT JUDGING PANEL',
+    notes: {
+      ko: { verdict: "한마디도 안 했다. 전원 채점은 끝났다.", observation: "인용은 한 번도 안 했지만 누가 언제 말을 바꿨는지 안다.", habitat: "빈 리플창 뒤편 가상의 채점석", reaction: "방금 그 침묵, 감점이었지?", alias: "무음 채점위원" },
+      en: { verdict: "Said nothing. Finished grading everyone.", observation: "Never quotes anyone but knows exactly who changed their story and when.", habitat: "The imaginary judging table behind an empty reply box", reaction: "That pause cost me a point, didn’t it?", alias: "Silent Panel Judge" },
+      ja: { verdict: "ひと言も言わず、全員の採点終了。", observation: "引リツはしないが、誰がいつ話を変えたか覚えている。", habitat: "空のリプ欄の奥にある審査席", reaction: "今の沈黙、減点だったでしょ。", alias: "無言の審査員" },
+    },
+  },
+  28: {
+    edition: 'erasure',
+    masthead: 'UNSENT DRAFT',
+    notes: {
+      ko: { verdict: "문장은 열두 번 태어났고 게시 버튼은 한 번도 못 봤다.", observation: "늘 마지막에 지우는 문장이 제일 본인답다.", habitat: "커서만 살아 있는 작성창", reaction: "작성 중 표시만 세 계절 봤어.", alias: "전송 직전의 초안" },
+      en: { verdict: "Twelve drafts. The Post button never met any of them.", observation: "Deletes the most honest sentence right before posting.", habitat: "A compose box inhabited by a blinking cursor", reaction: "I’ve seen the typing dots through three seasons.", alias: "Permanent Draft Resident" },
+      ja: { verdict: "下書き十二稿。投稿ボタンには一度も会えず。", observation: "いちばん本人らしい一文を、投稿の直前に消す。", habitat: "カーソルだけが生きている投稿欄", reaction: "入力中の点だけ三季節見てる。", alias: "送信直前の下書き" },
+    },
+  },
+  29: {
+    edition: 'darkroom',
+    masthead: 'APPROVED PUBLIC PRINT',
+    notes: {
+      ko: { verdict: "보정 열한 번. 본인과 닮은 부분만 마지막에 지웠다.", observation: "사진 한 장과 문장 하나를 여러 차례 수정해 흔적을 없앤다.", habitat: "원본 파일이 빠진 업로드 폴더", reaction: "너 맞아? 조명은 네 집 같긴 해.", alias: "공개본 최종 승인자" },
+      en: { verdict: "Eleven edits. The last one removed the resemblance.", observation: "Retouches the photo and copy until the accident of being there disappears.", habitat: "An upload folder missing the original", reaction: "Is that you? I recognize the lamp.", alias: "Final Print Approval Desk" },
+      ja: { verdict: "補正十一回。最後に本人っぽさを消した。", observation: "写真も一文も、偶然写ったものがなくなるまで直す。", habitat: "原本だけ入っていない投稿フォルダ", reaction: "本人？　ランプは見覚えあるけど。", alias: "公開版の最終承認係" },
+    },
+  },
+  38: {
+    edition: 'barometer',
+    masthead: 'ROOM TONE REPORT',
+    notes: {
+      ko: { verdict: "스레드의 기압은 읽었다. 자기 의견은 예보에 없다.", observation: "리플이 어느 쪽으로 기우는지 보고 쓰던 답글을 바꾼다.", habitat: "단톡에 첫 답장이 올라오기 직전", reaction: "너 그 말 처음엔 반대로 쓰고 있었지?", alias: "타임라인 기압 관측원" },
+      en: { verdict: "Read the room pressure. Personal opinion remains off the forecast.", observation: "Changes a reply once the thread shows which way the wind is blowing.", habitat: "The moment before the group chat gets its first reply", reaction: "You were typing the opposite ten seconds ago.", alias: "Timeline Pressure Observer" },
+      ja: { verdict: "空気圧は測定済み。自分の意見は予報外。", observation: "リプ欄の風向きが決まってから書きかけの返事を直す。", habitat: "グルチャに最初の返信が来る直前", reaction: "十秒前まで逆のこと書いてなかった？", alias: "TL気圧観測係" },
+    },
+  },
 };
 
 export const fieldLabels = {
