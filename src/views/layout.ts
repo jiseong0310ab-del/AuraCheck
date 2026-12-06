@@ -1,6 +1,6 @@
 import { html } from 'hono/html';
 import type { HtmlEscapedString } from 'hono/utils/html';
-import { resultCopy, type Locale } from '../lib/locale';
+import { LOCALES, ogLocales, resultCopy, type Locale } from '../lib/locale';
 import { brand } from './brand';
 import { appStyleUrl, appScriptUrl } from '../ui-assets';
 type Html = HtmlEscapedString | Promise<HtmlEscapedString>;
@@ -17,10 +17,10 @@ export function layout(meta: PageMeta, body: Html) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${meta.title}</title><meta name="description" content="${meta.description}">
 <link rel="canonical" href="${meta.canonicalUrl}"><meta name="robots" content="${meta.indexable ? 'index, follow' : 'noindex, follow'}">
-${meta.indexable ? html`<link rel="alternate" hreflang="ko" href="${meta.alternates.ko}"><link rel="alternate" hreflang="en" href="${meta.alternates.en}"><link rel="alternate" hreflang="ja" href="${meta.alternates.ja}"><link rel="alternate" hreflang="x-default" href="${meta.alternates.ko}">` : ''}
+${meta.indexable ? html`${LOCALES.map(locale => html`<link rel="alternate" hreflang="${locale}" href="${meta.alternates[locale]}">`)}<link rel="alternate" hreflang="x-default" href="${meta.alternates.ko}">` : ''}
 <meta name="theme-color" content="#e9e4d2">
 <meta property="og:type" content="website"><meta property="og:site_name" content="AuraCheck">
-<meta property="og:locale" content="${{ko:'ko_KR',en:'en_US',ja:'ja_JP'}[meta.locale]}">
+<meta property="og:locale" content="${ogLocales[meta.locale]}">
 <meta property="og:title" content="${meta.ogTitle}"><meta property="og:description" content="${meta.description}">
 <meta property="og:url" content="${meta.canonicalUrl}"><meta property="og:image" content="${meta.ogImage}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">

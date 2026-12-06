@@ -30,7 +30,7 @@ export interface TextUnit {
 // ─────────────────────────────────────────────────────────────
 
 const TIMESTAMP_LINE = /^(?:오전|오후|午前|午後)?\s?\d{1,2}:\d{2}\s?(?:am|pm)?\s?[·•・]/i;
-const METRIC_WORDS = /(?:답글|재게시|리포스트|마음에 들어요|조회수?|인용|북마크|회|개|replies|reposts?|quotes?|likes?|views?|bookmarks?|件の|リポスト|いいね|表示|返信|引用|ブックマーク|件)/giu;
+const METRIC_WORDS = /(?:답글|재게시|리포스트|마음에 들어요|조회수?|인용|북마크|회|개|replies|reposts?|quotes?|likes?|views?|bookmarks?|件の|リポスト|いいね|表示|返信|引用|ブックマーク|浏览|瀏覽|次查看|点赞|按讚|转发|轉發|轉貼|回覆|回复|收藏|件)/giu;
 
 /** 시각·반응 수 같은 UI 줄을 버린다. 사용자가 붙여넣은 일반 문장은 건드리지 않는다. */
 export function stripScreenChrome(raw: string): string {
@@ -52,10 +52,10 @@ export function stripScreenChrome(raw: string): string {
 // ─────────────────────────────────────────────────────────────
 
 const QUOTE_PAIRS: [string, string][] = [['‘', '’'], ['“', '”'], ['「', '」'], ['『', '』'], ['"', '"'], ["'", "'"]];
-const LAUGH = /[ㅋㅎ]{2,}|\b(?:lol+|lmao+|lmfao|rofl|haha+)\b|[wｗ]{2,}|草|\(笑\)|（笑）/u;
-const CATASTROPHE = /망했|망함|죽겠|죽을 것|끝났|멸망|인생 망|life is over|i['’]?m dying|literally dying|kill me|it['’]?s over|i['’]?m dead|終わった|死ぬ|死んだ|詰んだ|オワタ/u;
-const TRIVIAL = /점심|저녁|메뉴|커피|야식|lunch|dinner|coffee|snack|昼|夜ごはん|コーヒー/u;
-const NORMAL_CLAIM = /(?:정상인|멀쩡한 사람|평범한 사람)|\b(?:so normal|very normal|completely normal|totally normal|normal online)\b|まとも(?:な人)?|普通の人/u;
+const LAUGH = /[ㅋㅎ]{2,}|\b(?:lol+|lmao+|lmfao|rofl|haha+)\b|[wｗ]{2,}|草|哈哈|笑死|笑不活|\(笑\)|（笑）/u;
+const CATASTROPHE = /망했|망함|죽겠|죽을 것|끝났|멸망|인생 망|life is over|i['’]?m dying|literally dying|kill me|it['’]?s over|i['’]?m dead|終わった|死ぬ|死んだ|詰んだ|オワタ|完蛋了|我没救了|我沒救了/u;
+const TRIVIAL = /점심|저녁|메뉴|커피|야식|lunch|dinner|coffee|snack|昼|夜ごはん|コーヒー|午饭|午飯|咖啡|晚餐/u;
+const NORMAL_CLAIM = /(?:정상인|멀쩡한 사람|평범한 사람)|\b(?:so normal|very normal|completely normal|totally normal|normal online)\b|まとも(?:な人)?|普通の人|我可太正常了|我超正常的/u;
 
 function quoteRanges(text: string): [number, number][] {
   const out: [number, number][] = [];
@@ -89,7 +89,7 @@ export function buildUnit(raw: string, kind: TextUnit['kind']): TextUnit {
   return {
     text,
     kind,
-    repost: /^rt[ \t]+@[a-z0-9_]{1,15}/i.test(text.trim()),
+    repost: /^(?:rt[ \t]+|转发[ \t]*|轉發[ \t]*|轉貼[ \t]*|轉推[ \t]*)@[a-z0-9_]{1,15}/i.test(text.trim()),
     quotes: quoteRanges(text),
     hyperbole: CATASTROPHE.test(text) && (laugh || TRIVIAL.test(text)),
     irony: NORMAL_CLAIM.test(text) && laugh,
@@ -128,6 +128,8 @@ const NEG_AFTER_KO = /^(?:\S{0,4}\s){0,2}\S{0,3}\s?(?:안\s?(?:함|해|하|할|�
 const NEG_BEFORE_KO = /(?:절대\s?안|안\s|전혀|노\s)$/u;
 const NEG_AFTER_JA = /^.{0,6}?(?:ない|ません|しない|言わない|嫌い|苦手|やめ|もういい|禁止|お断り|不要|じゃない)/u;
 const NEG_BEFORE_EN = /\b(?:not|never|no|don['’]?t|doesn['’]?t|didn['’]?t|won['’]?t|wouldn['’]?t|can['’]?t|cannot|stop(?:\s+\w+ing)?|quit|hate|against|without|avoid|tired of)\b(?:\s+\S+){0,3}\s*$/u;
+const NEG_BEFORE_ZH = /(?:从没|從沒|并不|並不|绝不|絕不|不再|没有|沒有|别|別|拒绝|拒絕|不是|不想|不会|不會|不要)(?:真的|刻意|特地|主动|主動|再|去)?\s*$/u;
+const OTHER_BEFORE_ZH = /(?:有人|他说|他說|她说|她說|他们说|他們說|对方说|對方說|别人说|別人說|朋友说|朋友說|网友说|網友說)(?:都|也|曾經|曾经|自己)?\s*$/u;
 const NEG_AFTER_EMO = /^\S{0,2}\s?(?:지\s?않|진\s?않|않|아니|아님)|^.{0,4}?(?:じゃない|くない)/u;
 
 const OTHER_AFTER = /^\S{0,2}\s?(?:들(?=$|\s|[^가-힣])|들[이을은도]|하는\s?(?:사람|애|계정|놈|분|인간)|하는 거(?![가-힣])|러들|勢|する人|してる人|な人|の人|って人)/u;
@@ -152,9 +154,9 @@ export function matchWeight(unit: TextUnit, start: number, end: number, key: str
     const neg = key === 'negEmo' || key === 'posEmo'
       ? NEG_AFTER_EMO.test(after)
       : NEG_AFTER_KO.test(after) || NEG_BEFORE_KO.test(before) || NEG_AFTER_JA.test(after) || NEG_BEFORE_EN.test(before);
-    if (neg) { w *= 0.1; negated = true; }
+    if (neg || NEG_BEFORE_ZH.test(before)) { w *= 0.1; negated = true; }
   }
-  if (!negated && (OTHER_AFTER.test(after) || OTHER_BEFORE_EN.test(before))) w *= 0.35;
+  if (!negated && (OTHER_AFTER.test(after) || OTHER_BEFORE_EN.test(before) || OTHER_BEFORE_ZH.test(before))) w *= 0.35;
   if (META_AFTER.test(after) || META_BEFORE_EN.test(before)) w *= 0.3;
   if (unit.hyperbole && (key === 'negEmo' || key === 'failure' || key === 'fragile')) w *= 0.35;
   if (unit.irony && (key === 'assertive' || key === 'brag' || key === 'elite')) w *= 0.3;

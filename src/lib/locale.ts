@@ -1,6 +1,13 @@
-export type Locale = 'ko' | 'en' | 'ja';
-export const LOCALES = ['ko', 'en', 'ja'] as const;
-export function asLocale(value: unknown): Locale { return value === 'en' || value === 'ja' ? value : 'ko'; }
+export const LOCALES = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW'] as const;
+export type Locale = typeof LOCALES[number];
+export const languageLabels: Record<Locale, string> = { ko: '한국어', en: 'EN', ja: '日本語', 'zh-CN': '简中', 'zh-TW': '繁中' };
+export const adLabels: Record<Locale, string> = { ko: '광고', en: 'Advertisement', ja: '広告', 'zh-CN': '广告', 'zh-TW': '廣告' };
+export const ogLocales: Record<Locale, string> = { ko: 'ko_KR', en: 'en_US', ja: 'ja_JP', 'zh-CN': 'zh_CN', 'zh-TW': 'zh_TW' };
+export function asLocale(value: unknown): Locale {
+  if (typeof value !== 'string') return 'ko';
+  const lower = value.toLowerCase();
+  return LOCALES.find(locale => locale.toLowerCase() === lower) ?? 'ko';
+}
 export function homePath(locale: Locale) { return locale === 'ko' ? '/' : '/' + locale + '/'; }
 export const resultCopy = {
   ko: {
@@ -32,5 +39,23 @@ export const resultCopy = {
     share: '鑑定書をタイムラインに放流', shareNote: '共有するのはタイプだけ。名前、入力した文章、検出した特徴は含まれません。',
     copy: 'リンクをコピー', native: '共有する', x: 'Xでシェア', again: '自分も鑑定を受ける', retry: '投稿で再判定する',
     safety: '書き方を楽しむカードです。性格や心理状態を診断するものではありません。',
+  },
+  'zh-CN': {
+    image: '保存或分享图片', download: '下载 PNG', shareImage: '分享图片', imageShareError: '没能打开分享面板，可以先保存 PNG。', imageAlt: '发帖风格结果卡', imageError: '没生成图片，还能复制链接。', imageReady: '分享卡做好了。',
+    text: '从发帖里读到的气质', nickname: '昵称抽签结果', eyebrow: '线上观察档案',
+    textNote: '档案依据你提交的写法，只看帖子的表达和形式。', nickNote: '这是昵称抽签。同一个昵称会抽到同一张卡。',
+    signals: '这次抓到了什么', strength: '关注你划算在哪', weakness: '别人可能为什么屏蔽你',
+    share: '把鉴定书发到动态里', shareNote: '分享链接只带类型，不带昵称、原帖或识别线索。',
+    copy: '复制链接', native: '分享到其他应用', x: '发到 X', again: '我也测一下', retry: '用帖子重新鉴定',
+    safety: '只图一乐的发帖风格档案，不做性格或心理评估。',
+  },
+  'zh-TW': {
+    image: '儲存或分享圖片', download: '下載 PNG', shareImage: '分享圖片', imageShareError: '分享選單沒打開，可以先存 PNG 再傳。', imageAlt: '發文風格分享卡', imageError: '圖片產生失敗，還是可以複製連結。', imageReady: '分享卡做好了。',
+    text: '從發文看到的氣場', nickname: '暱稱抽籤結果', eyebrow: '版面觀察筆記',
+    textNote: '這份檔案只看你貼來的文字和發文習慣。', nickNote: '這是暱稱抽籤。同一個暱稱會抽到同一張卡。',
+    signals: '哪些發文習慣被抓到了', strength: '互追的好處', weakness: '別人可能想靜音的時候',
+    share: '把鑑定書丟上時間軸', shareNote: '分享出去的只有類型，暱稱、原文、分析線索都留在這裡。',
+    copy: '複製連結', native: '分享到其他 App', x: '發到 X', again: '換我測', retry: '改用貼文重測',
+    safety: '純娛樂的發文觀察，與性格或心理健康評估無關。',
   },
 } satisfies Record<Locale, Record<string, string>>;

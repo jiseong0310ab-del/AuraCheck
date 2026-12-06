@@ -1,7 +1,6 @@
 import { appStyleUrl, appScriptUrl } from '../src/ui-assets';
 import { describe, expect, it } from 'vitest';
 import app from '../src/app';
-import { getTypeById } from '../src/data/types';
 import { typeIdFromUsername } from '../src/lib/analyzer';
 
 const BASE = 'https://auracheck.test';
@@ -53,7 +52,7 @@ describe('GET result cards', () => {
     expect(res.headers.get('cache-control')).toBe('private, no-store');
     const html = await res.text();
     expect(html).toContain('<meta name="robots" content="noindex, follow">');
-    expect(html).toContain(getTypeById(12)!.name);
+    expect(html).toContain('좋아요 충전식 계정');
     expect(html).toContain('반응 갈구');
     expect(html).toContain('data-copy-url="https://auracheck.test/result/card?t=12"');
     expect(html).toContain('https://auracheck.test/og/types/12.jpg');

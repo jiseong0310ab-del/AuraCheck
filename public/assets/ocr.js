@@ -1,6 +1,12 @@
 import { classifyLine, parseOcrPages } from '/assets/ocr-text.js';
 
-const LANGUAGES = { ko: ['kor', 'eng'], en: ['eng'], ja: ['jpn', 'eng'] };
+const LANGUAGES = { ko: 'kor', en: 'eng', ja: 'jpn', 'zh-CN': 'chi_sim', 'zh-TW': 'chi_tra' };
+const HAN = /\p{Script=Han}/gu;
+const CHINESE_CUES = {
+  'zh-CN': /[这说发请见过对书让后边还动给们么进从没图关读难觉时点长赞楼转简实网]/g,
+  'zh-TW': /[這說發請見過對書讓邊還動給們麼進從沒圖關讀難覺點讚樓轉簡實網]/g,
+};
+const modelIds = name => [...new Set([...name.split('+').map(locale => LANGUAGES[locale] ?? 'eng'), 'eng'])];
 const SCRIPT = { ko: /[가-힣]/g, ja: /[\p{Script=Hiragana}\p{Script=Katakana}]/gu };
 const TILE_HEIGHT = 2200;
 const OVERLAP = 150;
@@ -85,35 +91,64 @@ function resultQuality(data) {
   const confidence = Number(data.confidence) || 0;
   const score = confidence + Math.min(length, 100) * 0.18 + (parsed.review ? 0 : 12);
   const lines = data.blocks?.flatMap(block => block.paragraphs.flatMap(paragraph => paragraph.lines)) ?? [];
-  return { text: data.text ?? '', confidence, length, score, review: parsed.review, lines };
+  const weakText = lines.some(line => {
+    const entry = classifyLine(line.text);
+    const letters = entry.value?.match(/\p{L}/gu)?.length ?? 0;
+    return entry.kind === 'text' && letters >= 7 && line.confidence < 79;
+  });
+  return { text: data.text ?? '', confidence, length, score, review: parsed.review, weakText, lines };
 }
 
 function recoverHeaders(primary, latin) {
-  if (parseOcrPages([primary.text]).handle !== parseOcrPages([latin.text]).handle) return primary.text;
-  const headers = latin.lines.filter(line => classifyLine(line.text).kind === 'header');
+  const primaryHandle = parseOcrPages([primary.text]).handle;
+  const latinHandle = parseOcrPages([latin.text]).handle;
+  if (primaryHandle && latinHandle && primaryHandle !== latinHandle) return primary.text;
+  const anchors = latin.lines.filter(line => ['header', 'handle'].includes(classifyLine(line.text).kind));
   let text = primary.text;
   for (const line of primary.lines) {
-    if (!LOST_HANDLE.test(line.text)) continue;
-    // Replace only visibly malformed handle lines whose two OCR passes agree on their position.
-    const match = headers.find(header => Math.abs(header.bbox.y0 - line.bbox.y0) <= 12 &&
-      Math.abs(header.bbox.x0 - line.bbox.x0) <= 20);
+    const kind = classifyLine(line.text).kind;
+    if (kind === 'header' || kind === 'handle') continue;
+    // A second pass may restore a damaged author anchor, but only where both
+    // reads found a line in the same position. Never copy post text from it.
+    const match = anchors.find(anchor => Math.abs(anchor.bbox.y0 - line.bbox.y0) <= 14 &&
+      Math.abs(anchor.bbox.x0 - line.bbox.x0) <= 24);
     if (match) text = text.replace(line.text.trim(), match.text.trim());
   }
   return text;
 }
 
-function scriptHint(text) {
-  const korean = (text.match(SCRIPT.ko) ?? []).length;
-  const japanese = (text.match(SCRIPT.ja) ?? []).length;
-  if (korean >= 3 && korean >= japanese) return 'ko';
-  if (japanese >= 3) return 'ja';
-  return '';
+function cjkHint(text) {
+  let korean = 0, japanese = 0, simplified = 0, traditional = 0, han = 0;
+  for (const line of text.split(/\r?\n/u)) {
+    // Strip spaces inserted between CJK glyphs and count Han only on lines without kana.
+    const ko = (line.match(SCRIPT.ko) ?? []).length;
+    const ja = (line.match(SCRIPT.ja) ?? []).length;
+    korean += ko;
+    japanese += ja;
+    if (ja < 2 && ko < 2) {
+      han += (line.match(HAN) ?? []).length;
+      simplified += (line.match(CHINESE_CUES['zh-CN']) ?? []).length;
+      traditional += (line.match(CHINESE_CUES['zh-TW']) ?? []).length;
+    }
+  }
+  const detected = [];
+  if (korean >= 4) detected.push('ko');
+  if (japanese >= 4) detected.push('ja');
+  if (han >= 8 && (Math.max(simplified, traditional) >= 3 || !detected.length)) {
+    detected.push(traditional > simplified ? 'zh-TW' : 'zh-CN');
+  }
+  return detected;
 }
 
-function clearlyReadable(result, language) {
-  if (result.confidence < 84 || result.length < 28) return false;
-  const detected = scriptHint(result.text);
-  if (detected) return detected === language;
+function clearlyReadable(result, language, strict = true) {
+  if (result.confidence < 84 || result.length < 28 || (strict && result.weakText)) return false;
+  const hints = cjkHint(result.text);
+  const active = language.split('+');
+  if (hints.length && !hints.every(hint => active.includes(hint))) {
+    // Han without distinctive glyphs alone is ambiguous across Chinese and Japanese.
+    const onlyHan = hints.length === 1 && hints[0] === 'zh-CN' && !(result.text.match(CHINESE_CUES['zh-CN']) ?? []).length;
+    if (!onlyHan || !active.some(model => model === 'ja' || model === 'zh-TW')) return false;
+  }
   const oddLatin = result.text.match(/(?:^|\s)[A-Za-z](?=\s|$)/g)?.length ?? 0;
   return oddLatin <= Math.max(4, result.length / 12);
 }
@@ -126,6 +161,7 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
   const pages = [];
   let failed = 0;
   let lowQuality = false;
+  let peakTilePixels = 0;
   let entry;
   let rejectCanceled;
   const canceled = new Promise((_, reject) => { rejectCanceled = reject; });
@@ -141,7 +177,7 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
 
   async function recognize(canvas, name, position) {
     if (signal?.aborted) throw signal.reason;
-    const langs = LANGUAGES[name];
+    const langs = modelIds(name);
     used.add(name);
     const { path, engine } = await raced(getRuntime());
     if (signal?.aborted) throw signal.reason;
@@ -210,32 +246,63 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
         for (let top = 0, tile = 0; top < height; top += TILE_HEIGHT - OVERLAP, tile++) {
           if (tile === MAX_TILES) { lowQuality = true; break; }
           const size = Math.min(TILE_HEIGHT, height - top);
+          peakTilePixels = Math.max(peakTilePixels, width * size);
           const canvas = tileCanvas(decoded, width, top, size);
           try {
             report('language', i);
             let best = await recognize(canvas, preferred, i);
             let latin = preferred === 'en' ? best : null;
-            if (!language && strategy !== 'legacy' && !clearlyReadable(best, preferred)) {
-              const detected = scriptHint(best.text);
-              const order = [...new Set([detected, locale, 'ko', 'ja', 'en'])].filter(name => name && name !== preferred && LANGUAGES[name]);
-              for (const alternative of order) {
+            if (!language && strategy !== 'legacy' && (tile === 0 || best.confidence < 76 && best.length >= 28)) {
+              const hints = cjkHint(best.text);
+              const candidates = [...new Set([...hints, ...(hints.length ? [] : [locale]),
+                'ko', 'ja', 'en', 'zh-CN', 'zh-TW'])].filter(name => name !== preferred && LANGUAGES[name]);
+              const recognized = new Set(hints.filter(hint => preferred.split('+').includes(hint)));
+              const observations = new Map([[preferred, best]]);
+              for (const alternative of candidates) {
+                if (clearlyReadable(best, best.language)) break;
+                const isNewHan = alternative.startsWith('zh') && !hints.some(hint => hint.startsWith('zh'));
+                if (isNewHan && recognized.size && clearlyReadable(best, best.language, false) && !best.review && !cjkHint(best.text).some(hint => hint.startsWith('zh'))) continue;
                 report('language', i);
                 const candidate = await recognize(canvas, alternative, i);
+                observations.set(alternative, candidate);
                 if (alternative === 'en') latin = candidate;
                 if (candidate.score > best.score) best = candidate;
-                if (candidate === best && clearlyReadable(candidate, alternative)) { preferred = alternative; break; }
+                if (candidate.confidence >= 58 && cjkHint(candidate.text).includes(alternative)) recognized.add(alternative);
+                // A combination is evaluated only when distinct script evidence was seen on this tile.
+                // Opposite Chinese orthographies are alternatives, so choose the one with the better read.
+                const zh = ['zh-CN', 'zh-TW'].filter(name => recognized.has(name))
+                  .sort((a, b) => (observations.get(b)?.score ?? 0) - (observations.get(a)?.score ?? 0))[0];
+                const models = ['ko', 'ja', zh].filter(name => name && recognized.has(name));
+                if (models.length > 1) {
+                  const name = models.join('+');
+                  if (!observations.has(name)) {
+                    const combined = await recognize(canvas, name, i);
+                    observations.set(name, combined);
+                    if (combined.score > best.score - 3 && models.every(model => cjkHint(combined.text).includes(model))) {
+                      best = combined;
+                      break;
+                    }
+                  }
+                }
               }
             }
-            if (best.language !== 'en' && best.review && LOST_HANDLE.test(best.text)) {
+            const hasHanModel = best.language.split('+').some(name => name.startsWith('zh'));
+            if (best.language !== 'en' && best.review && (hasHanModel ||
+                LOST_HANDLE.test(best.text) || best.lines.some(line => classifyLine(line.text).kind === 'uncertainHeader'))) {
               latin ??= await recognize(canvas, 'en', i);
-              best.text = recoverHeaders(best, latin);
+              const text = recoverHeaders(best, latin);
+              const recovered = parseOcrPages([text]);
+              if (!recovered.review) {
+                const length = (recovered.bio + recovered.tweets).match(/\p{L}/gu)?.length ?? 0;
+                best = { ...best, text, length, review: false };
+              }
             }
             if (strategy === 'adaptive' && !language && clearlyReadable(best, best.language)) {
               lastReadableLanguage = { locale, name: best.language };
               preferred = best.language;
             }
             if (best.text.trim()) { pages.push(best.text); collected = true; }
-            if (best.confidence < 76 || best.length < 16) lowQuality = true;
+            if (best.confidence < 76 || best.length < 16 || (tile === 0 && best.weakText)) lowQuality = true;
           } finally {
             canvas.width = canvas.height = 1;
           }
@@ -252,7 +319,7 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
     }
     const parsed = parseOcrPages(pages);
     const letters = (parsed.bio + parsed.tweets).match(/\p{L}/gu)?.length ?? 0;
-    return { ...parsed, failed, lowQuality, review: parsed.review || lowQuality || failed > 0 || letters < 28, models: [...used] };
+    return { ...parsed, failed, lowQuality, review: parsed.review || lowQuality || failed > 0 || letters < 28, models: [...used], peakTilePixels };
   } finally {
     signal?.removeEventListener('abort', abort);
     if (entry && entry === active) {

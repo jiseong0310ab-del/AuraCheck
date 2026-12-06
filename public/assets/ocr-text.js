@@ -13,25 +13,35 @@
  */
 
 /** 프로필 통계·가입일 줄. OCR 이 '가입일'을 깨뜨려도 '2019년 3월' 같은 날짜로 잡는다. */
-const META_RE = /(?:^(?:가입일|Joined)\b|가입일|^\d{4}\s*年\s*\d{1,2}\s*月(?:からXを利用しています)?$|\d{4}\s?년\s?\d{1,2}\s?월$|^[\d.,]+[KMB만천万千]?\s*(?:팔로우\s?중|팔로잉|팔로워|Following|Followers|フォロー中|フォロワー)(?=\s|$))/i;
+const META_RE = /(?:^(?:가입일|Joined)\b|가입일|^\d{4}\s*年\s*\d{1,2}\s*月(?:加入|註冊|注册)$|^(?:加入于|加入於)\s*\d{4}|^\d{4}\s*年\s*\d{1,2}\s*月(?:からXを利用しています)?$|\d{4}\s?년\s?\d{1,2}\s?월$|^[\d.,]+[KMB만천万千]?\s*(?:팔로우\s?중|팔로잉|팔로워|Following|Followers|フォロー中|フォロワー|正在关注|关注中|正在關注|追蹤中|粉丝|粉絲|跟隨者|跟随者)(?=\s|$))/i;
 /** 탭 메뉴 단어: 한 줄에 2개 이상이면 탭 줄 */
 const TAB_WORDS = ['게시물', '답글', '하이라이트', '미디어', '마음에 들어요', '아티클', 'Posts', 'Replies', 'Highlights', 'Media', 'Likes', 'Articles', 'ポスト', '返信', 'ハイライト', 'メディア', 'いいね', '記事'];
+const CJK_TABS = /^(?:帖子|貼文|推文|贴文|發佈)(?:回覆|回复)(?:精選|精选|亮点)?(?:媒体|媒體)(?:喜歡|喜欢|文章)*$/u;
 /** 버튼/라벨만 있는 줄 */
-const BUTTON_RE = /^(프로필 수정|Edit profile|팔로우|Follow|팔로우하기|구독|Subscribe|더 보기|Show more|번역하기|게시물 번역하기|Translate post|게시하기|메시지|Message|プロフィールを編集|フォロー|フォローする|さらに表示|もっと見る|ポストを翻訳|ポストする|メッセージ)$/i;
-const PINNED_RE = /^(?:고정됨|고정된 게시물|Pinned|固定済み|固定されたポスト)$/i;
-const REPOST_RE = /(?:님이\s?재게시(?:했습니다|함)?|再投稿しました|さんがリポストしました|がリポスト|reposted)$/i;
-const REPLY_RE = /^(?:@?([A-Za-z0-9_]{1,15})\s*님에게 보내는 답글|Replying to\s*@?([A-Za-z0-9_]{1,15})|返信先[：:]?\s*@?([A-Za-z0-9_]{1,15})(?:さん)?)/i;
+const BUTTON_RE = /^(프로필 수정|Edit profile|팔로우|Follow|팔로우하기|구독|Subscribe|더 보기|Show more|번역하기|게시물 번역하기|Translate post|게시하기|메시지|Message|プロフィールを編集|フォロー|フォローする|さらに表示|もっと見る|ポストを翻訳|ポストする|メッセージ|编辑个人资料|編輯個人資料|关注|關注|追蹤|查看更多|顯示更多|翻译帖子|翻譯貼文|发送私信|傳送訊息)$/i;
+const PINNED_RE = /^(?:고정됨|고정된 게시물|Pinned|固定済み|固定されたポスト|已置顶|已置頂|置顶帖子|置頂貼文)$/i;
+const REPOST_RE = /(?:님이\s?재게시(?:했습니다|함)?|再投稿しました|さんがリポストしました|がリポスト|reposted|已转发|已轉發|已轉貼|转发了|轉發了|轉貼了)$/i;
+const REPLY_RE = /^(?:@?([A-Za-z0-9_]{1,15})\s*님에게 보내는 답글|Replying to\s*@?([A-Za-z0-9_]{1,15})|返信先[：:]?\s*@?([A-Za-z0-9_]{1,15})(?:さん)?|(?:正在回复|回覆給|回复给|正在回覆)\s*@?([A-Za-z0-9_]{1,15}))/i;
 /** 상태바: 줄이 시각(9:41)으로 시작 */
 const STATUS_BAR_RE = /^\d{1,2}:\d{2}(\s|$)/;
 /** 트윗 머리줄: '@아이디' 뒤에 구분점(·, -, •)과 시간이 붙는다 */
 // OCR 이 '_'를 공백으로, 시간 앞에 '06*' 같은 찌꺼기를 넣는 경우가 있어 사이에 몇 글자 허용
-const TWEET_HEADER_RE = /@([A-Za-z0-9_]{1,15})[A-Za-z0-9_ *.'"`]{0,6}\s*[·ㆍ•\-–]\s*\S/;
-/** 프로필 머리의 '@아이디' 단독 줄 */
-const HANDLE_LINE_RE = /^@([A-Za-z0-9_]{1,15})$/;
+// CJK OCR sometimes reads the separator as a full-width comma. Accept
+// that only when the rest of the line looks like a timestamp.
+const OCR_TIME = String.raw`(?:\d{1,3}\s*(?:[hdms]|小时|小時|时间|時間|시간|分|秒|天|日|周|週)|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})`;
+const OCR_SEPARATOR = String.raw`[^\p{L}\p{N}\s@]{1,4}`;
+const OCR_SEPARATOR_HEADER_RE = new RegExp(String.raw`@([A-Za-z0-9_]{1,15})\s*` + OCR_SEPARATOR + String.raw`\s*` + OCR_TIME + String.raw`\s*$`, 'iu');
+const TWEET_HEADER_RE = /@([A-Za-z0-9_]{1,15})[A-Za-z0-9_ *.'"\x60]{0,6}\s*[·ㆍ•\-–]\s*\S/;
+// An OCR-damaged author and timestamp must break the previous post too.
+const DAMAGED_HEADER_RE = new RegExp(
+  String.raw`(?:[@(][A-Za-z0-9_]{2,15}(?: [A-Za-z0-9_]{1,8})?|^[\p{L}\p{M}][\p{L}\p{M}\p{N} _-]{1,58} [A-Za-z0-9_]{2,15})\s*` +
+  OCR_SEPARATOR + String.raw`\s*` + OCR_TIME + String.raw`\s*$`, 'iu'
+);
+const HANDLE_LINE_RE = /^(?:[GQO0]\s*)?@([A-Za-z0-9_]{1,15})$/;
 
 const countMatches = (s, re) => (s.match(re) || []).length;
 const letterCount = (s) => countMatches(s, /\p{L}/gu);
-const METRIC_LABEL_RE = /^(?:(?:조회수?|좋아요|마음에 들어요|재게시|리포스트|답글|북마크|views?|likes?|reposts?|retweets?|replies|bookmarks?|件の(?:表示|いいね|リポスト|返信))\s*[:：]?\s*[\d.,]+[KMB만천万千]?|[\d.,]+[KMB만천万千]?\s*(?:조회수?|좋아요|재게시|리포스트|답글|북마크|views?|likes?|reposts?|retweets?|replies|bookmarks?|件の(?:表示|いいね|リポスト|返信)))(?:\s|$)/i;
+const METRIC_LABEL_RE = /^(?:(?:조회수?|좋아요|마음에 들어요|재게시|리포스트|답글|북마크|views?|likes?|reposts?|retweets?|replies|bookmarks?|件の(?:表示|いいね|リポスト|返信)|浏览(?:量|次数)?|瀏覽(?:次數)?|查看(?:量|次數)?|次查看|次瀏覽|点赞|按讚|赞|讚|转发|轉發|轉貼|回复|回覆|收藏)\s*[:：]?\s*[\d.,]+[KMB만천万千]?|[\d.,]+[KMB만천万千]?\s*(?:조회수?|좋아요|재게시|리포스트|답글|북마크|views?|likes?|reposts?|retweets?|replies|bookmarks?|件の(?:表示|いいね|リポスト|返信)|浏览(?:量|次数)?|瀏覽(?:次數)?|查看(?:量|次數)?|次查看|次瀏覽|点赞|按讚|赞|讚|转发|轉發|轉貼|回复|回覆|收藏))(?:\s|$)/i;
 const DATE_RE = /^(?:\d{4}[./-]\s*\d{1,2}[./-]\s*\d{1,2}\.?|\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日|(?:오전|오후)\s*\d{1,2}:\d{2}(?:\s*[·•].*)?|\d{1,2}:\d{2}\s*(?:AM|PM)(?:\s*[·•].*)?)$/i;
 const METRIC_RE = /^(?=[\s\S]*\d)(?:[\d.,%]+(?:[KMB만천万千])?|[A-Za-z]{1,2})(?:\s+(?:[\d.,%]+(?:[KMB만천万千])?|[A-Za-z]{1,2}))*$/i;
 const JAPANESE_CHAR = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
@@ -50,10 +60,10 @@ function stripLeadingNoise(line) {
 
 /**
  * 줄 하나를 분류한다.
- * @returns {{kind: 'drop'|'meta'|'tabs'|'repost'|'reply'|'header'|'handle'|'text', value?: string}}
+ * @returns {{kind: 'drop'|'meta'|'tabs'|'repost'|'reply'|'header'|'uncertainHeader'|'handle'|'text', value?: string}}
  */
 export function classifyLine(rawLine) {
-  const line = cleanJapaneseSpacing(stripLeadingNoise(rawLine.replace(/[ㆍ・]/g, '·').replace(/\s+/g, ' ').trim()));
+  const line = cleanJapaneseSpacing(stripLeadingNoise(rawLine.replace(/[ㆍ・∙⋅‧]/g, '·').replace(/＠/g, '@').replace(/\s+/g, ' ').trim()));
   if (!line) return { kind: 'drop' };
   if (STATUS_BAR_RE.test(line) || DATE_RE.test(line) || METRIC_LABEL_RE.test(line)) return { kind: 'drop' };
 
@@ -62,16 +72,18 @@ export function classifyLine(rawLine) {
 
   if (REPOST_RE.test(line)) return { kind: 'repost' };
   const reply = line.match(REPLY_RE);
-  if (reply) return { kind: 'reply', value: reply[1] || reply[2] || reply[3] };
+  if (reply) return { kind: 'reply', value: reply[1] || reply[2] || reply[3] || reply[4] };
   const chromeLine = line.replace(/팔\s*로\s*잉/g, '팔로잉').replace(/팔\s*로\s*워/g, '팔로워');
   if (META_RE.test(chromeLine)) return { kind: 'meta' };
   const tokens = line.split(' ');
   if (tokens.length >= 2 && tokens.every((w) => TAB_WORDS.includes(w) || /^[|/·]+$/.test(w)) && TAB_WORDS.includes(tokens[0])) return { kind: 'tabs' };
+  if (CJK_TABS.test(line)) return { kind: 'tabs' };
   if (/^ポスト返信(?:ハイライト)?メディア(?:記事|いいね)*$/.test(line)) return { kind: 'tabs' };
   if (BUTTON_RE.test(line) || PINNED_RE.test(line)) return { kind: 'drop' };
 
-  const header = line.match(TWEET_HEADER_RE);
+  const header = line.match(TWEET_HEADER_RE) ?? line.match(OCR_SEPARATOR_HEADER_RE);
   if (header) return { kind: 'header', value: header[1], line };
+  if (DAMAGED_HEADER_RE.test(line)) return { kind: 'uncertainHeader' };
 
   // 좋아요/RT/조회수 줄: 숫자는 있는데 한글이 거의 없다 ('12 3 Q 45 ul 1.2천')
   if (METRIC_RE.test(line)) return { kind: 'drop' };
@@ -157,6 +169,11 @@ export function parseOcrPage(text) {
       case 'reply':
         if (current) current.reply = `@${item.value} `;
         else pendingReply = `@${item.value} `;
+        break;
+      case 'uncertainHeader':
+        flush();
+        begin(null);
+        section = 'tweets';
         break;
       case 'header': {
         flush();

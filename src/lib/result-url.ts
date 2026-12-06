@@ -9,6 +9,7 @@
  * 입력한 바이오/트윗 원문은 URL 에도, 서버에도 남기지 않는다.
  */
 import { isFeatureKey, type FeatureKey } from '../data/keywords';
+import type { Locale } from './locale';
 import { TYPE_COUNT } from '../data/types';
 
 const EVIDENCE_SEPARATOR = '.';
@@ -47,7 +48,7 @@ export function parseResultParams(t: string | undefined, e: string | undefined):
 }
 
 /** Public card links carry no handle or original writing. Evidence is private to the immediate result view. */
-export function cardPath(typeId: number, mode: 'text' | 'username', locale: 'ko' | 'en' | 'ja', evidence: FeatureKey[] = []) {
+export function cardPath(typeId: number, mode: 'text' | 'username', locale: Locale, evidence: FeatureKey[] = []) {
   const query = new URLSearchParams({ t: String(typeId) });
   if (mode === 'username') query.set('m', 'draw');
   if (locale !== 'ko') query.set('lang', locale);

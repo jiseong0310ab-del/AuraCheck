@@ -151,3 +151,19 @@ describe('Aura Engine 2.0 — 데이터 정합성', () => {
     }
   });
 });
+
+describe('Chinese and mixed-language author signals', () => {
+  it('detects fandom while downweighting a denial, quotation, and repost', () => {
+    const signal = (tweets: string) => extractFeatures({ bio: '', tweets }).fan;
+    const own = signal('今天想安利一下我推的舞台。');
+    expect(own).toBeGreaterThan(.4);
+    expect(signal('我不想安利任何人。')).toBeLessThan(own);
+    expect(signal('朋友說「我推今天回歸」。')).toBeLessThan(own);
+    expect(signal('轉貼 @example: 同擔歡迎。')).toBeLessThan(own);
+  });
+  it('annotates Han prose independently from kana and English prose', () => {
+    const result = run('我偷偷读完了两份教材，明天补基础。\n\nパズルゲームを今日完成させました。\n\nMy mutuals were very patient.');
+    expect(result.detail?.language.mixed).toBe(true);
+    expect(run('我偷偷读完了两份教材，下个月继续补基础。').detail?.language.primary).toBe('zh');
+  });
+});

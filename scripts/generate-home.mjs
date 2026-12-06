@@ -1,3 +1,4 @@
+import { homeContent, homeScan, homeDossier, homeArchive } from './chinese-home.mjs';
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,6 +12,7 @@ function assetUrl(path) {
   const hash = createHash('sha256').update(readFileSync('public' + path)).digest('hex').slice(0, 16);
   return path + '?v=' + hash;
 }
+const ogLocale = {ko:'ko_KR',en:'en_US',ja:'ja_JP','zh-CN':'zh_CN','zh-TW':'zh_TW'};
 const styleUrl = assetUrl('/assets/aura.css');
 const scriptUrl = assetUrl('/assets/aura.js');
 const cardScriptUrl = assetUrl('/assets/aura-card.js');
@@ -77,8 +79,10 @@ const content = {
     footer: '投稿の書き方を楽しむコンテンツです。性格を診断するものではありません。',
     uploadError: '画像を読み取れませんでした。文章を貼り付けることもできます。', emptyText: '自己紹介か投稿を入力してください。', emptyNickname: 'ニックネームを入力してください。', submitting: 'タイムラインを捜索中…',
   },
+  ...homeContent,
 };
 const scanCopy = {
+  ...homeScan,
   ko: { pick: '스크린샷 선택', privacy: '사진은 기기에서 읽고, 추출된 글만 분석에 사용해요.', preparing: '사진 준비 중', loading: '글을 읽을 도구 준비 중', language: '사진 속 언어 확인 중', reading: '사진에서 글 읽는 중', review: '작성자나 글을 한 번 확인해 주세요.', conflict: '작성 중인 글을 그대로 뒀어요. 아래의 읽은 글을 확인해 주세요.', extracted: '사진에서 읽은 글', append: '읽은 글 추가', retry: '이 언어로 다시 읽기' },
   en: { pick: 'Choose screenshots', privacy: 'Images stay on your device. Only the extracted writing is sent for analysis.', preparing: 'Preparing images', loading: 'Loading the text reader', language: 'Checking the screenshot’s language', reading: 'Reading the screenshot', review: 'Check who wrote these posts and fix any misread text.', conflict: 'Your draft is untouched. Review the extracted text below.', extracted: 'Text from the screenshots', append: 'Add extracted text', retry: 'Scan again with this language' },
   ja: { pick: 'スクショを選ぶ', privacy: '画像は端末内で読み取り、分析には抽出した文章だけを送ります。', preparing: '画像を準備中', loading: '読み取り機能を準備中', language: 'スクショの言語を確認中', reading: 'スクショから文字を読み取り中', review: '投稿者と読み取った文章を確認してください。', conflict: '入力済みの文章はそのままです。下の読み取り結果を確認してください。', extracted: 'スクショから読み取った文章', append: '読み取った文章を追加', retry: 'この言語で読み取り直す' },
@@ -88,8 +92,8 @@ const arrows = {
   launch: '<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg>',
   upload: '<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M3 12v1h10v-1"/></svg>',
 };
-const langLabel = {ko:'한국어',en:'EN',ja:'日本語'};
-const ocrLanguages = {ko:'한국어 + English',en:'English',ja:'日本語 + English'};
+const langLabel = {ko:'한국어',en:'EN',ja:'日本語','zh-CN':'简中','zh-TW':'繁中'};
+const ocrLanguages = {ko:'한국어 + English',en:'English',ja:'日本語 + English','zh-CN':'简体中文 + English','zh-TW':'繁體中文 + English'};
 const e = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
 function publicOrigin(input) {
   if (!input) return '';
@@ -101,11 +105,13 @@ function publicOrigin(input) {
 }
 const origin = publicOrigin(process.env.AURACHECK_SITE_URL || 'https://auracheck.dark-smoke-6a9b.workers.dev');
 const dossier = {
+  ...homeDossier,
   ko: { office: '인터넷 인간 감정소', warning: '말투를 읽는 풍자 테스트', gallery: '표본 자료실' },
   en: { office: 'Department of Online Human Affairs', warning: 'A playful reading of your posting style', gallery: 'Specimen archive' },
   ja: { office: 'インターネット人間鑑定所', warning: '投稿のクセを楽しむネタ診断', gallery: '標本資料室' },
 };
 const archiveUI = {
+  ...homeArchive,
  ko:{open:'압수된 표본 100종 전체 열람',closed:'자료실 개방',intro:'감정소 내부 자료. 열람은 자유지만 본인 발견 시 책임지지 않습니다.',search:'표본 이름·번호 검색',filter:'분류',all:'전체',random:'아무 인간이나 한 명 꺼내기',reset:'초기화',empty:'수색 실패. 그런 인간은 아직 접수되지 않았습니다.',count:'건 열람 가능',preview:'예시 열람 · 실제 분석 아님',stamp:'열람주의',back:'자료실로 돌아가기'},
  en:{open:'Open all 100 confiscated files',closed:'ARCHIVE ACCESS',intro:'Internal files. Read freely. We accept no responsibility if you recognize yourself.',search:'Search name or specimen number',filter:'Classification',all:'All files',random:'Pull a random human',reset:'Reset',empty:'Search failed. No such specimen in custody.',count:'files available',preview:'Example file · not a personal result',stamp:'READ AT OWN RISK',back:'Back to archive'},
  ja:{open:'押収標本100種をすべて閲覧',closed:'資料室開放',intro:'鑑定所の内部資料。閲覧自由。自分を発見しても責任は取りません。',search:'名前・標本番号で検索',filter:'分類',all:'すべて',random:'適当な人間を一人取り出す',reset:'リセット',empty:'捜索失敗。該当する人間は未収容です。',count:'件閲覧可能',preview:'サンプル閲覧・個人の判定ではありません',stamp:'閲覧注意',back:'資料室へ戻る'}
@@ -134,7 +140,7 @@ ${Object.keys(content).map(k=>`<link rel="alternate" hreflang="${k}" href="${e(o
 <html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AuraCheck · ${e(t.title)}</title><meta name="description" content="${e(t.description)}">
 <meta name="theme-color" content="#e9e4d2"><meta property="og:title" content="AuraCheck · ${e(t.title)}">
-<meta property="og:description" content="${e(t.description)}"><meta property="og:site_name" content="AuraCheck"><meta property="og:type" content="website">
+<meta property="og:description" content="${e(t.description)}"><meta property="og:site_name" content="AuraCheck"><meta property="og:type" content="website"><meta property="og:locale" content="${ogLocale[l]}">
 ${absolute}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="${styleUrl}"></head><body>
 <header class="site-header shell"><a class="logo" href="${path(l)}" aria-label="AuraCheck"><img class="mark" src="/favicon.svg" width="32" height="32" alt="">Aura<span>Check</span></a><nav class="languages" aria-label="Language">${nav}</nav></header>
@@ -181,14 +187,14 @@ ${absolute}
 <p class="form-error" role="alert" hidden data-error></p><button class="btn btn--ghost block" type="submit">${e(t.drawButton)}</button></form>
 </details>
 </main>
-<div data-social-ad data-ad-parent="${e(origin)}" data-ad-title="${{ko:'광고',en:'Advertisement',ja:'広告'}[l]}"></div>
+<div data-social-ad data-ad-parent="${e(origin)}" data-ad-title="${{ko:'광고',en:'Advertisement',ja:'広告','zh-CN':'广告','zh-TW':'廣告'}[l]}"></div>
 <footer class="site-footer shell"><span>© AuraCheck</span><span>${e(t.footer)}</span></footer>
 <script type="application/json" id="aura-ui">${JSON.stringify({...Object.fromEntries(['sample','clearSample','samplePosts','discard','uploadError','uploadPartial','uploadRefused','uploadCanceled','emptyText','emptyNickname','submitting'].map(k=>[k,t[k]])), scan}).replace(/</g,'\\u003c')}</script>
 <script src="${scriptUrl}" defer></script></body></html>
 `);
 }
 
-// Search: index the three homes and the 100 public archive examples (sample=1) in each language.
+// Search: index the localized homes and the 100 public archive examples (sample=1) in each language.
 // Personal results and nickname draws carry noindex and are not listed. URLs match the canonical tags.
 if (origin) {
   const langs = Object.keys(content);

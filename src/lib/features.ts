@@ -17,6 +17,7 @@ import {
 } from '../data/keywords';
 
 import { localeSignalPatterns } from '../data/global-signals';
+import { chineseSignals } from '../data/chinese-signals';
 import { extraPatterns } from '../data/lexicon-v2';
 import { buildUnit, matchWeight, meaningfulLength, stripScreenChrome, type TextUnit } from './context';
 
@@ -40,11 +41,14 @@ const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 // 키워드 매칭 (모듈 로드 시 1회만 컴파일)
 // ─────────────────────────────────────────────────────────────
 
-type Script = 'ko' | 'ja' | 'latin' | 'any';
+type Script = 'han' | 'ko' | 'ja' | 'latin' | 'any';
 type CompiledPattern = ({ kind: 'text'; value: string } | { kind: 'regex'; value: RegExp }) & { script: Script };
 
 const HAS_KO = /[가-힣ㄱ-ㅎㅏ-ㅣ]/u;
 const HAS_JA = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー]/u;
+const HAS_HAN = /\p{Script=Han}/u;
+const HAS_KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const HAN_CLAUSE = /[^。！？!?,，;；\n]+/gu;
 const HAS_LATIN = /[a-z]/i;
 
 /** 패턴이 맞을 수 있는 문자 체계. 그 문자가 없는 게시물은 이 패턴으로 훑지 않는다(성능). */
@@ -79,7 +83,7 @@ function dedupe(patterns: Pattern[]): Pattern[] {
 const COMPILED = Object.entries(KEYWORD_FEATURES).map(([key, def]) => ({
   key: key as KeywordFeatureKey,
   sensitivity: 'sensitivity' in def ? def.sensitivity : 1,
-  patterns: dedupe([...def.patterns, ...localeSignalPatterns[key as KeywordFeatureKey], ...(extraPatterns[key as KeywordFeatureKey] ?? [])]).map(compile),
+  patterns: dedupe([...def.patterns, ...localeSignalPatterns[key as KeywordFeatureKey], ...(extraPatterns[key as KeywordFeatureKey] ?? [])]).map(compile).concat((chineseSignals[key as KeywordFeatureKey] ?? []).map(pattern => ({ ...compile(pattern), script: 'han' }))),
 }));
 
 /** 겹치지 않는 매치 위치들 */
@@ -125,7 +129,7 @@ function joinByScript(units: TextUnit[]): ByScript {
     const matching = units.filter(unit => pattern.test(unit.text));
     return matching.length === units.length ? all : joinUnits(matching);
   };
-  return { any: all, ko: byScript(HAS_KO), ja: byScript(HAS_JA), latin: byScript(HAS_LATIN) };
+  return { any: all, ko: byScript(HAS_KO), ja: byScript(HAS_JA), han: byScript(HAS_HAN), latin: byScript(HAS_LATIN) };
 }
 
 function unitAt(j: Joined, pos: number): number {
@@ -147,6 +151,10 @@ function weightedHits(by: ByScript, key: string, patterns: CompiledPattern[], st
       const unitStart = joined.starts[index]!;
       if (end - unitStart > unit.text.length) continue;
       const span: [number, number] = [start - unitStart, end - unitStart];
+      if (p.script === 'han') {
+        const clause = Array.from(unit.text.matchAll(HAN_CLAUSE)).find(m => span[0] >= m.index && span[0] < m.index + m[0].length);
+        if (clause && HAS_KANA.test(clause[0])) continue;
+      }
       const existing = matches.get(unit);
       if (existing) existing.push(span);
       else matches.set(unit, [span]);
@@ -156,6 +164,7 @@ function weightedHits(by: ByScript, key: string, patterns: CompiledPattern[], st
   for (const [unit, spans] of matches) {
     spans.sort(([a,b], [c,d]) => a-c || d-b);
     let previousStart = -1, previousEnd = -1;
+    const repeatedHan = new Map<string, number>();
     for (const [start,end] of spans) {
       if (start === previousStart && end === previousEnd) continue;
       previousStart = start;
@@ -164,8 +173,14 @@ function weightedHits(by: ByScript, key: string, patterns: CompiledPattern[], st
       if (ctx.negated) stats.negated++;
       if (ctx.quoted) stats.quoted++;
       if (unit.repost) stats.reposted++;
-      hits += ctx.weight;
+      const written = unit.text.slice(start, end);
+      if (!HAS_KANA.test(written) && HAS_HAN.test(written)) {
+        // A repeated catchphrase in the same post is one cue. Keep its
+        // strongest context if the same words also appeared in a quote.
+        repeatedHan.set(written, Math.max(ctx.weight, repeatedHan.get(written) ?? 0));
+      } else hits += ctx.weight;
     }
+    for (const weight of repeatedHan.values()) hits += weight;
   }
   return hits;
 }
@@ -199,8 +214,8 @@ const RE_HASHTAG = /(?<![\p{L}\p{N}_])#[\p{L}\p{N}_]+/gu;
 const MENTION = '@[A-Za-z0-9_]{1,15}(?![A-Za-z0-9_])';
 const RE_MENTION = new RegExp('(?<![\\p{L}\\p{N}_.+-])' + MENTION, 'gu');
 const RE_REPLY = new RegExp('^' + MENTION);
-const RE_REPOST = new RegExp('^RT[ \\t]+' + MENTION, 'i');
-const RE_THREAD_LABEL = /^(?:thread|スレッド|連続投稿|스레드|타래)\s*[:：]|🧵/i;
+const RE_REPOST = new RegExp('^(?:RT[ \\t]+|(?:转发|轉發|轉貼|轉推)[ \\t]*)' + MENTION, 'i');
+const RE_THREAD_LABEL = /^(?:thread|スレッド|連続投稿|스레드|타래|串文|连帖|連帖|长串|長串)\s*[:：]|🧵/i;
 const RE_NUMBER_PREFIX = /^\(?(\d{1,2})\/([0-9]{0,2})\)?(?=\s|$)/;
 const RE_NUMBER_SUFFIX = /(?:^|\s)\(?(\d{1,2})\/([0-9]{0,2})\)?$/;
 
@@ -246,7 +261,7 @@ export interface FeatureMeta {
   posts: number;
   bioChars: number;
   /** 한국어·일본어·라틴 문자 비중 */
-  script: { ko: number; ja: number; latin: number };
+  script: { ko: number; ja: number; zh: number; latin: number };
   mixedLanguage: boolean;
   context: ContextStats;
 }
@@ -350,16 +365,22 @@ export function extractFeatureReport({ bio: rawBio, tweets: rawTweets }: Feature
   f.lowSignal = clamp01(1 - (maxSignal - 0.2) * 2);
 
   const scriptText = prose.replace(RE_MENTION, ' ').replace(/^rt\s/gim, ' ');
-  const sk = countMatches(scriptText, RE_HANGUL), sj = countMatches(scriptText, RE_JAPANESE), sl = countMatches(scriptText, RE_LATIN);
-  const total = sk + sj + sl;
+  const sk = countMatches(scriptText, RE_HANGUL), sl = countMatches(scriptText, RE_LATIN);
+  let sj = 0, sz = 0;
+  for (const [clause] of scriptText.matchAll(HAN_CLAUSE)) {
+    const count = countMatches(clause, RE_JAPANESE);
+    if (HAS_KANA.test(clause)) sj += count;
+    else sz += count;
+  }
+  const total = sk + sj + sz + sl;
   const share = (n: number) => (total === 0 ? 0 : Math.round((n / total) * 100) / 100);
-  const script = { ko: share(sk), ja: share(sj), latin: share(sl) };
+  const script = { ko: share(sk), ja: share(sj), zh: share(sz), latin: share(sl) };
   const meta: FeatureMeta = {
     chars: meaningfulLength(fullText),
     posts: tweetCount,
     bioChars,
     script,
-    mixedLanguage: [script.ko, script.ja, script.latin].filter(x => x >= 0.15).length >= 2,
+    mixedLanguage: [script.ko, script.ja, script.zh, script.latin].filter(x => x >= 0.15).length >= 2,
     context: stats,
   };
   return { features: f, meta };

@@ -7,17 +7,19 @@ describe('검색·공유 설정', () => {
   const origin = home.match(/<link rel="canonical" href="(https:\/\/[^"/]+)\/">/)?.[1];
   const sitemap = readFileSync('public/sitemap.xml', 'utf8');
 
-  it('sitemap 은 홈 3개 + 자료실 예시 300개만 담고, 개인 결과·근거 파라미터는 없다', () => {
+  it('sitemap 은 홈 5개 + 자료실 예시 500개만 담고, 개인 결과·근거 파라미터는 없다', () => {
     expect(origin).toBeTruthy();
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(/&amp;/g, '&'));
-    expect(locs).toHaveLength(303);
-    expect(new Set(locs).size).toBe(303);
+    expect(locs).toHaveLength(505);
+    expect(new Set(locs).size).toBe(505);
     for (const loc of locs) {
       expect(loc.startsWith(origin)).toBe(true);
       expect(loc).not.toMatch(/[?&](e|m)=/);
       if (loc.includes('/result/card')) expect(loc).toMatch(/[?&]sample=1$/);
     }
-    expect((sitemap.match(/hreflang="x-default"/g) ?? []).length).toBe(303);
+    for (const lang of ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'x-default']) {
+      expect(sitemap.split('hreflang="' + lang + '"').length - 1).toBe(505);
+    }
   });
 
   it('robots.txt 가 같은 주소의 sitemap 을 가리키고 아무것도 막지 않는다', () => {

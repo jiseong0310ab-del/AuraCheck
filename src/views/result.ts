@@ -1,9 +1,10 @@
 import { html } from 'hono/html';
+import { chineseObservation } from '../data/chinese-cases';
 import { getTypeById, type AuraType } from '../data/types';
 import { localizeType } from '../data/type-locales';
 import { typeProfile } from '../data/type-profiles';
 import { cardPath } from '../lib/result-url';
-import { homePath, resultCopy, type Locale } from '../lib/locale';
+import { adLabels, homePath, resultCopy, type Locale } from '../lib/locale';
 import { adsterraBanner, adSlot, adsHeadScript, type AdsConfig } from './ads';
 import { contactLabel, contactPath } from './contact';
 import { layout } from './layout';
@@ -29,30 +30,38 @@ export function resultPage(p: ResultPageProps) {
   const home = homePath(locale);
   const slot = p.ads.slots['result-bottom'] ? 'result-bottom' : 'result-middle';
   const adsOn = Boolean(!p.adsterra && p.ads.client && p.ads.slots[slot]);
-  const formats = { ko: ['카드 형식', '기본 카드', '감정서'], en: ['Card format', 'Original card', 'Case report'], ja: ['カード形式', '通常カード', '鑑定書'] }[locale];
-  const adLabel = { ko: '광고', en: 'Advertisement', ja: '広告' }[locale];
+  const formats = { ko: ['카드 형식', '기본 카드', '감정서'], en: ['Card format', 'Original card', 'Case report'], ja: ['カード形式', '通常カード', '鑑定書'], 'zh-CN': ['卡片样式', '原版卡片', '鉴定书'], 'zh-TW': ['卡片樣式', '原版卡片', '鑑定書'] }[locale];
+  const adLabel = adLabels[locale];
   const number = String(type.id).padStart(2, '0');
   const family = zineFamily(type.id);
   const specimen = specimens[type.id];
-  const field = specimen?.notes[locale];
+  const chinese = locale === 'zh-CN' || locale === 'zh-TW';
+  const field = chinese ? undefined : specimen?.notes[locale];
   const fields = fieldLabels[locale];
+  const observation = chinese ? chineseObservation(type.id, locale) : field?.observation;
   const artUrl = typeArtUrls[type.id];
   const featured = Boolean(specimen);
   // 5:4 가 아닌 그림(세로형·파노라마)은 잘라내지 않고 통째로 보여준다
   const [artW, artH] = typeArtSizes[type.id] ?? [600, 480];
   const whole = featured && Math.abs(artW / artH - 1.25) > 0.1;
   const labels = {
+    'zh-CN': { office: '互联网人类观察室', verdict: '鉴定结果', evidence: '本次线索', warning: '非官方发帖观察', share: '分享' },
+    'zh-TW': { office: '網路人類觀察室', verdict: '鑑定結果', evidence: '這次的線索', warning: '非官方發文觀察', share: '分享' },
     ko: { office: '인터넷 인간 감정소', verdict: '감정 결과', evidence: '참고 기록', warning: '비공인 인터넷 자아 풍자', share: '공유' },
     en: { office: 'Department of Online Human Affairs', verdict: 'FIELD VERDICT', evidence: 'FIELD NOTES', warning: 'UNOFFICIAL INTERNET SATIRE', share: 'Share' },
     ja: { office: 'インターネット人間鑑定所', verdict: '鑑定結果', evidence: '参考記録', warning: '非公認・ネット人格ネタ', share: '共有' },
   }[locale];
   const note = field ? undefined : archiveNotes[locale][type.id];
   const archive = {
+    'zh-CN': { preview:'公开档案', note:'这是一份供传阅的类型样本。', back:'回到样本库' },
+    'zh-TW': { preview:'公開樣本', note:'這是公開的類型範例，還沒看過你的貼文。', back:'回樣本室' },
     ko:{preview:'자료실 예시 열람', note:'공개된 유형 예시입니다. 당신의 글을 분석하거나 닉네임을 뽑은 결과가 아닙니다.', back:'표본 자료실로 돌아가기'},
     en:{preview:'Archive specimen preview', note:'This is a public example, not an analysis of your writing or a nickname draw.', back:'Return to specimen archive'},
     ja:{preview:'資料室のサンプル閲覧', note:'公開されているタイプの例です。あなたの投稿の分析や名前くじの結果ではありません。', back:'標本資料室に戻る'},
   }[locale];
   const detail = {
+    'zh-CN': { secondary: '副气质', low: '线索还不够，再加两三条有自己口气的帖子吧。', signals: '还出现了这些写法', similar: '相近类型', mix: '放在一起有看头', try: '用我的截图试试', impression: '动态里的你' },
+    'zh-TW': { secondary: '副氣場', low: '目前線索有點少，再貼兩三則平常真的會發的文吧。', signals: '其他發文線索', similar: '氣場相近', mix: '湊在一起有戲', try: '拿我的截圖試試', impression: '你在版面上的樣子' },
     ko: { secondary: '보조 아우라', low: '아직 단서가 적어요. 내 말투가 드러나는 게시물을 두세 개 더 넣어 보세요.', signals: '함께 드러난 말투', similar: '비슷한 아우라', mix: '같이 보면 재밌는 유형', try: '내 캡처로 테스트', impression: '타임라인에서 이렇게 보여요' },
     en: { secondary: 'Secondary aura', low: 'We don’t have much to go on yet. Add a couple of posts that sound unmistakably like you.', signals: 'Other patterns we picked up', similar: 'A neighboring aura', mix: 'An interesting crossover', try: 'Try with my screenshot', impression: 'How this reads on the timeline' },
     ja: { secondary: 'サブオーラ', low: 'まだ手がかりが少なめ。自分らしいポストをあと2、3件足してみてください。', signals: 'ほかに見えた投稿のクセ', similar: '近いオーラ', mix: '並べると面白いタイプ', try: '自分のスクショで試す', impression: 'タイムラインではこう見える' },
@@ -65,7 +74,7 @@ export function resultPage(p: ResultPageProps) {
   const body = html`
     <div class="case-rail"><span>${labels.office}</span><span>AC / ${number}</span></div><p class="eyebrow label-rail">${labels.warning}</p>
     <section class="result card${specimen?.composed ? ' result--composed' : ''}" data-family="${family}" data-edition="${specimen?.edition ?? ''}" data-type="${type.id}" data-featured="${featured ? 'true' : 'false'}" aria-labelledby="type-name">
-      <div class="result__copy"><div class="case-verdict">${specimen?.masthead ?? labels.verdict}<span>NO.${number}</span></div><div class="result__tags"><p class="badge">${p.preview ? archive.preview : fromText ? t.text : t.nickname}</p><span class="result__no">TYPE ${number} / 100</span></div>
+      <div class="result__copy"><div class="case-verdict">${chinese ? labels.verdict : specimen?.masthead ?? labels.verdict}<span>NO.${number}</span></div><div class="result__tags"><p class="badge">${p.preview ? archive.preview : fromText ? t.text : t.nickname}</p><span class="result__no">TYPE ${number} / 100</span></div>
       <h1 id="type-name">${type.name}</h1>${note ? html`<p class="specimen-line">${note}</p>` : ''}<blockquote class="roast">${type.roast}</blockquote></div>
       <div class="result__media" aria-hidden="true">
         <img class="result__art${whole ? ' result__art--whole' : ''}" src="${artUrl}" width="${featured ? artW : 360}" height="${featured ? artH : 290}" alt="">
@@ -73,7 +82,7 @@ export function resultPage(p: ResultPageProps) {
       ${specimen?.edition !== 'dispatch' ? html`<span class="specimen-seal" aria-hidden="true">${specimen ? '' : html`FILED<br>`}AC-${number}</span>` : ''}</div>
       <div class="case-bottom"><span>${labels.warning}</span><span>✳ AuraCheck</span></div>
     </section>
-    <section class="share card" aria-label="${t.share}" data-share-card ${p.metrics ? html`data-result-metrics="${p.adsterra ? 'adsterra' : adsOn ? 'adsense' : 'none'}"` : ''} data-card-script="${cardScriptUrl}" data-card-art="${artUrl}" data-card-edition="${specimen?.edition ?? ''}" data-card-masthead="${specimen?.masthead ?? ''}" data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.preview ? 'preview' : p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
+    <section class="share card" aria-label="${t.share}" data-share-card ${p.metrics ? html`data-result-metrics="${p.adsterra ? 'adsterra' : adsOn ? 'adsense' : 'none'}"` : ''} data-card-script="${cardScriptUrl}" data-card-art="${artUrl}" data-card-edition="${specimen?.edition ?? ''}" data-card-masthead="${chinese ? labels.verdict : specimen?.masthead ?? ''}" data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.preview ? 'preview' : p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
       <div><h2>${t.share}</h2><p class="hint">${t.shareNote}</p></div>
       <label class="card-format" hidden>${formats[0]} <select data-card-format><option value="default">${formats[1]}</option><option value="report">${formats[2]}</option></select></label>
       <div class="share__row">
@@ -104,7 +113,7 @@ export function resultPage(p: ResultPageProps) {
       ${p.personal.signals.length ? html`<div class="signals"><p>${detail.signals}</p>
         <ul>${p.personal.signals.map(signal => html`<li>${signal}</li>`)}</ul></div>` : ''}
     </section>` : ''}
-    ${field && !p.personal?.lowInformation ? html`<p class="timeline-impression"><strong>${detail.impression}</strong> ${field.observation}</p>` : ''}
+    ${observation && !p.personal?.lowInformation ? html`<p class="timeline-impression"><strong>${detail.impression}</strong> ${observation}</p>` : ''}
     ${fromText && close ? html`<aside class="related-auras">${related(close, detail.similar, cardPath(close.id, 'text', locale))}
       ${mix && mix.id !== close.id ? related(mix, detail.mix, contactPath(type.id, locale, mix.id)) : ''}</aside>` : ''}
     ${field ? html`<details class="field-notes"><summary>${fields.title}</summary><dl>
