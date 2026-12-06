@@ -53,6 +53,11 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 const EDITIONS = {
+  profiletriptych: { paper:'#eee4f0', ink:'#2a2035', accent:'#a14b70', x:0, y:334, w:1080, h:695, composition: [[58, 138, 965, 72, 2], [58, 1053, 964, 36, 2], [56, 58, 969], []] },
+  waterline: { paper:'#132c35', ink:'#e3f5eb', accent:'#9accb8', x:310, y:165, w:731, h:855, composition: [[43, 290, 255, 51, 5], [65, 1067, 929, 34, 3], [57, 73, 952], []] },
+  weathercard: { paper:'#ffe788', ink:'#172e53', accent:'#415eaf', x:0, y:415, w:1080, h:587, composition: [[72, 159, 943, 86, 2], [68, 1030, 947, 35, 2], [69, 61, 927], []] },
+  openingnight: { paper:'#351e28', ink:'#f6e5de', accent:'#eaa39b', x:22, y:76, w:713, h:1110, composition: [[745, 310, 290, 61, 5], [745, 819, 288, 31, 6], [737, 135, 304], []] },
+  softfocus: { paper:'#daeedc', ink:'#253132', accent:'#926080', x:182, y:279, w:824, h:806, composition: [[52, 110, 905, 73, 2], [80, 1090, 900, 35, 2], [59, 55, 950], [[156, 252, 868, 785]]] },
   blueprint: { paper:'#12417d', ink:'#f1f6f8', accent:'#9ecdeb', x:0, y:314, w:1080, h:645, composition: [[67, 133, 947, 69, 2], [70, 1030, 942, 36, 2], [70, 55, 940], [[34, 41, 1012, 1150]]] },
   graphite: { paper:'#23252c', ink:'#eee6d0', accent:'#b0a6a1', x:120, y:78, w:829, h:947, composition: [[74, 945, 917, 65, 2], [78, 1090, 920, 35, 2], [75, 59, 901], []] },
   uncharted: { paper:'#efe9d7', ink:'#202d50', accent:'#a53337', x:387, y:115, w:660, h:1050, composition: [[54, 260, 305, 60, 5], [56, 700, 301, 33, 6], [55, 150, 300], [[34, 122, 340, 963]]] },
@@ -181,8 +186,7 @@ async function loadArt(artUrl, family) {
 export async function makeAuraCard({ name, roast, type, family, mode, locale, artUrl, edition, masthead }) {
   const copy = LABELS[locale] || LABELS.en;
   family = Object.hasOwn(PALETTES, family) ? family : 'ghost';
-  const featured = {7:['#f7d7cb','#792945','#b95072']}[type];
-  const [field,ink,accent] = featured || PALETTES[family];
+  const [field,ink,accent] = PALETTES[family];
   const canvas = document.createElement('canvas'); canvas.width=1080; canvas.height=1350;
   const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx) throw new Error('Canvas unavailable');
   const n=String(type).padStart(2,'0');
@@ -201,7 +205,7 @@ export async function makeAuraCard({ name, roast, type, family, mode, locale, ar
       const titleY=164;
       ctx.fillStyle=ink;ctx.font='700 28px monospace';ctx.fillText('SPECIMEN '+n+' / 100',54,titleY-30);
       textBlock(ctx,name,{x:52,y:titleY+8,width:975,size:76,min:48,maxLines:3,color:ink,weight:900,locale});
-      const artWidth=featured?980:790;
+      const artWidth=790;
       const scale=Math.min(artWidth/art.naturalWidth,570/art.naturalHeight);
       const dw=art.naturalWidth*scale,dh=art.naturalHeight*scale;
       ctx.drawImage(art,(1080-dw)/2,432+(570-dh)/2,dw,dh);

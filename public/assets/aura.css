@@ -396,7 +396,7 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
   grid-template-columns: minmax(0, 1fr);
   isolation: isolate;
 }
-.result--composed .result__copy { display: contents; }
+.result.result--composed .result__copy { display: contents; color: inherit; }
 .result--composed .case-verdict { grid-area: mast; padding: 10px 14px; }
 .result--composed .result__tags { grid-area: tags; margin: 0; padding: 8px 14px; }
 .result--composed h1 { grid-area: name; margin: 0; padding: 12px 14px; text-wrap: balance; }
@@ -466,3 +466,51 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 }
 .result[data-edition="blueprint"] h1 { font-family: var(--mono); margin-left: 10px; }
 .result[data-edition="blueprint"] .roast { border: 1px solid #9ecdeb; margin: 12px 16px; }
+
+.result[data-edition="softfocus"] .case-verdict { border-color: #926080; }
+
+.result[data-edition="openingnight"] .case-verdict { border-color: #eaa39b; }
+
+.result[data-edition="weathercard"] .case-verdict { border-color: #415eaf; }
+
+.result[data-edition="waterline"] .case-verdict { border-color: #9accb8; }
+
+.result[data-edition="profiletriptych"] .case-verdict { border-color: #a14b70; }
+
+.result[data-edition="softfocus"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-areas: 'mast mast' 'name name' 'tags artwork' 'verdict verdict' 'foot foot';
+  background: #daeedc; color: #253132;
+}
+.result[data-edition="softfocus"] .result__media { margin: 8px 12px 8px 0; border: 7px solid #f8f1dc; }
+.result[data-edition="softfocus"] .result__tags { align-self: center; display: block; }
+.result[data-edition="softfocus"] h1 { font-weight: 780; }
+
+.result[data-edition="openingnight"].result--composed {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: 'artwork mast' 'artwork name' 'artwork verdict' 'tags tags' 'foot foot';
+  background: #351e28; color: #f6e5de;
+}
+.result[data-edition="openingnight"] .result__media { align-self: center; }
+.result[data-edition="openingnight"] h1 { font: 800 clamp(1.3rem,5vw,2.65rem)/1.13 Georgia,'Yu Mincho',serif; }
+.result[data-edition="openingnight"] .case-verdict { display: block; }
+
+.result[data-edition="weathercard"].result--composed {
+  grid-template-areas: 'mast' 'name' 'artwork' 'verdict' 'tags' 'foot';
+  background: #ffe788; color: #172e53;
+}
+.result[data-edition="weathercard"] h1 { font-weight: 950; letter-spacing: -.04em; }
+.result[data-edition="weathercard"] .roast { border-top: 7px double #415eaf; padding: 14px 16px; }
+
+.result[data-edition="waterline"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); grid-template-areas: 'mast mast' 'name artwork' 'name artwork' 'verdict verdict' 'tags tags' 'foot foot';
+  background: #132c35; color: #e3f5eb;
+}
+.result[data-edition="waterline"] h1 { font: 700 clamp(1.05rem,4.6vw,2.15rem)/1.18 Georgia,'Yu Mincho',serif; align-self: center; }
+.result[data-edition="waterline"] .result__media { align-self: center; }
+
+.result[data-edition="profiletriptych"].result--composed {
+  grid-template-areas: 'mast' 'name' 'artwork' 'tags' 'verdict' 'foot';
+  background: #eee4f0; color: #2a2035;
+}
+.result[data-edition="profiletriptych"] .result__tags { background: #cfbfd6; }
+.result[data-edition="profiletriptych"] .roast { margin: 10px 16px; border-left: 7px solid #a14b70; }
+.result[data-edition="openingnight"] .case-verdict span { display: block; margin-top: 4px; }

@@ -446,6 +446,56 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "「ふと思ったんだけど」のための設計図十二枚。", observation: "思いつきに見える投稿時刻も絵文字も先に決める。", habitat: "予約投稿の企画フォルダ", reaction: "このネタにも議事録あるの？", alias: "思いつき投稿の設計責任者" },
     },
   },
+  5: {
+    edition: 'softfocus',
+    composed: true,
+    masthead: 'SOFT FOCUS / LIVE',
+    notes: {
+      ko: { verdict: "다정한 답장 도착. 관찰 기록은 이미 작성 완료.", observation: "위로 멘션을 남기고 그 사람이 어제 한 말도 같이 기억한다.", habitat: "따뜻한 리플 아래 비공개 관찰 노트", reaction: "차 마시다 언제 CCTV 달았어?", alias: "다정 관찰 카메라" },
+      en: { verdict: "A warm reply. The observation log is already complete.", observation: "Leaves a kind reply and remembers exactly what the person said yesterday.", habitat: "Private notes behind a warm reply", reaction: "When did you put up the camera?", alias: "Soft-Focus Observer" },
+      ja: { verdict: "優しい返信が到着。観察記録は作成済み。", observation: "慰めのリプを送り、昨日の発言まで覚えている。", habitat: "優しいリプの裏の観察ノート", reaction: "お茶の間にいつ監視カメラ付けたの？", alias: "見守りカメラ係" },
+    },
+  },
+  7: {
+    edition: 'openingnight',
+    composed: true,
+    masthead: 'TONIGHT: MY DIARY',
+    notes: {
+      ko: { verdict: "오늘 일기 공개 낭독. 관객은 팔로워 전원.", observation: "비공개 메모에 썼던 얘기를 새벽 타임라인에 이어 쓴다.", habitat: "막 내릴 시간이 없는 공개 일기장", reaction: "오늘 공연도 보고 있다는 티 내면 안 되지?", alias: "공개 일기장 장기공연" },
+      en: { verdict: "Tonight’s reading: the diary. All followers are seated.", observation: "Continues the private note on the timeline at two in the morning.", habitat: "A public diary without a curtain call", reaction: "Are we supposed to clap or pretend we didn’t see?", alias: "The Open Diary Residency" },
+      ja: { verdict: "今夜の日記を朗読。客席にはフォロワー全員。", observation: "非公開メモの続きを深夜のTLに書く。", habitat: "終演時刻のない公開日記帳", reaction: "拍手するの？ 見なかったふり？", alias: "公開日記のロングラン公演" },
+    },
+  },
+  14: {
+    edition: 'weathercard',
+    composed: true,
+    masthead: 'ALL-CLEAR INSTRUCTIONS',
+    notes: {
+      ko: { verdict: "장대비가 내려도 안내 방송은 “다 잘될 거야.”", observation: "상황 설명이 끝나기 전에 긍정 답글을 먼저 올린다.", habitat: "우산 뒤집힌 사진의 첫 위로 멘션", reaction: "일단 우산부터 다시 펴볼까?", alias: "우중 낙관 안내원" },
+      en: { verdict: "Torrential rain. Announcement: it’ll all work out.", observation: "Posts reassurance before anyone finishes explaining the problem.", habitat: "The first reply under a photo of an inside-out umbrella", reaction: "Could we start by fixing the umbrella?", alias: "All-Clear Weather Attendant" },
+      ja: { verdict: "土砂降り。館内放送は「全部うまくいきます」。", observation: "事情を聞き終える前に前向きな返信を送る。", habitat: "傘が裏返った写真についた最初の励まし", reaction: "まず傘を戻してみない？", alias: "豪雨時ポジティブ案内係" },
+    },
+  },
+  27: {
+    edition: 'waterline',
+    composed: true,
+    masthead: 'VISIBLE ABOVE THE WATER',
+    notes: {
+      ko: { verdict: "수면 위엔 ㅋㅋ. 그 밑에 오늘치 전부가 매달려 있다.", observation: "낮엔 농담으로 답하고 새벽에 한 줄만 남긴다.", habitat: "새벽 한 줄을 올리고 지운 자리", reaction: "그 ㅋㅋ 붙이고 한참 쓰다 지웠지.", alias: "웃음 아래 침강물" },
+      en: { verdict: "A little “lol” on the surface. The whole day hangs from it.", observation: "Replies with jokes in daylight and shows up at midnight with one heavy line.", habitat: "Where the late-night one-liner was deleted", reaction: "You typed a whole paragraph after that “lol,” didn’t you?", alias: "Weight Below the Waterline" },
+      ja: { verdict: "水面には「笑」。その下に今日一日分が沈んでいる。", observation: "昼は冗談で返し、深夜に一文だけ残す。", habitat: "深夜の一文を消した跡", reaction: "その「笑」のあと、だいぶ書いて消したよね。", alias: "笑いの下の沈下物" },
+    },
+  },
+  39: {
+    edition: 'profiletriptych',
+    composed: true,
+    masthead: 'THREE BIOS, ONE DAY',
+    notes: {
+      ko: { verdict: "아침 바이오: 다 된다. 밤 바이오: 다 끝났다.", observation: "기분이 바뀔 때마다 계정 소개도 현행화한다.", habitat: "같은 날 만든 프로필 캡처 세 장", reaction: "점심 버전은 무슨 일이 있었던 거야?", alias: "프로필 일중 변동 기록" },
+      en: { verdict: "Morning bio: anything is possible. Midnight bio: it’s over.", observation: "Updates the profile every time the mood changes.", habitat: "Three profile screenshots from the same day", reaction: "What happened in the lunchtime version?", alias: "Intraday Bio Bulletin" },
+      ja: { verdict: "朝のプロフ「なんでもできる」。夜のプロフ「全部終わった」。", observation: "気分が変わるたびプロフィールも更新する。", habitat: "同じ日のプロフを撮った三枚のスクショ", reaction: "昼版には何があったの？", alias: "プロフ日中変動記録" },
+    },
+  },
 };
 
 export const fieldLabels = {
