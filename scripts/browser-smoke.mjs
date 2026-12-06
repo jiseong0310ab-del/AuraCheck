@@ -68,7 +68,7 @@ try {
     assert.equal(await count.textContent(), '18');
     const remade = await archive.locator('[data-archive-item]').evaluateAll(entries =>
       entries.map(entry => ({ family: entry.dataset.family, href: entry.querySelector('a').href, art: entry.querySelector('img').src }))
-        .filter(entry => new URL(entry.art).pathname.endsWith('.webp') || entry.family === 'glitch')
+        .filter(entry => new URL(entry.art).pathname.endsWith('.webp') || entry.family === 'glitch' || entry.family === 'mirror')
     );
     assert.equal(remade.filter(entry => entry.family === 'combat').length, 9);
     assert.equal(remade.filter(entry => entry.family === 'spotlight').length, 11);
@@ -76,6 +76,8 @@ try {
     assert.equal(remade.filter(entry => entry.family === 'archive').length, 12);
     assert.equal(remade.filter(entry => entry.family === 'heart').length, 18);
     assert.equal(remade.filter(entry => entry.family === 'glitch').length, 18);
+    assert.equal(remade.filter(entry => entry.family === 'mirror').length, 17);
+    assert.equal(remade.length, 100);
     for (const id of [3, 4, 7, 12, 21, 23]) {
       const homeArt = await page.locator('.sample-list a[href*="t=' + id + '&"] img').getAttribute('src');
       assert.equal(new URL(homeArt, origin).href, remade.find(entry => new URL(entry.href).searchParams.get('t') === String(id)).art);
