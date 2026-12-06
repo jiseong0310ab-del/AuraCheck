@@ -25,6 +25,7 @@
 <div class="field-stack"><label for="bio">프로필 소개</label><textarea id="bio" name="bio" maxlength="1000" rows="2" placeholder="예: 좋아하는 걸 기록합니다. 가끔 긴 글을 써요."></textarea>
 <label for="tweets">게시물</label><textarea id="tweets" name="tweets" maxlength="8000" rows="4" placeholder="게시물 사이에 빈 줄을 넣어줘."></textarea></div>
 </details>
+<button type="button" class="sample-fill" data-fill-sample hidden>예시 글로 해보기</button>
 <p class="form-error" role="alert" hidden data-error></p>
 <button class="btn btn--primary block" type="submit">내 아우라 확인하기 <svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg></button>
 <p class="hint privacy">사진은 기기 안에서 읽고, 제출한 글만 서버로 보내 분석해. 공유 카드에 닉네임·원문은 들어가지 않아.</p>
@@ -39,5 +40,5 @@
 </details></aside></div>
 </main>
 <footer class="site-footer shell"><span>© AuraCheck</span><span>말투를 소재로 한 오락용 테스트입니다. 성격을 진단하지 않습니다.</span></footer>
-<script type="application/json" id="aura-ui">{"uploadError":"사진을 읽지 못했어. 텍스트를 직접 붙여넣어도 돼.","uploadBusy":"사진에서 글 읽는 중","uploadDone":"읽은 글을 아래에 채웠어. 틀린 글자를 고친 뒤 분석해줘.","uploadPartial":"일부 사진은 읽지 못했어. 읽은 글만 아래에 채웠어.","uploadRefused":"사진은 최대 5장까지 고를 수 있어.","emptyText":"소개나 게시물을 하나 이상 넣어줘.","emptyNickname":"닉네임을 적어줘.","submitting":"카드 만드는 중…"}</script>
+<script type="application/json" id="aura-ui">{"samplePosts":"RT @example_a: 주말에 동네 책방에서 만나요.\n\nRT @example_b: 오늘 작업은 여기까지!\n\nRT @example_c: 지금 듣는 노래를 모아봤어요.","discard":"아직 분석하지 않은 글이 있어. 이 화면을 나갈까?","uploadError":"사진을 읽지 못했어. 텍스트를 직접 붙여넣어도 돼.","uploadBusy":"사진에서 글 읽는 중","uploadDone":"읽은 글을 아래에 채웠어. 틀린 글자를 고친 뒤 분석해줘.","uploadPartial":"일부 사진은 읽지 못했어. 읽은 글만 아래에 채웠어.","uploadRefused":"사진은 최대 5장까지 고를 수 있어.","emptyText":"소개나 게시물을 하나 이상 넣어줘.","emptyNickname":"닉네임을 적어줘.","submitting":"카드 만드는 중…"}</script>
 <script src="/assets/aura.js" defer></script></body></html>

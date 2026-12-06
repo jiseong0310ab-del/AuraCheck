@@ -147,3 +147,5 @@ button[data-pick]{text-align:left}
   .share__row [data-native-share]{order:2}
   .share__row a{order:3}
 }
+.sample-fill{background:none;color:var(--mint);border:0;padding:6px 0;margin:-7px 0 5px;min-height:44px;cursor:pointer;font-size:.87rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.sample-fill:disabled{opacity:.65;cursor:wait}

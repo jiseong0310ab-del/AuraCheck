@@ -33,12 +33,35 @@
       submit.disabled = true;
       submit.textContent = copy.submitting;
     });
-    window.addEventListener('pageshow', () => {
+    const hasDraft = () => draw
+      ? Boolean(f.elements.nickname.value.trim())
+      : Boolean(f.elements.bio.value.trim() || f.elements.tweets.value.trim());
+    const sample = f.querySelector('[data-fill-sample]');
+    const syncForm = () => {
       if (f.dataset.busy === 'ocr') return;
       delete f.dataset.busy;
       submit.disabled = false;
       submit.innerHTML = original.get(submit);
+      if (hasDraft()) (manual ?? f.closest('details')).open = true;
+      if (sample) sample.hidden = hasDraft();
+    };
+    window.addEventListener('pageshow', syncForm);
+    f.addEventListener('input', () => {
+      if (hasDraft()) showError('');
+      if (sample) sample.hidden = hasDraft();
     });
+    if (sample) {
+      sample.hidden = hasDraft();
+      sample.addEventListener('click', () => {
+        if (hasDraft() || f.dataset.busy) return;
+        const posts = f.elements.tweets;
+        posts.value = copy.samplePosts;
+        manual.open = true;
+        sample.hidden = true;
+        showError('');
+        posts.focus();
+      });
+    }
     if (draw) continue;
     const area = f.querySelector('[data-shot]');
     const picker = area.querySelector('[data-file]');
@@ -61,6 +84,7 @@
       pick.disabled = language.disabled = submit.disabled = true;
       status.hidden = false;
       status.textContent = copy.uploadBusy;
+      if (sample) sample.disabled = true;
       try {
         const ocr = await import('/assets/ocr.js');
         const result = await ocr.readScreenshots(chosen, ({progress}) => {
@@ -83,6 +107,8 @@
         });
         if (next.length) posts.value = [existing, ...next].filter(Boolean).join('\n\n').slice(0, posts.maxLength);
         status.textContent = result.failed ? copy.uploadPartial : copy.uploadDone;
+        if (sample) sample.hidden = hasDraft();
+        showError('');
       } catch {
         manual.open = true;
         status.textContent = copy.uploadError;
@@ -90,6 +116,7 @@
         delete f.dataset.busy;
         pick.disabled = language.disabled = submit.disabled = false;
         picker.value = '';
+        if (sample) sample.disabled = false;
       }
     }
     pick.addEventListener('click', () => picker.click());
@@ -101,6 +128,17 @@
       if (images.length && !f.dataset.busy) { event.preventDefault(); read(images); }
     });
     if (location.hash === '#shot') requestAnimationFrame(() => area.scrollIntoView({block:'start'}));
+  }
+
+  const dirty = form => form.dataset.busy === 'ocr' || (
+    form.dataset.form === 'draw' ? Boolean(form.elements.nickname.value.trim())
+      : Boolean(form.elements.bio.value.trim() || (form.elements.tweets.value.trim() && form.elements.tweets.value !== copy.samplePosts))
+  );
+  if (forms.length) for (const link of document.querySelectorAll('.site-header a[href], .sampler a[href]')) {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      if (link.href !== location.href && Array.from(forms).some(dirty) && !window.confirm(copy.discard)) event.preventDefault();
+    });
   }
 
   const shared = {
