@@ -13,6 +13,8 @@ export interface ResultPageProps {
   type: AuraType; locale: Locale; mode: 'text' | 'username'; preview?: boolean; evidenceLabels: string[];
   canonicalUrl: string; alternates: Record<Locale, string>; ogImage: string; tweetIntentUrl: string; ads: AdsConfig;
   adsterra: boolean;
+  socialBar: boolean;
+  popunder: string;
   metrics: boolean;
 }
 export function resultPage(p: ResultPageProps) {
@@ -85,13 +87,16 @@ export function resultPage(p: ResultPageProps) {
       <div><dt>${fields.habitat}</dt><dd>${field.habitat}</dd></div>
       <div><dt>${fields.reaction}</dt><dd>${field.reaction}</dd></div>
     </dl></details>` : ''}
+    ${p.adsterra ? adsterraBanner(adLabel) : ''}
     <section class="sw" aria-label="${t.text}">
       <article class="card sw__card"><span aria-hidden="true">✦</span><h2>${t.strength}</h2><p>${type.strength}</p></article>
       <article class="card sw__card"><span aria-hidden="true">◇</span><h2>${t.weakness}</h2><p>${type.weakness}</p></article>
     </section>
     <a class="btn btn--ghost again" href="${fromText ? home : home + '#shot'}">${fromText ? t.again : t.retry} <svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg></a>
     <a class="archive-back" href="${home}#archive">↳ ${archive.back}</a>
-    ${p.adsterra ? adsterraBanner(adLabel) : adsOn ? adSlot(slot, p.ads) : ''}
+    ${adsOn ? adSlot(slot, p.ads) : ''}
+    ${p.socialBar ? html`<div data-social-ad data-ad-title="${adLabel}"></div>` : ''}
+    ${p.popunder ? html`<div data-popunder="${p.popunder}" hidden></div>` : ''}
   `;
   return layout({ title, ogTitle: title, description, canonicalUrl: p.canonicalUrl, ogImage: p.ogImage,
     locale, alternates: p.alternates, headExtra: adsOn ? adsHeadScript(p.ads) : undefined,

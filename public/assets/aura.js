@@ -3,6 +3,48 @@
   const txt = document.getElementById('aura-ui');
   const copy = txt ? JSON.parse(txt.textContent) : {};
   const locale = document.documentElement.lang;
+  const socialAd = document.querySelector('[data-social-ad]');
+  if (socialAd) {
+    const frame = document.createElement('iframe');
+    frame.title = socialAd.dataset.adTitle;
+    frame.sandbox = 'allow-scripts allow-popups';
+    frame.referrerPolicy = 'no-referrer';
+    frame.tabIndex = -1;
+    frame.src = '/api/ad-social';
+    window.addEventListener('message', event => {
+      if (event.origin !== 'null' || event.source !== frame.contentWindow || event.data?.type !== 'auracheck-social-ad') return;
+      const visible = event.data.visible === true;
+      socialAd.classList.toggle('social-ad--visible', visible);
+      document.body.classList.toggle('has-social-ad', visible);
+      frame.tabIndex = visible ? 0 : -1;
+    });
+    socialAd.classList.add('social-ad');
+    socialAd.append(frame);
+  }
+
+  const popunder = document.querySelector('[data-popunder]')?.dataset.popunder;
+  if (popunder) {
+    const loadPopunder = () => {
+      const key = 'auracheck-popunder-last-load';
+      const now = Date.now();
+      try {
+        const previous = Number(localStorage.getItem(key));
+        if (previous && now - previous < 24 * 60 * 60 * 1000) return;
+        localStorage.setItem(key, String(now));
+      } catch {
+        // Without persistent storage we cannot enforce the configured frequency.
+        return;
+      }
+      const script = document.createElement('script');
+      script.setAttribute('data-cfasync', 'false');
+      script.referrerPolicy = 'strict-origin';
+      script.src = popunder;
+      document.body.append(script);
+    };
+    if (navigator.locks?.request) navigator.locks.request('auracheck-popunder', loadPopunder).catch(() => {});
+    else loadPopunder();
+  }
+
   const forms = document.querySelectorAll('[data-form]');
   const archive = document.querySelector('[data-archive]');
   if (archive) {

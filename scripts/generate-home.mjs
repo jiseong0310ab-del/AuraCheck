@@ -181,6 +181,7 @@ ${absolute}
 <p class="form-error" role="alert" hidden data-error></p><button class="btn btn--ghost block" type="submit">${e(t.drawButton)}</button></form>
 </details></aside></div>
 </main>
+<div data-social-ad data-ad-title="${{ko:'광고',en:'Advertisement',ja:'広告'}[l]}"></div>
 <footer class="site-footer shell"><span>© AuraCheck</span><span>${e(t.footer)}</span></footer>
 <script type="application/json" id="aura-ui">${JSON.stringify(Object.fromEntries(['sample','clearSample','samplePosts','discard','uploadError','uploadBusy','uploadDone','uploadPartial','uploadRefused','uploadCanceled','emptyText','emptyNickname','submitting'].map(k=>[k,t[k]]))).replace(/</g,'\\u003c')}</script>
 <script src="${scriptUrl}" defer></script></body></html>

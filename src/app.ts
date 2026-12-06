@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { adDocument, adsterraUnits, socialBarObserver } from './lib/adsterra';
 import { localizedSignalLabel } from './data/global-signals';
 import { getTypeById } from './data/types';
 import { localizeType } from './data/type-locales';
@@ -20,7 +21,7 @@ const labelsFor = (keys: Parameters<typeof evidenceLabels>[0], locale: Locale) =
 app.use('*', async (c, next) => {
   await next();
   c.header('X-Content-Type-Options', 'nosniff');
-  const banner = c.req.path === '/api/ad-banner';
+  const banner = c.req.path === '/api/ad-banner' || c.req.path === '/api/ad-social';
   c.header('Referrer-Policy', banner ? 'strict-origin' : 'no-referrer');
   c.header('X-Frame-Options', banner ? 'SAMEORIGIN' : 'DENY');
   c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
@@ -72,12 +73,25 @@ app.post('/api/analyze', async (c) => {
 });
 
 app.get('/api/ad-banner', c => {
-  const code = c.env?.ADSTERRA_BANNER_HTML?.trim();
+  const { bannerKey, bannerHtml } = adsterraUnits(c.env);
+  const code = bannerKey
+    ? `<script>window.atOptions={key:'${bannerKey}',format:'iframe',height:250,width:300,params:{}};</script>
+<script data-cfasync="false" src="https://bicea.org/22/${bannerKey}"></script>`
+    : bannerHtml;
   c.header('Cache-Control', 'no-store');
   if (!code) return c.notFound();
   c.header('X-Robots-Tag', 'noindex');
   c.header('Content-Security-Policy', "sandbox allow-scripts allow-popups; frame-ancestors 'self'; base-uri 'none'; object-src 'none'");
-  return c.html('<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;overflow:hidden}</style></head><body>' + code + '</body></html>');
+  return c.html(adDocument(code));
+});
+
+app.get('/api/ad-social', c => {
+  const { socialBar } = adsterraUnits(c.env);
+  c.header('Cache-Control', 'no-store');
+  if (!socialBar) return c.body(null, 204);
+  c.header('X-Robots-Tag', 'noindex');
+  c.header('Content-Security-Policy', "sandbox allow-scripts allow-popups; frame-ancestors 'self'; base-uri 'none'; object-src 'none'");
+  return c.html(adDocument(socialBarObserver + `<script data-cfasync="false" src="${socialBar}"></script>`));
 });
 
 app.post('/api/e', async c => {
@@ -122,11 +136,17 @@ app.get('/result/card', (c) => {
   const alternates = Object.fromEntries(LOCALES.map(l => [l, link(l, true)])) as Record<Locale, string>;
   const ogImage = url.origin + `/og/types/${typeId}.jpg`;
   const publicResult = !c.req.query('e') && (preview || mode === 'text');
+  const units = adsterraUnits(c.env);
+  const popunderEligible = publicResult && !preview &&
+    [...url.searchParams].every(([key, value]) =>
+      (key === 't' && value === String(typeId)) || (key === 'lang' && value === locale));
   const labels = !preview && mode === 'text' ? labelsFor(evidence, locale) : [];
   c.header('Cache-Control', evidence.length ? 'private, no-store' : 'no-cache');
   return c.html(resultPage({ type, locale, mode, preview, evidenceLabels: labels,
     canonicalUrl, alternates, ogImage, tweetIntentUrl: buildTweetIntentUrl(type, canonicalUrl, locale), ads: getAdsConfig(c.env),
-    adsterra: Boolean(publicResult && c.env?.ADSTERRA_BANNER_HTML?.trim()),
+    adsterra: Boolean(publicResult && (units.bannerKey || units.bannerHtml)),
+    socialBar: Boolean(publicResult && units.socialBar),
+    popunder: popunderEligible ? units.popunder : '',
     metrics: c.env?.AURA_METRICS === 'log' }));
 });
 

@@ -35,11 +35,12 @@ The separate Worker configuration serves the static home, OCR assets and languag
 
 Main moving parts: `scripts/generate-home.mjs` and `public/assets/aura.*` (mobile interface), `public/assets/ocr*.js` (screenshot text), `src/lib/analyzer.ts` (heuristics), `src/data/types.ts` (Korean original archetypes), `src/app.ts` (form, API, and share-card routes).
 
-### Adsterra 배너
+### Adsterra 광고
 
-Adsterra Publisher에서 300×250 Display Banner를 승인받은 뒤, Cloudflare
-Workers의 **Settings → Variables and Secrets**에서 `ADSTERRA_BANNER_HTML`에
-발급된 HTML 전체를 Secret으로 등록하고 저장·배포합니다. 코드에 배너를 추가할 필요 없이
-자료실 예시와 근거가 없는 공개 분석 카드 하단에 하나씩 나타납니다. 광고는
-격리된 iframe에서 로드되며, 실제 소재와 클릭은 승인된 코드로 확인합니다.
-계정에서 ads.txt 항목을 발급한 경우 `public/ads.txt`에 해당 줄을 추가합니다.
+운영 Workers의 공개 광고 영역 ID는 `wrangler.worker.toml`의 `[vars]`에 있습니다.
+
+- `ADSTERRA_BANNER_KEY`: 공개 결과의 공유·궁합 아래, 장단점 위에 300×250 Display Banner를 배치합니다. 기존 `ADSTERRA_BANNER_HTML`은 키가 없을 때 사용할 수 있습니다.
+- `ADSTERRA_POPUNDER_URL`: 공개 분석 결과에서만 로드합니다. 같은 브라우저에서 스크립트 로드를 24시간에 한 번으로 제한합니다. 실제 광고 빈도도 Adsterra에서 1회/24시간으로 설정합니다.
+- `ADSTERRA_SOCIAL_BAR_URL`: 한·영·일 홈과 공개 결과의 하단에 표시합니다. Adsterra에서 하단 위젯 형식을 지정합니다. 모바일에서 입력 필드에 포커스하면 숨깁니다.
+
+배너와 Social Bar는 격리된 프레임에서 로드합니다. 광고를 끄려면 해당 변수를 빈 문자열로 배포합니다. 배너의 기존 HTML 설정도 함께 비웁니다. 계정에서 `ads.txt` 항목을 발급했다면 `public/ads.txt`에 추가합니다.
