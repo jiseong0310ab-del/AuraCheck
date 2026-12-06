@@ -14,6 +14,10 @@ const draft = 'Synthetic text kept on this device until explicitly submitted.';
 const syntheticScreenshotText = 'I built a small game in 3 days.';
 
 function url(path) { return new URL(path, origin).href; }
+function artPath(imageUrl) {
+  return new URL(imageUrl, origin).pathname
+    .replace(/\/thumbs\/(\d+)-(?:240|480)\.webp$/, '/types/$1.webp');
+}
 
 try {
   const page = await browser.newPage({
@@ -80,13 +84,19 @@ try {
     assert.equal(remade.length, 100);
     for (const id of [3, 4, 7, 12, 21, 23]) {
       const homeArt = await page.locator('.sample-list a[href*="t=' + id + '&"] img').getAttribute('src');
-      assert.equal(new URL(homeArt, origin).href, remade.find(entry => new URL(entry.href).searchParams.get('t') === String(id)).art);
+      const archivedArt = remade.find(entry => new URL(entry.href).searchParams.get('t') === String(id)).art;
+      assert.equal(artPath(homeArt), artPath(archivedArt));
+      if (artPath(homeArt).endsWith('.webp')) {
+        assert.match(new URL(homeArt, origin).pathname, new RegExp('/thumbs/' + id + '-480\\.webp$'));
+        assert.match(new URL(archivedArt).pathname, new RegExp('/thumbs/' + id + '-240\\.webp$'));
+      }
     }
     for (const { href, art } of remade) {
       await page.goto(href);
       const image = page.locator('.result__art');
       await page.waitForFunction(() => document.querySelector('.result__art').naturalWidth > 0);
-      assert.equal(new URL(await image.getAttribute('src'), origin).href, art);
+      const resultArt = new URL(await image.getAttribute('src'), origin).href;
+      assert.equal(new URL(resultArt).pathname, artPath(art));
       const composition = page.locator('.result--composed');
       if (await composition.count()) {
         const typography = await composition.evaluate(card => ({
@@ -97,7 +107,7 @@ try {
         assert.equal(typography.titleColor, typography.cardColor, href + ': inherited headline color');
         assert.equal(typography.artworkFit, 'contain', href + ': cropped illustration');
       }
-      assert.equal(new URL(await page.locator('[data-share-card]').getAttribute('data-card-art'), origin).href, art);
+      assert.equal(new URL(await page.locator('[data-share-card]').getAttribute('data-card-art'), origin).href, resultArt);
       for (const width of [320, 390, 1024]) {
         await page.setViewportSize({ width, height: 844 });
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), href + ': overflow at ' + width);
