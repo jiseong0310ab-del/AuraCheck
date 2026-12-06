@@ -446,6 +446,186 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "「ふと思ったんだけど」のための設計図十二枚。", observation: "思いつきに見える投稿時刻も絵文字も先に決める。", habitat: "予約投稿の企画フォルダ", reaction: "このネタにも議事録あるの？", alias: "思いつき投稿の設計責任者" },
     },
   },
+  5: {
+    edition: 'softfocus',
+    composed: true,
+    masthead: 'SOFT FOCUS / LIVE',
+    notes: {
+      ko: { verdict: "다정한 답장 도착. 관찰 기록은 이미 작성 완료.", observation: "위로 멘션을 남기고 그 사람이 어제 한 말도 같이 기억한다.", habitat: "따뜻한 리플 아래 비공개 관찰 노트", reaction: "차 마시다 언제 CCTV 달았어?", alias: "다정 관찰 카메라" },
+      en: { verdict: "A warm reply. The observation log is already complete.", observation: "Leaves a kind reply and remembers exactly what the person said yesterday.", habitat: "Private notes behind a warm reply", reaction: "When did you put up the camera?", alias: "Soft-Focus Observer" },
+      ja: { verdict: "優しい返信が到着。観察記録は作成済み。", observation: "慰めのリプを送り、昨日の発言まで覚えている。", habitat: "優しいリプの裏の観察ノート", reaction: "お茶の間にいつ監視カメラ付けたの？", alias: "見守りカメラ係" },
+    },
+  },
+  7: {
+    edition: 'openingnight',
+    composed: true,
+    masthead: 'TONIGHT: MY DIARY',
+    notes: {
+      ko: { verdict: "오늘 일기 공개 낭독. 관객은 팔로워 전원.", observation: "비공개 메모에 썼던 얘기를 새벽 타임라인에 이어 쓴다.", habitat: "막 내릴 시간이 없는 공개 일기장", reaction: "오늘 공연도 보고 있다는 티 내면 안 되지?", alias: "공개 일기장 장기공연" },
+      en: { verdict: "Tonight’s reading: the diary. All followers are seated.", observation: "Continues the private note on the timeline at two in the morning.", habitat: "A public diary without a curtain call", reaction: "Are we supposed to clap or pretend we didn’t see?", alias: "The Open Diary Residency" },
+      ja: { verdict: "今夜の日記を朗読。客席にはフォロワー全員。", observation: "非公開メモの続きを深夜のTLに書く。", habitat: "終演時刻のない公開日記帳", reaction: "拍手するの？ 見なかったふり？", alias: "公開日記のロングラン公演" },
+    },
+  },
+  14: {
+    edition: 'weathercard',
+    composed: true,
+    masthead: 'ALL-CLEAR INSTRUCTIONS',
+    notes: {
+      ko: { verdict: "장대비가 내려도 안내 방송은 “다 잘될 거야.”", observation: "상황 설명이 끝나기 전에 긍정 답글을 먼저 올린다.", habitat: "우산 뒤집힌 사진의 첫 위로 멘션", reaction: "일단 우산부터 다시 펴볼까?", alias: "우중 낙관 안내원" },
+      en: { verdict: "Torrential rain. Announcement: it’ll all work out.", observation: "Posts reassurance before anyone finishes explaining the problem.", habitat: "The first reply under a photo of an inside-out umbrella", reaction: "Could we start by fixing the umbrella?", alias: "All-Clear Weather Attendant" },
+      ja: { verdict: "土砂降り。館内放送は「全部うまくいきます」。", observation: "事情を聞き終える前に前向きな返信を送る。", habitat: "傘が裏返った写真についた最初の励まし", reaction: "まず傘を戻してみない？", alias: "豪雨時ポジティブ案内係" },
+    },
+  },
+  27: {
+    edition: 'waterline',
+    composed: true,
+    masthead: 'VISIBLE ABOVE THE WATER',
+    notes: {
+      ko: { verdict: "수면 위엔 ㅋㅋ. 그 밑에 오늘치 전부가 매달려 있다.", observation: "낮엔 농담으로 답하고 새벽에 한 줄만 남긴다.", habitat: "새벽 한 줄을 올리고 지운 자리", reaction: "그 ㅋㅋ 붙이고 한참 쓰다 지웠지.", alias: "웃음 아래 침강물" },
+      en: { verdict: "A little “lol” on the surface. The whole day hangs from it.", observation: "Replies with jokes in daylight and shows up at midnight with one heavy line.", habitat: "Where the late-night one-liner was deleted", reaction: "You typed a whole paragraph after that “lol,” didn’t you?", alias: "Weight Below the Waterline" },
+      ja: { verdict: "水面には「笑」。その下に今日一日分が沈んでいる。", observation: "昼は冗談で返し、深夜に一文だけ残す。", habitat: "深夜の一文を消した跡", reaction: "その「笑」のあと、だいぶ書いて消したよね。", alias: "笑いの下の沈下物" },
+    },
+  },
+  39: {
+    edition: 'profiletriptych',
+    composed: true,
+    masthead: 'THREE BIOS, ONE DAY',
+    notes: {
+      ko: { verdict: "아침 바이오: 다 된다. 밤 바이오: 다 끝났다.", observation: "기분이 바뀔 때마다 계정 소개도 현행화한다.", habitat: "같은 날 만든 프로필 캡처 세 장", reaction: "점심 버전은 무슨 일이 있었던 거야?", alias: "프로필 일중 변동 기록" },
+      en: { verdict: "Morning bio: anything is possible. Midnight bio: it’s over.", observation: "Updates the profile every time the mood changes.", habitat: "Three profile screenshots from the same day", reaction: "What happened in the lunchtime version?", alias: "Intraday Bio Bulletin" },
+      ja: { verdict: "朝のプロフ「なんでもできる」。夜のプロフ「全部終わった」。", observation: "気分が変わるたびプロフィールも更新する。", habitat: "同じ日のプロフを撮った三枚のスクショ", reaction: "昼版には何があったの？", alias: "プロフ日中変動記録" },
+    },
+  },
+  43: {
+    edition: 'constellation',
+    composed: true,
+    masthead: 'THE COFFEE OMEN',
+    notes: {
+      ko: { verdict: "컵 자국 하나 관측. 운명과의 연결은 본인이 그렸다.", observation: "우연히 반복된 사소한 일을 묶어 인생 결론을 올린다.", habitat: "커피 사진 아래 한 문단짜리 신탁", reaction: "그건 컵 받침이 없어서 그래.", alias: "컵 자국 점성술사" },
+      en: { verdict: "One coffee ring observed. The line to destiny was added later.", observation: "Threads together small coincidences and posts a life lesson.", habitat: "An oracle under a photo of a coffee cup", reaction: "That just means you need a coaster.", alias: "Coffee Ring Astrologer" },
+      ja: { verdict: "コーヒーの輪染みを一つ観測。運命への線は本人が追記。", observation: "小さな偶然をつなげて人生訓を投稿する。", habitat: "コーヒー写真の下の御告げ", reaction: "コースターがなかっただけだよ。", alias: "輪染み占星術師" },
+    },
+  },
+  45: {
+    edition: 'lifeboat',
+    composed: true,
+    masthead: 'EVERYONE ABOARD',
+    notes: {
+      ko: { verdict: "남의 슬픔은 전부 구조 완료. 본인 자리는 남겨두지 않았다.", observation: "사연마다 달려가 위로 리플을 달고 자기 일은 뒤로 미룬다.", habitat: "서로 울어주는 인용에서 가장 바쁜 계정", reaction: "너도 보트에 타야 돼.", alias: "남의 눈물 구조대" },
+      en: { verdict: "Rescued everybody’s feelings. Forgot to leave a seat for themself.", observation: "Rushes to the replies to comfort everyone and postpones their own stuff.", habitat: "Busiest mutual in an emotional quote chain", reaction: "You’re allowed to get in the boat too.", alias: "Other People’s Feelings Lifeguard" },
+      ja: { verdict: "みんなの気持ちを救助完了。自分の席は確保し忘れた。", observation: "慰めのリプに駆けつけ、自分の用事はあと回し。", habitat: "一緒に泣く相互の中でいちばん忙しい人", reaction: "あなたもボートに乗っていいんだよ。", alias: "他人の涙の救助隊" },
+    },
+  },
+  48: {
+    edition: 'radar',
+    composed: true,
+    masthead: 'UNCONFIRMED INCOMING',
+    notes: {
+      ko: { verdict: "“ㅇㅋ” 한 건 포착. 위협 수위는 확대 해석 중.", observation: "마침표 하나를 팀 전체의 기류처럼 읽는다.", habitat: "짧은 답장 뒤 의미 분석 회의", reaction: "내가 그때 그냥 한 손으로 쳤어.", alias: "답장 감도 최대 레이더" },
+      en: { verdict: "One “ok” detected. Alarm at max.", observation: "Reads a full stop as a group decision about them.", habitat: "The debrief immediately after a short reply", reaction: "I was typing with one hand.", alias: "Reply Radar at Maximum Sensitivity" },
+      ja: { verdict: "「了解」を一件捕捉。脅威レベルは拡大解釈中。", observation: "句点ひとつからグループ全体の空気を読む。", habitat: "短い返信の直後に始まる意味分析会議", reaction: "あのとき片手で打ってただけ。", alias: "感度最大の返信レーダー" },
+    },
+  },
+  55: {
+    edition: 'rewind',
+    composed: true,
+    masthead: 'ALWAYS IN REWIND',
+    notes: {
+      ko: { verdict: "타임라인 최신 글도 시작은 “그때 우리 때는.”", observation: "지금 유행을 이야기하다 옛날 타임라인으로 되감는다.", habitat: "옛 계정 캡처를 또 올리는 기념일", reaction: "그 시절 얘기 지난주에도 재방송했어.", alias: "전성기 재방 편성자" },
+      en: { verdict: "The newest post still opens with “back in my day.”", observation: "Starts on a current meme and rewinds to an older timeline.", habitat: "An anniversary post with the same ancient screenshot", reaction: "That episode already reran last week.", alias: "Glory Days Rerun Scheduler" },
+      ja: { verdict: "最新ポストも出だしは「昔はね」。", observation: "今のネタから昔のTLへ巻き戻す。", habitat: "古い垢のスクショをまた載せる記念日", reaction: "その時代の話、先週も再放送してた。", alias: "全盛期再放送担当" },
+    },
+  },
+  59: {
+    edition: 'wreckreport',
+    composed: true,
+    masthead: 'THE INCIDENT MINUTE BY MINUTE',
+    notes: {
+      ko: { verdict: "넘어진 건 3초. 경위 설명은 17트윗.", observation: "실패 과정을 시간대별로 다시 올려 원본보다 길게 남긴다.", habitat: "“망했다” 다음 날 올라오는 추가 경위", reaction: "나 이제 사고 시각까지 외웠어.", alias: "실패 속보 연속 보도팀" },
+      en: { verdict: "The fall took three seconds. The incident thread took seventeen posts.", observation: "Reconstructs every minute of a small failure in more detail than the event itself.", habitat: "The follow-up investigation one day after “I blew it”", reaction: "I know the exact time of impact now.", alias: "Failure Rolling News Desk" },
+      ja: { verdict: "転んだのは三秒。経緯説明は十七ポスト。", observation: "失敗を時系列で再構成して、実際より長く公開する。", habitat: "「終わった」の翌日に上がる追加報告", reaction: "もう事故発生時刻まで覚えたよ。", alias: "失敗速報の続報班" },
+    },
+  },
+  61: {
+    edition: 'threadwall',
+    composed: true,
+    masthead: 'RELATIONSHIP MAP / PUBLIC',
+    notes: {
+      ko: { verdict: "맞팔과 손절이 전부 공개 지도에 업데이트됐다.", observation: "프로필과 고정글만 읽어도 이번 주 관계도가 보인다.", habitat: "이름 없이도 누군지 다 아는 인용", reaction: "우리 얘기 거기 다 나와 있던데.", alias: "공개 관계도 갱신 담당" },
+      en: { verdict: "New mutuals and unfollows are already on the public map.", observation: "The bio and pinned post reveal exactly who is close this week.", habitat: "The unnamed quote everybody recognizes", reaction: "Our whole situation was on there.", alias: "Public Relationship Map Editor" },
+      ja: { verdict: "相互も縁切りも公開地図に更新済み。", observation: "自己紹介と固定ポストだけで今週の相関図が読める。", habitat: "名前なしでも誰の話かわかる引用", reaction: "うちの件、そこに全部載ってたよ。", alias: "公開相関図の更新係" },
+    },
+  },
+  65: {
+    edition: 'switchboard',
+    composed: true,
+    masthead: 'ANYONE ON THE LINE?',
+    notes: {
+      ko: { verdict: "열어둔 연락선은 열두 개. 기다리는 건 답장 하나.", observation: "바이오와 고정글에 멘션 환영을 써두고 계속 알림을 본다.", habitat: "“아무나 말 걸어줘” 다음 새로고침", reaction: "나한테 먼저 걸어도 돼.", alias: "맡겨둔 전화 없는 교환원" },
+      en: { verdict: "Twelve lines open. Waiting for one reply.", observation: "Pins “DMs open” and keeps refreshing notifications.", habitat: "One refresh after “someone please talk to me”", reaction: "You can call me first, you know.", alias: "Switchboard with No Incoming Calls" },
+      ja: { verdict: "回線は十二本。待っているのは返信ひとつ。", observation: "プロフと固定に「リプ歓迎」。通知欄を何度も見る。", habitat: "「誰か話しかけて」の次の更新", reaction: "こっちに先に話しかけてもいいよ。", alias: "着信待ちの交換手" },
+    },
+  },
+  68: {
+    edition: 'rapidreply',
+    composed: true,
+    masthead: 'REPLY SERVICE / OPEN 24H',
+    notes: {
+      ko: { verdict: "멘션 올린 지 8초. 이미 상담이 종료됐다.", observation: "짧은 인사에도 감사 인사와 후속 안내를 붙여 답한다.", habitat: "답글 속도가 원글보다 빠른 계정", reaction: "인사한 거였지 문의 접수한 게 아닌데.", alias: "리플 즉시 상담 창구" },
+      en: { verdict: "Eight seconds since the mention. Ticket already resolved.", observation: "Answers a greeting with a thank-you and next steps.", habitat: "The account whose reply is faster than the post", reaction: "That was a hello, not a support ticket.", alias: "Instant Reply Help Desk" },
+      ja: { verdict: "メンションから八秒。もう対応完了。", observation: "挨拶にお礼と次の手順まで添えて返信する。", habitat: "元ポストよりリプが速いアカウント", reaction: "挨拶しただけで問い合わせじゃないよ。", alias: "リプ即応窓口" },
+    },
+  },
+  69: {
+    edition: 'reactionmask',
+    composed: true,
+    masthead: 'REACTION PLAYBACK',
+    notes: {
+      ko: { verdict: "리액션은 저장됐다. 대화 내용은 저장되지 않았다.", observation: "완벽한 놀람과 공감을 보인 뒤 다음 날 같은 질문을 한다.", habitat: "“헐 진짜요?”가 연속 재생되는 대화", reaction: "어제 설명한 게 지금 이 얘기야.", alias: "공감 표정 재생기" },
+      en: { verdict: "Reaction saved. Conversation discarded.", observation: "Delivers perfect surprise, then asks the same question tomorrow.", habitat: "The chat with “omg really?” on loop", reaction: "This is what I explained yesterday.", alias: "Reaction Playback Machine" },
+      ja: { verdict: "リアクションを保存。会話の内容は未保存。", observation: "驚きも共感も完璧。翌日また同じことを聞く。", habitat: "「え、ほんと？」が連続再生される会話", reaction: "昨日説明したのがこの話だよ。", alias: "共感リアクション再生機" },
+    },
+  },
+  75: {
+    edition: 'sunsetstall',
+    composed: true,
+    masthead: 'MIDNIGHT FEELINGS FOR SALE',
+    notes: {
+      ko: { verdict: "노을은 방금 졌고, 감성은 진열대에 방금 들어왔다.", observation: "진짜로 감동하고 그 순간을 포장해서 타임라인에 진열한다.", habitat: "새벽 한 줄 옆 노을 사진 매대", reaction: "그 감성, 오늘만 파나요?", alias: "노을 소매점" },
+      en: { verdict: "The sun just set. The feelings are now on the shelf.", observation: "Genuinely feels it and then packages it for the timeline.", habitat: "The sunset photo display beside a midnight one-liner", reaction: "Is that feeling a limited release?", alias: "Retailer of Sunsets" },
+      ja: { verdict: "夕日が沈んだ。その感情はただいま入荷。", observation: "本気で感動して、その瞬間を包装してTLに並べる。", habitat: "深夜の一文の隣にある夕焼け売り場", reaction: "そのエモさは今日限定ですか？", alias: "夕焼け小売店" },
+    },
+  },
+  77: {
+    edition: 'evidenceheat',
+    composed: true,
+    masthead: 'ARGUMENT AT BOILING POINT',
+    notes: {
+      ko: { verdict: "전제 하나: 화가 났다. 근거는 이 전제에서 모두 파생됐다.", observation: "감정적으로 답하기 싫다고 말한 뒤 반박을 다섯 개 올린다.", habitat: "번호 매겨진 인용 속 마지막 문단", reaction: "요점은 화났다는 거 맞지?", alias: "감정 근거 제출인" },
+      en: { verdict: "Premise one: I’m mad. All evidence follows from premise one.", observation: "Says they won’t answer emotionally, then posts five rebuttals.", habitat: "The last numbered paragraph of the quote post", reaction: "So the main point is that you’re mad, right?", alias: "Submitter of Emotional Evidence" },
+      ja: { verdict: "前提一：腹が立った。根拠はすべてこの前提から派生。", observation: "感情的には返さないと言って反論を五つ並べる。", habitat: "番号付き引リツの最後の段落", reaction: "要するに怒ってるんだよね？", alias: "感情の根拠提出人" },
+    },
+  },
+  80: {
+    edition: 'hotmic',
+    composed: true,
+    masthead: 'THE MIC WAS LIVE',
+    notes: {
+      ko: { verdict: "전송 확인창이 뜨기도 전에 이미 솔직했다.", observation: "생각과 게시 사이 거리가 짧아서 친구들이 후속 공지를 써준다.", habitat: "“이거 지워야 하나” 직전의 게시물", reaction: "정정문은 이번에도 우리가 쓰면 돼?", alias: "전송 전 검토 생략 생방송" },
+      en: { verdict: "The confirmation dialog hadn’t loaded. They’d already been honest.", observation: "Posts straight from the thought and leaves the follow-up to friends.", habitat: "The moment before “should I delete this?”", reaction: "Are we writing the correction again?", alias: "Live Without a Review Button" },
+      ja: { verdict: "確認画面より先に本音が出た。", observation: "思いつきから投稿までが短く、後始末は友だちが担当。", habitat: "「これ消したほうがいいかな」の直前", reaction: "今回も訂正文は私たちが書くの？", alias: "送信前チェックなしの生配信" },
+    },
+  },
+  98: {
+    edition: 'crackcast',
+    composed: true,
+    masthead: 'LIVE CRACK REPORT',
+    notes: {
+      ko: { verdict: "댓글 하나로 금이 갔다. 균열 경과는 실시간 공개 중.", observation: "한 줄에 마음이 상하면 그 상태를 다시 여러 줄로 올린다.", habitat: "타임라인에 계속 올라오는 마음 상태 속보", reaction: "읽었어. 이제 잠깐 화면 내려놓자.", alias: "실시간 균열 중계자" },
+      en: { verdict: "One reply left a crack. Updates are live.", observation: "A one-line reply hurts, and the recovery gets multiple posts.", habitat: "The timeline’s ongoing condition updates", reaction: "I saw it. Can we put down the phone for a second?", alias: "Live Crack Broadcaster" },
+      ja: { verdict: "リプ一件でひび。経過はリアルタイム公開中。", observation: "一行で傷ついて、その状態をまた何行も投稿する。", habitat: "TLに続く気持ちの速報欄", reaction: "読んだよ。ちょっと画面置こう。", alias: "ひび割れ実況係" },
+    },
+  },
 };
 
 export const fieldLabels = {

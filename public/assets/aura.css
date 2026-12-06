@@ -396,7 +396,7 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
   grid-template-columns: minmax(0, 1fr);
   isolation: isolate;
 }
-.result--composed .result__copy { display: contents; }
+.result.result--composed .result__copy { display: contents; color: inherit; }
 .result--composed .case-verdict { grid-area: mast; padding: 10px 14px; }
 .result--composed .result__tags { grid-area: tags; margin: 0; padding: 8px 14px; }
 .result--composed h1 { grid-area: name; margin: 0; padding: 12px 14px; text-wrap: balance; }
@@ -466,3 +466,175 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 }
 .result[data-edition="blueprint"] h1 { font-family: var(--mono); margin-left: 10px; }
 .result[data-edition="blueprint"] .roast { border: 1px solid #9ecdeb; margin: 12px 16px; }
+
+.result[data-edition="softfocus"] .case-verdict { border-color: #926080; }
+
+.result[data-edition="openingnight"] .case-verdict { border-color: #eaa39b; }
+
+.result[data-edition="weathercard"] .case-verdict { border-color: #415eaf; }
+
+.result[data-edition="waterline"] .case-verdict { border-color: #9accb8; }
+
+.result[data-edition="profiletriptych"] .case-verdict { border-color: #a14b70; }
+
+.result[data-edition="softfocus"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-areas: 'mast mast' 'name name' 'tags artwork' 'verdict verdict' 'foot foot';
+  background: #daeedc; color: #253132;
+}
+.result[data-edition="softfocus"] .result__media { margin: 8px 12px 8px 0; border: 7px solid #f8f1dc; }
+.result[data-edition="softfocus"] .result__tags { align-self: center; display: block; }
+.result[data-edition="softfocus"] h1 { font-weight: 780; }
+
+.result[data-edition="openingnight"].result--composed {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: 'artwork mast' 'artwork name' 'artwork verdict' 'tags tags' 'foot foot';
+  background: #351e28; color: #f6e5de;
+}
+.result[data-edition="openingnight"] .result__media { align-self: center; }
+.result[data-edition="openingnight"] h1 { font: 800 clamp(1.3rem,5vw,2.65rem)/1.13 Georgia,'Yu Mincho',serif; }
+.result[data-edition="openingnight"] .case-verdict { display: block; }
+
+.result[data-edition="weathercard"].result--composed {
+  grid-template-areas: 'mast' 'name' 'artwork' 'verdict' 'tags' 'foot';
+  background: #ffe788; color: #172e53;
+}
+.result[data-edition="weathercard"] h1 { font-weight: 950; letter-spacing: -.04em; }
+.result[data-edition="weathercard"] .roast { border-top: 7px double #415eaf; padding: 14px 16px; }
+
+.result[data-edition="waterline"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); grid-template-areas: 'mast mast' 'name artwork' 'name artwork' 'verdict verdict' 'tags tags' 'foot foot';
+  background: #132c35; color: #e3f5eb;
+}
+.result[data-edition="waterline"] h1 { font: 700 clamp(1.05rem,4.6vw,2.15rem)/1.18 Georgia,'Yu Mincho',serif; align-self: center; }
+.result[data-edition="waterline"] .result__media { align-self: center; }
+
+.result[data-edition="profiletriptych"].result--composed {
+  grid-template-areas: 'mast' 'name' 'artwork' 'tags' 'verdict' 'foot';
+  background: #eee4f0; color: #2a2035;
+}
+.result[data-edition="profiletriptych"] .result__tags { background: #cfbfd6; }
+.result[data-edition="profiletriptych"] .roast { margin: 10px 16px; border-left: 7px solid #a14b70; }
+.result[data-edition="openingnight"] .case-verdict span { display: block; margin-top: 4px; }
+
+.result[data-edition="constellation"] .case-verdict { border-color: #e6b579; }
+
+.result[data-edition="lifeboat"] .case-verdict { border-color: #705c4c; }
+
+.result[data-edition="radar"] .case-verdict { border-color: #c6e37a; }
+
+.result[data-edition="rewind"] .case-verdict { border-color: #83485c; }
+
+.result[data-edition="wreckreport"] .case-verdict { border-color: #a72938; }
+
+.result[data-edition="constellation"].result--composed {
+  grid-template-areas: 'mast' 'name' 'artwork' 'verdict' 'tags' 'foot';
+  background: #212339; color: #ffedca;
+}
+.result[data-edition="constellation"] h1 { font-family: Georgia,'Yu Mincho',serif; text-align: center; }
+.result[data-edition="constellation"]  .roast { text-align: right; margin: 14px 10px; border-bottom: 1px solid #e6b579; }
+
+.result[data-edition="lifeboat"].result--composed {
+  grid-template-areas: 'name' 'artwork' 'mast' 'verdict' 'tags' 'foot';
+  background: #cfebe2; color: #123842;
+}
+.result[data-edition="lifeboat"] .case-verdict { justify-content: space-between; border-top: 4px double #705c4c; }
+.result[data-edition="lifeboat"] .roast { background: #fff6e2; margin: 5px 20px 10px; }
+.result[data-edition="lifeboat"] h1 { font-style: italic; }
+
+.result[data-edition="radar"].result--composed {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-areas: 'mast artwork' 'name artwork' 'verdict artwork' 'tags artwork' 'foot foot';
+  background: #172431; color: #e9efda;
+}
+.result[data-edition="radar"] h1 { font: 800 clamp(1.16rem,4.5vw,2.25rem)/1.13 var(--mono); }
+.result[data-edition="radar"] .result__media { align-self: center; }
+.result[data-edition="radar"] .case-verdict { display: block; }
+
+.result[data-edition="rewind"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'mast mast' 'name name' 'artwork artwork' 'tags verdict' 'foot foot';
+  background: #f0d8bc; color: #322132;
+}
+.result[data-edition="rewind"] .result__media { padding: 8px 16px; background: #322132; }
+.result[data-edition="rewind"] .roast { border-left: 2px solid #83485c; }
+
+.result[data-edition="wreckreport"].result--composed {
+  grid-template-areas: 'mast' 'artwork' 'tags' 'name' 'verdict' 'foot';
+  background: #f8dd49; color: #271e26;
+}
+.result[data-edition="wreckreport"] .result__media { width: 78%; margin: 0 auto; transform: rotate(-1deg); border: 4px solid #a72938; }
+.result[data-edition="wreckreport"] h1 { font-weight: 950; }
+.result[data-edition="wreckreport"]  .result__tags { border-top: 7px solid #a72938; margin-top: 8px; }
+.result[data-edition="radar"] .case-verdict span { display: block; margin-top: 4px; }
+
+.result[data-edition="threadwall"] .case-verdict { border-color: #b43255; }
+
+.result[data-edition="switchboard"] .case-verdict { border-color: #f6a77c; }
+
+.result[data-edition="rapidreply"] .case-verdict { border-color: #498c63; }
+
+.result[data-edition="reactionmask"] .case-verdict { border-color: #a74069; }
+
+.result[data-edition="threadwall"].result--composed {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-areas: 'name name' 'artwork artwork' 'verdict mast' 'tags tags' 'foot foot';
+  background: #f2e4cf; color: #2f272c;
+}
+.result[data-edition="threadwall"] .case-verdict { border-left: 6px solid #b43255; display: block; }
+.result[data-edition="threadwall"] h1 { border-bottom: 2px dotted #b43255; }
+
+.result[data-edition="switchboard"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); grid-template-areas: 'mast mast' 'name name' 'tags artwork' 'verdict verdict' 'foot foot';
+  background: #2a1830; color: #ffedd6;
+}
+.result[data-edition="switchboard"] .result__tags { align-self: center; background: #54313b; }
+.result[data-edition="switchboard"] h1 { font-style: italic; }
+
+.result[data-edition="rapidreply"].result--composed {
+  grid-template-areas: 'mast' 'name' 'tags' 'artwork' 'verdict' 'foot';
+  background: #edf4db; color: #193330;
+}
+.result[data-edition="rapidreply"] h1 { font-family: var(--mono); }
+.result[data-edition="rapidreply"]  .roast { margin: 8px 12px; border: 2px dashed #498c63; }
+
+.result[data-edition="reactionmask"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'mast tags' 'artwork artwork' 'name name' 'verdict verdict' 'foot foot';
+  background: #fde0d0; color: #391f38;
+}
+.result[data-edition="reactionmask"] .result__media { width: 70%; margin: 0 auto; border-radius: 48% 48% 10% 10%; }
+.result[data-edition="reactionmask"] h1 { text-align: right; font-style: italic; }
+
+.result[data-edition="sunsetstall"] .case-verdict { border-color: #b44662; }
+
+.result[data-edition="evidenceheat"] .case-verdict { border-color: #a42b32; }
+
+.result[data-edition="hotmic"] .case-verdict { border-color: #ba3633; }
+
+.result[data-edition="crackcast"] .case-verdict { border-color: #afd6e0; }
+
+.result[data-edition="sunsetstall"].result--composed {
+  grid-template-areas: 'artwork' 'mast' 'name' 'tags' 'verdict' 'foot';
+  background: #f4d6be; color: #36263d;
+}
+.result[data-edition="sunsetstall"] h1 { letter-spacing: -.06em; font-weight: 650; }
+.result[data-edition="sunsetstall"]  .case-verdict { border-top: 7px double #b44662; }
+.result[data-edition="sunsetstall"]  .roast { background: #f8ebdc; margin: 0 13px 13px; }
+
+.result[data-edition="evidenceheat"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'mast mast' 'name name' 'artwork verdict' 'artwork tags' 'foot foot';
+  background: #f2e3d4; color: #362029;
+}
+.result[data-edition="evidenceheat"] .result__media { align-self: center; }
+.result[data-edition="evidenceheat"]  .roast { background: #fff5e8; margin: 5px 8px; border-top: 5px solid #a42b32; }
+
+.result[data-edition="hotmic"].result--composed {
+  grid-template-areas: 'mast' 'name' 'artwork' 'verdict' 'tags' 'foot';
+  background: #d5ecf0; color: #18344a;
+}
+.result[data-edition="hotmic"] h1 { text-transform: uppercase; line-height: .97; font-weight: 950; }
+.result[data-edition="hotmic"]  .case-verdict { color: #881d1d; }
+.result[data-edition="hotmic"]  .result__media { border-top: 6px solid #ba3633; border-bottom: 2px solid #ba3633; }
+
+.result[data-edition="crackcast"].result--composed {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 2.75fr); grid-template-areas: 'mast mast' 'name artwork' 'verdict artwork' 'tags tags' 'foot foot';
+  background: #293748; color: #edf6f5;
+}
+.result[data-edition="crackcast"] h1 { font: 630 clamp(1.1rem,4.9vw,2.2rem)/1.18 Georgia,'Yu Mincho',serif; }
+.result[data-edition="crackcast"]  .result__media { align-self: center; border-left: 1px solid #afd6e0; }
+.result[data-edition="crackcast"]  .roast { font-size: clamp(.8rem,2.6vw,1.1rem); }
