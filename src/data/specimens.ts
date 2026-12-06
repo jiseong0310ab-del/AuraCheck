@@ -10,6 +10,7 @@ type FieldNotes = {
 
 type Specimen = {
   edition: string;
+  composed?: true;
   masthead: string;
   notes: Record<Locale, FieldNotes>;
 };
@@ -373,6 +374,56 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ko: { verdict: "한 줄 요약은 12번 글에 있습니다. 먼저 1번부터 읽어주세요.", observation: "답에 도착하기 전에 스레드에 목차부터 붙인다.", habitat: "1/12에서 시작해 끝에서 다시 링크되는 글", reaction: "나 방금 결론 보려고 엘리베이터 탔어.", alias: "스레드 연장 인쇄 담당" },
       en: { verdict: "The one-line answer is in post twelve. Please begin at one.", observation: "Adds a table of contents before getting to the answer.", habitat: "A 1/12 thread that links back to part one", reaction: "I took an elevator to get to the point.", alias: "Thread Extension Press Operator" },
       ja: { verdict: "一行の結論は12ポスト目です。まず1からお読みください。", observation: "答えにたどり着く前にスレに目次を付ける。", habitat: "1/12で始まり、最後で1に戻される投稿", reaction: "結論までエレベーターで行ったよ。", alias: "スレ延長印刷係" },
+    },
+  },
+  40: {
+    edition: 'brunch',
+    composed: true,
+    masthead: 'WEEKEND EXPENSE REPORT',
+    notes: {
+      ko: { verdict: "브런치에서 건진 인사이트 3개. 브런치는 식었다.", observation: "주말 메뉴판도 다음 주 업무 글의 자료로 저장한다.", habitat: "쉬는 날 올린 회고 스레드", reaction: "휴식에 성과 지표 달면 그게 휴식이야?", alias: "주말 KPI 영수증" },
+      en: { verdict: "Three insights from brunch. Brunch went cold.", observation: "Saves the weekend menu as material for Monday’s work thread.", habitat: "The retrospective posted on a day off", reaction: "Did the nap hit its targets?", alias: "Weekend KPI Receipt" },
+      ja: { verdict: "ブランチから学びを三つ。料理は冷めた。", observation: "週末のメニュー表まで月曜の仕事ポスト用に保存する。", habitat: "休日に投稿された業務振り返り", reaction: "昼寝の目標は達成した？", alias: "休日KPIのレシート" },
+    },
+  },
+  51: {
+    edition: 'giftbox',
+    composed: true,
+    masthead: 'A LITTLE FRIENDLY ADVICE',
+    notes: {
+      ko: { verdict: "조언인 줄 알고 풀었더니 안에서 본인 성공담이 나왔다.", observation: "팁을 하나 준다고 시작해 자기 얘기로 스레드를 채운다.", habitat: "“도움 될까 봐”로 시작하는 인용RT", reaction: "리본만 빼면 네 자서전인데.", alias: "조언 포장 서비스" },
+      en: { verdict: "Unwrapped the advice. It was their origin story.", observation: "Offers one quick tip and fills the thread with their own milestones.", habitat: "The quote tweet that starts “in case this helps”", reaction: "Without the ribbon, that’s your memoir.", alias: "Advice Gift-Wrapping Desk" },
+      ja: { verdict: "助言を開封。中身は本人の成功談。", observation: "ちょっとしたコツから始めて、自分の武勇伝でスレを埋める。", habitat: "「参考になれば」で始まる引リツ", reaction: "リボン外したら自伝じゃん。", alias: "アドバイス包装係" },
+    },
+  },
+  52: {
+    edition: 'museum',
+    composed: true,
+    masthead: 'PERMANENT BOOKMARK COLLECTION',
+    notes: {
+      ko: { verdict: "북마크는 상설 전시. 실행은 아직 대여 중.", observation: "“나중에 해볼 것”을 폴더별로 저장하고 폴더만 다시 정리한다.", habitat: "북마크 탭의 가장 오래된 저장 폴더", reaction: "그 팁부터 써보고 후기 좀 줘.", alias: "실행 미소장 박물관" },
+      en: { verdict: "Bookmarks on permanent display. Action still out on loan.", observation: "Organizes tips by what to do later, then reorganizes the folders.", habitat: "The oldest collection in the bookmarks tab", reaction: "Try the first tip and report back.", alias: "Museum of Untried Advice" },
+      ja: { verdict: "ブクマは常設展示。実行は貸出中。", observation: "あとでやるコツを分類して、またフォルダだけ整理する。", habitat: "ブックマーク欄のいちばん古いフォルダ", reaction: "まず一個やって感想聞かせて。", alias: "未実行アドバイス博物館" },
+    },
+  },
+  74: {
+    edition: 'cutline',
+    composed: true,
+    masthead: 'EXECUTIVE SUMMARY',
+    notes: {
+      ko: { verdict: "달이 아름답다. 그래서 액션 아이템은요?", observation: "감성 트윗을 읽고 결론만 한 줄로 다시 정리한다.", habitat: "장문의 고백 아래 요약 요청", reaction: "달 보고 아무것도 안 해도 돼.", alias: "낭만 요약 담당" },
+      en: { verdict: "Beautiful moon. What’s the action item?", observation: "Reads the sentimental post and reduces it to one next step.", habitat: "Under a long confession asking for a TL;DR", reaction: "You can just look at the moon.", alias: "Romance Summary Desk" },
+      ja: { verdict: "月がきれいですね。で、次のアクションは？", observation: "感傷的なポストを読んで、結論だけ一行にする。", habitat: "長文の打ち明け話の下にある要約依頼", reaction: "月はただ眺めてていいんだよ。", alias: "ロマン要約係" },
+    },
+  },
+  82: {
+    edition: 'uncharted',
+    composed: true,
+    masthead: 'KNOWN UNKNOWNS',
+    notes: {
+      ko: { verdict: "모르는 곳은 지도에 정확히 표시했다. 출발은 아직이다.", observation: "“여긴 공부가 필요함”이라는 목록을 매주 정확하게 갱신한다.", habitat: "미지의 주제 목록과 출발 버튼 사이", reaction: "지도 되게 좋아. 우리 이제 가는 거야?", alias: "출발 전 탐험대" },
+      en: { verdict: "Mapped the unknowns in detail. Departure still pending.", observation: "Updates the list of things to study with impressive accuracy.", habitat: "Between the reading list and the Start button", reaction: "Great map. Are we actually going?", alias: "Expedition Still at Base Camp" },
+      ja: { verdict: "未知の場所は地図に正確に記載。出発はまだ。", observation: "「要勉強」の一覧は毎週きちんと更新する。", habitat: "学習リストと開始ボタンの間", reaction: "いい地図だね。で、いつ出るの？", alias: "出発前の探検隊" },
     },
   },
 };
