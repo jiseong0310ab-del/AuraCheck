@@ -18,6 +18,10 @@
 /assets/zine/thumbs/*
   Cache-Control: public, max-age=31536000, immutable
 
-# 스크린샷 글자 인식 엔진·언어 데이터 (약 8MB). 버전이 바뀔 때만 바뀌므로 길게 캐시.
-/vendor/*
-  Cache-Control: public, max-age=604800
+# OCR 파일 경로의 버전이 바뀔 때만 모델을 다시 다운로드한다.
+/vendor/tesseract/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/vendor/tesseract/version.json
+  ! Cache-Control
+  Cache-Control: no-cache
