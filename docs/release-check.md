@@ -2,7 +2,7 @@
 
 Run `npm ci` and `npm run build`. Use `npm run dev` (or a Pages preview for the same commit) so the analysis and result routes run alongside the static pages. Use synthetic posts and screenshots for checking; do not use an actual user's private posts.
 
-1. Open Korean, English and Japanese homes at phone widths including 320 and 390 CSS px. Check labels, no sideways scrolling, readable lines and that activating the analysis button with blank input opens the written-input field.
+1. Open Korean, English and Japanese homes at phone widths including 320 and 390 CSS px. Check labels, no sideways scrolling, and readable lines. Try sample posts, then try your own text; an example cannot replace existing text. Cancel language navigation with unsubmitted text, and check that browser Back reopens any restored input after analyzing.
 2. Upload a single synthetic screenshot for each supported language, including one sentence with a number. Confirm the language selection corresponds to the screenshot, OCR is downloaded only after choosing a screenshot, only the needed language files are requested, and recognized text can be edited. Try a mixed batch of good/bad images and try six images.
 3. Open the result. Change language without losing the type. Verify that sharing or copying uses the short public result URL, not the page URL with evidence tags. Compare the result as a new visitor using that public URL. Try Firefox/Safari clipboard fallback when unavailable.
 4. Open the image card. Confirm the preview and saved PNG are 1080 × 1350, legible on a phone, and contain only the public type and verdict. Check Save PNG through an actual iPhone Safari session before marking real-device coverage complete.

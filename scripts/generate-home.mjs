@@ -4,7 +4,7 @@ const content = {
   ko: {
     title: '내 글에서는 어떤 아우라가 날까?', accent: '어떤 아우라가', intro: '올린 글에서 자주 보이는 표현으로 100가지 말투 카드 중 하나를 골라줘. 맞으면 웃고, 억울하면 재심.',
     description: '프로필 소개나 게시물 스크린샷에서 내 말투의 아우라를 발견해 보세요. 가입 없는 재미용 테스트.',
-    start: '글로 아우라 확인', primaryHint: '공개해도 괜찮은 내 글을 넣어줘.', screenshot: '스크린샷 고르기', shotLanguage: '사진 속 글 언어', uploadPartial: '일부 사진은 읽지 못했어. 읽은 글만 아래에 채웠어.', uploadRefused: '사진은 최대 5장까지 고를 수 있어.', screenshotHelp: '캡처 1–5장. 사진은 전송하지 않고 이 기기에서 글자만 읽어.',
+    start: '글로 아우라 확인', sample: '예시 글로 해보기', discard: '아직 분석하지 않은 글이 있어. 이 화면을 나갈까?', samplePosts: 'RT @example_a: 주말에 동네 책방에서 만나요.\n\nRT @example_b: 오늘 작업은 여기까지!\n\nRT @example_c: 지금 듣는 노래를 모아봤어요.', primaryHint: '공개해도 괜찮은 내 글을 넣어줘.', screenshot: '스크린샷 고르기', shotLanguage: '사진 속 글 언어', uploadPartial: '일부 사진은 읽지 못했어. 읽은 글만 아래에 채웠어.', uploadRefused: '사진은 최대 5장까지 고를 수 있어.', screenshotHelp: '캡처 1–5장. 사진은 전송하지 않고 이 기기에서 글자만 읽어.',
     paste: '직접 입력하거나 읽은 글 확인', bio: '프로필 소개', posts: '게시물', bioPlaceholder: '예: 좋아하는 걸 기록합니다. 가끔 긴 글을 써요.', postPlaceholder: '게시물 사이에 빈 줄을 넣어줘.',
     submit: '내 아우라 확인하기', example: '예시 결과 보기', draw: '글 없이 닉네임으로만 뽑기', drawHelp: '계정 조회나 실제 글 분석은 아니야. 같은 닉네임이면 같은 카드가 나와.', nick: '닉네임', drawButton: '재미로 한 장 뽑기',
     private: '사진은 기기 안에서 읽고, 제출한 글만 서버로 보내 분석해. 공유 카드에 닉네임·원문은 들어가지 않아.', footer: '말투를 소재로 한 오락용 테스트입니다. 성격을 진단하지 않습니다.',
@@ -13,7 +13,7 @@ const content = {
   en: {
     title: 'What aura do your posts give off?', accent: 'aura', intro: 'Drop in a few posts and get one of 100 playful cards based on the way you write. Laugh at the result or appeal with more evidence.',
     description: 'Find the aura of your online writing from a bio, pasted posts or screenshots. A free, playful quiz with no account.',
-    start: 'Check the way you post', primaryHint: 'Use your own writing that you are comfortable sharing.', screenshot: 'Choose screenshots', shotLanguage: 'Screenshot language', uploadPartial: 'Some images couldn’t be read. Check the text from the images that worked.', uploadRefused: 'Choose up to five images at a time.', screenshotHelp: '1–5 screenshots. Your device reads the images locally.',
+    start: 'Check the way you post', sample: 'Try sample posts', discard: 'You have unsubmitted writing. Leave this page anyway?', samplePosts: 'RT @example_a: See you at the bookshop this weekend.\n\nRT @example_b: Calling it a day on this project.\n\nRT @example_c: Here’s what I’ve been listening to.', primaryHint: 'Use your own writing that you are comfortable sharing.', screenshot: 'Choose screenshots', shotLanguage: 'Screenshot language', uploadPartial: 'Some images couldn’t be read. Check the text from the images that worked.', uploadRefused: 'Choose up to five images at a time.', screenshotHelp: '1–5 screenshots. Your device reads the images locally.',
     paste: 'Paste text or review extracted writing', bio: 'Profile bio', posts: 'Posts', bioPlaceholder: 'Example: Sharing what I learn. Longer posts on weekends.', postPlaceholder: 'Leave a blank line between posts.',
     submit: 'Reveal my aura', example: 'See an example', draw: 'Draw a card from a nickname', drawHelp: 'No account or posts are checked. The same nickname draws the same card.', nick: 'Nickname', drawButton: 'Draw a card for fun',
     private: 'Images stay on this device. Submitted text is sent for analysis. Shared cards never include your nickname or original writing.', footer: 'A playful reading of writing style, not a personality assessment.',
@@ -22,7 +22,7 @@ const content = {
   ja: {
     title: 'あなたの投稿、どんなオーラ？', accent: 'どんなオーラ', intro: '投稿の書き方から、100種類のカードのうち1枚を表示。納得できなければ、別の投稿で再判定。',
     description: 'プロフィールや投稿から、自分の投稿オーラをチェック。登録不要のお遊び診断。',
-    start: '投稿オーラをチェック', primaryHint: '見られても困らない、ご自身の文章を使ってください。', screenshot: 'スクリーンショットを選ぶ', shotLanguage: '画像内の言語', uploadPartial: '一部の画像を読み取れませんでした。読み取れた文章を下で確認してください。', uploadRefused: '画像は一度に5枚まで選べます。', screenshotHelp: '画像は1〜5枚。アップロードせず、端末内で文字を読み取ります。',
+    start: '投稿オーラをチェック', sample: '例文を使ってみる', discard: 'まだ送信していない文章があります。このページを離れますか？', samplePosts: 'RT @example_a: 週末は近所の本屋で会いましょう。\n\nRT @example_b: 今日の作業はここまで！\n\nRT @example_c: 最近よく聴く曲をまとめました。', primaryHint: '見られても困らない、ご自身の文章を使ってください。', screenshot: 'スクリーンショットを選ぶ', shotLanguage: '画像内の言語', uploadPartial: '一部の画像を読み取れませんでした。読み取れた文章を下で確認してください。', uploadRefused: '画像は一度に5枚まで選べます。', screenshotHelp: '画像は1〜5枚。アップロードせず、端末内で文字を読み取ります。',
     paste: '文章を入力・読み取った内容を確認', bio: 'プロフィール', posts: '投稿', bioPlaceholder: '例：好きなものを記録しています。たまに長文も。', postPlaceholder: '投稿の間には空行を入れてください。',
     submit: '自分のオーラを見る', example: '結果の例を見る', draw: 'ニックネームだけでカードを引く', drawHelp: 'アカウントや投稿は読み取りません。同じ名前なら同じカードが出ます。', nick: 'ニックネーム', drawButton: 'お遊びで引いてみる',
     private: '画像は端末内で処理し、送信した文章だけを分析します。共有カードには名前や元の文章は含まれません。', footer: '投稿の書き方を楽しむコンテンツです。性格を診断するものではありません。',
@@ -84,6 +84,7 @@ ${absolute}
 <div class="field-stack"><label for="bio">${e(t.bio)}</label><textarea id="bio" name="bio" maxlength="1000" rows="2" placeholder="${e(t.bioPlaceholder)}"></textarea>
 <label for="tweets">${e(t.posts)}</label><textarea id="tweets" name="tweets" maxlength="8000" rows="4" placeholder="${e(t.postPlaceholder)}"></textarea></div>
 </details>
+<button type="button" class="sample-fill" data-fill-sample hidden>${e(t.sample)}</button>
 <p class="form-error" role="alert" hidden data-error></p>
 <button class="btn btn--primary block" type="submit">${e(t.submit)} ${arrows.launch}</button>
 <p class="hint privacy">${e(t.private)}</p>
@@ -98,7 +99,7 @@ ${absolute}
 </details></aside></div>
 </main>
 <footer class="site-footer shell"><span>© AuraCheck</span><span>${e(t.footer)}</span></footer>
-<script type="application/json" id="aura-ui">${JSON.stringify(Object.fromEntries(['uploadError','uploadBusy','uploadDone','uploadPartial','uploadRefused','emptyText','emptyNickname','submitting'].map(k=>[k,t[k]]))).replace(/</g,'\\u003c')}</script>
+<script type="application/json" id="aura-ui">${JSON.stringify(Object.fromEntries(['samplePosts','discard','uploadError','uploadBusy','uploadDone','uploadPartial','uploadRefused','emptyText','emptyNickname','submitting'].map(k=>[k,t[k]]))).replace(/</g,'\\u003c')}</script>
 <script src="/assets/aura.js" defer></script></body></html>
 `);
 }

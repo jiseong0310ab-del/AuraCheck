@@ -30,6 +30,11 @@ describe('global versions', () => {
     expect(html).toContain('name="lang" value="'+locale+'"');
     expect(html).toContain('name="mode" value="text"');
     expect(html).toContain('name="mode" value="draw"');
+    expect(html).toContain('data-fill-sample hidden');
+    const ui = JSON.parse(html.match(/<script type="application\/json" id="aura-ui">(.*?)<\/script>/s)![1]!);
+    expect(ui.samplePosts.split('\n\n')).toHaveLength(3);
+    expect(ui.samplePosts).toContain('RT @example_');
+    expect(ui.discard).not.toBe('');
     expect(html).not.toContain('auracheck.pages.dev');
   });
 });
