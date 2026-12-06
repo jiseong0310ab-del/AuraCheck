@@ -57,10 +57,11 @@ export function adSlot(key: AdSlotKey, ads: AdsConfig) {
 }
 
 /** The ad unit is loaded only when the slot approaches the viewport. */
-export function adsterraBanner(label: string) {
+export function adsterraBanner(label: string, frameOrigin: string) {
+  const sandbox = frameOrigin ? 'allow-scripts allow-popups allow-same-origin' : 'allow-scripts allow-popups';
   return html`<aside class="ad ad--banner" aria-label="${label}">
     <span class="ad__tag">${label}</span>
-    <iframe title="${label}" width="300" height="250" loading="lazy" sandbox="allow-scripts allow-popups"
-      referrerpolicy="no-referrer" src="/api/ad-banner"></iframe>
+    <iframe title="${label}" width="300" height="250" loading="lazy" sandbox="${sandbox}"
+      referrerpolicy="no-referrer" src="${frameOrigin}/api/ad-banner"></iframe>
   </aside>`;
 }

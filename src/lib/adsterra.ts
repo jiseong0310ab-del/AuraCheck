@@ -1,5 +1,18 @@
 import type { Env } from '../env';
 
+// Cloudflare serves HTTPS on 8443 as well. The different port prevents ad scripts
+// from reading the main page or its origin storage while permitting frame cookies.
+export const AD_PARENT_ORIGIN = 'https://auracheck.dark-smoke-6a9b.workers.dev';
+export const AD_FRAME_ORIGIN = AD_PARENT_ORIGIN + ':8443';
+
+export function adFramePolicy(origin: string) {
+  const isolated = origin === AD_FRAME_ORIGIN;
+  const sandbox = isolated ? 'allow-scripts allow-popups allow-same-origin' : 'allow-scripts allow-popups';
+  const parent = isolated ? AD_PARENT_ORIGIN : "'self'";
+  return `sandbox ${sandbox}; frame-ancestors ${parent}; base-uri 'none'; object-src 'none'`;
+}
+
+
 /** Adsterra zone identifiers are public and rendered in the browser. */
 function zoneUrl(value: string | undefined, host: string, format: string) {
   const url = value?.trim();

@@ -6,13 +6,16 @@
   const socialAd = document.querySelector('[data-social-ad]');
   if (socialAd) {
     const frame = document.createElement('iframe');
+    const homeOrigin = socialAd.dataset.adParent;
+    const isWorkerHome = homeOrigin === location.origin && location.hostname.endsWith('.workers.dev') && !location.port;
+    const frameOrigin = socialAd.dataset.adOrigin || (isWorkerHome ? homeOrigin + ':8443' : '');
     frame.title = socialAd.dataset.adTitle;
-    frame.sandbox = 'allow-scripts allow-popups';
+    frame.sandbox = frameOrigin ? 'allow-scripts allow-popups allow-same-origin' : 'allow-scripts allow-popups';
     frame.referrerPolicy = 'no-referrer';
     frame.tabIndex = -1;
-    frame.src = '/api/ad-social';
+    frame.src = frameOrigin + '/api/ad-social';
     window.addEventListener('message', event => {
-      if (event.origin !== 'null' || event.source !== frame.contentWindow || event.data?.type !== 'auracheck-social-ad') return;
+      if (event.origin !== (frameOrigin || 'null') || event.source !== frame.contentWindow || event.data?.type !== 'auracheck-social-ad') return;
       const visible = event.data.visible === true;
       socialAd.classList.toggle('social-ad--visible', visible);
       document.body.classList.toggle('has-social-ad', visible);
