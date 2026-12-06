@@ -7,9 +7,9 @@ import type { Locale } from './locale';
  * 유형 이름만 넣는다. 원문·닉네임·감지 특징은 넣지 않는다.
  */
 const SHARE_TEXT: Record<Locale, (name: string) => string> = {
-  ko: (name) => `인터넷 인간 감정소에서 나보고 [${name}]래ㅋㅋ\n아니 내가 왜 이 유형임\n\n트친들 본인 유형 검사해보셈`,
-  en: (name) => `the Department of Online Human Affairs filed me as "${name}" and i would like to appeal\n\nmutuals go open your own case`,
-  ja: (name) => `インターネット人間鑑定所に「${name}」って鑑定されたんだけどｗ\nなんでこれなの\n\n相互さんも鑑定されてきて`,
+  ko: (name) => `내 타임라인 감정 결과: ${name}래ㅋㅋ\n트친들은 뭐 나옴?`,
+  en: (name) => `apparently my posting aura is "${name}" and the evidence is unfortunately on the timeline\nmutuals what did you get`,
+  ja: (name) => `投稿オーラ「${name}」だった。心当たりありすぎて草\n相互さんは何タイプ？`,
 };
 
 export function buildShareText(type: AuraType, locale: Locale = 'ko'): string {
