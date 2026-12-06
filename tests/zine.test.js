@@ -92,9 +92,14 @@ it('publishes independent, content-versioned specimen art and the versioned PNG 
   const hashes = new Set();
   for (const [id, specimen] of Object.entries(specimens)) {
     const [path, version] = typeArtUrls[id].split('?v=');
-    expect(path).toBe('/assets/zine/types/' + id + '.webp');
+    expect(path).toBe('/assets/zine/types/' + id + (specimen.format === 'svg' ? '.svg' : '.webp'));
     expect(version).toBe(assetHash(path));
-    expect(readFileSync('public' + path).subarray(8, 12).toString()).toBe('WEBP');
+    if (specimen.format === 'svg') {
+      const svg = readFileSync('public' + path, 'utf8');
+      expect(svg).toMatch(/^<svg[^>]+viewBox=/);
+      expect(svg).toContain('original editorial scene');
+      expect(svg).not.toMatch(/<script|<foreignObject|https?:\/\/(?!www\.w3\.org)/i);
+    } else expect(readFileSync('public' + path).subarray(8, 12).toString()).toBe('WEBP');
     expect(hashes.has(version)).toBe(false);
     hashes.add(version);
     for (const locale of ['ko', 'en', 'ja']) {
@@ -106,3 +111,5 @@ it('publishes independent, content-versioned specimen art and the versioned PNG 
   }
   expect(cardScriptUrl).toBe('/assets/aura-card.js?v=' + assetHash('/assets/aura-card.js'));
 });
+
+it('covers every identity-glitch specimen with individual art and field notes',()=>{for(const id of ZINE_FAMILIES.glitch){expect(specimens[id]?.format).toBe('svg');expect(specimens[id]?.composed).toBe(true);}});
