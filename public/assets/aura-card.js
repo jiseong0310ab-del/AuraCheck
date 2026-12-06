@@ -53,6 +53,11 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 const EDITIONS = {
+  fossil: { paper:'#eee0c0', ink:'#302a29', accent:'#6f5142', x:68, y:126, w:944, h:760, artFirst:true },
+  bunker: { paper:'#24313c', ink:'#f7ebd1', accent:'#d9a45f', x:28, y:125, w:1024, h:757, artFirst:true },
+  redaction: { paper:'#ede1d6', ink:'#2e2229', accent:'#952f47', x:72, y:330, w:936, h:754 },
+  monitoring: { paper:'#182b31', ink:'#edf3df', accent:'#86cbb5', x:0, y:335, w:1080, h:750 },
+  sightings: { paper:'#1c2b3d', ink:'#e5edf0', accent:'#80b8c7', x:32, y:138, w:1016, h:750, artFirst:true },
   windowdisplay: { paper:'#e3eddd', ink:'#17322d', accent:'#376d61', x:58, y:130, w:964, h:752, artFirst:true },
   lanyard: { paper:'#e9e4f8', ink:'#221b41', accent:'#643180', x:78, y:344, w:924, h:740 },
   highlight: { paper:'#152735', ink:'#fff2d3', accent:'#efb64d', x:16, y:131, w:1048, h:752, artFirst:true },
@@ -129,7 +134,7 @@ async function loadArt(artUrl, family) {
 export async function makeAuraCard({ name, roast, type, family, mode, locale, artUrl, edition, masthead }) {
   const copy = LABELS[locale] || LABELS.en;
   family = Object.hasOwn(PALETTES, family) ? family : 'ghost';
-  const featured = {3:['#152538','#e1edff','#8195a8'],7:['#f7d7cb','#792945','#b95072'],21:['#d4e1d2','#243b37','#6e8a76']}[type];
+  const featured = {7:['#f7d7cb','#792945','#b95072'],21:['#d4e1d2','#243b37','#6e8a76']}[type];
   const [field,ink,accent] = featured || PALETTES[family];
   const canvas = document.createElement('canvas'); canvas.width=1080; canvas.height=1350;
   const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx) throw new Error('Canvas unavailable');

@@ -195,6 +195,51 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "修了証は展示中。ノートはまだフィルム付き。", observation: "本を開く前に積んだ背表紙と今月の学びリストを投稿。", habitat: "読了報告と修了証が交互に並ぶタイムライン", reaction: "その講座、何が一番印象に残った？", alias: "修了証ショーウィンドウ係" },
     },
   },
+  3: {
+    edition: 'sightings',
+    masthead: 'UNIDENTIFIED ACCOUNT',
+    notes: {
+      ko: { verdict: "접속 기록은 매일. 본인 확인은 0회.", observation: "모든 떡밥을 알고 있지만 프로필은 기본 이미지 그대로다.", habitat: "조회수에만 남는 계정", reaction: "이 계정이랑 언제부터 맞팔이었지?", alias: "미확인 상호" },
+      en: { verdict: "Daily sightings. Zero positive IDs.", observation: "Knows every feud and still has the default avatar.", habitat: "In the view count, never in the replies", reaction: "When did we become mutuals?", alias: "Unidentified Mutual" },
+      ja: { verdict: "毎日目撃。本人確認はゼロ件。", observation: "界隈の揉め事は全部知っている。アイコンは初期設定。", habitat: "表示回数の中、リプ欄の外", reaction: "いつから相互だったっけ？", alias: "未確認の相互" },
+    },
+  },
+  46: {
+    edition: 'monitoring',
+    masthead: 'NIGHT SHIFT LOG',
+    notes: {
+      ko: { verdict: "첫 인용부터 마지막 사과문까지 시청. 좋아요도 안 눌렀다.", observation: "리플 전체를 다 읽고 원글에 발자국 하나 안 남긴다.", habitat: "인용RT 새로고침 바로 앞", reaction: "너 본 거 다 알아. 팝콘 떨어졌잖아.", alias: "타임라인 야간 관제원" },
+      en: { verdict: "Watched the quote tweets through the apology. Left zero likes.", observation: "Reads the whole thread without leaving a footprint on the original post.", habitat: "One refresh away from the quote tweets", reaction: "You saw it all. You’re out of popcorn.", alias: "Night Shift Feed Operator" },
+      ja: { verdict: "引リツ一発目から謝罪文まで視聴。いいねはゼロ。", observation: "リプ欄を完読して、元ポストには足跡を残さない。", habitat: "引用欄の更新ボタンの前", reaction: "全部見てたでしょ。ポップコーン空じゃん。", alias: "TL夜間監視員" },
+    },
+  },
+  62: {
+    edition: 'redaction',
+    masthead: 'PUBLIC RELEASE COPY',
+    notes: {
+      ko: { verdict: "생일 사진 공개. 참석자는 전원 붉은 가림띠로 참석했다.", observation: "케이크는 보이는데 태그와 손목시계까지 가려져 있다.", habitat: "얼굴 대신 붉은 가림띠가 가득한 사진첩", reaction: "팔꿈치도 모자이크한 거야?", alias: "단체사진 공개 심사관" },
+      en: { verdict: "Birthday photos are up. Every guest attended as a red rectangle.", observation: "Crops the tags, the faces, and the reflection in the cake knife.", habitat: "The heavily edited group photo", reaction: "Did you redact my elbow too?", alias: "Group Photo Disclosure Officer" },
+      ja: { verdict: "誕生日会の写真を公開。出席者は全員、赤い目隠し帯で参加。", observation: "タグも顔も、ケーキナイフの映り込みまで消す。", habitat: "顔の代わりに赤い帯が並ぶアルバム", reaction: "ひじまで隠したの？", alias: "集合写真の開示審査係" },
+    },
+  },
+  66: {
+    edition: 'bunker',
+    masthead: 'INBOUND DISCONNECTED',
+    notes: {
+      ko: { verdict: "DM선 뽑음. 멘션선 뽑음. 타임라인은 정상 수신.", observation: "알림을 다 꺼놓고 인용 구경은 제일 먼저 온다.", habitat: "답장 없는 DM과 제일 먼저 본 게시물 사이", reaction: "내 DM은 못 봤는데 그 인용은 봤네.", alias: "수신 전용 벙커 관리자" },
+      en: { verdict: "DMs down. Mentions down. Timeline coming in loud and clear.", observation: "Mutes the inbox and still catches every quote post live.", habitat: "Between an unopened DM and a fresh quote post", reaction: "Missed my DM but caught that quote in real time, huh?", alias: "Receive-Only Bunker Operator" },
+      ja: { verdict: "DM回線切断。メンション回線切断。TLだけ受信良好。", observation: "通知を全部切って、引リツだけ誰より早く見る。", habitat: "未読DMと投稿直後の引用欄の間", reaction: "DMは見てないのに、その引リツはもう見たんだ。", alias: "受信専用バンカー係" },
+    },
+  },
+  67: {
+    edition: 'fossil',
+    masthead: 'MESSAGE EXCAVATION',
+    notes: {
+      ko: { verdict: "답장은 발굴되지 않았다. 읽음 표시는 보존 상태가 좋다.", observation: "상대를 만나면 반갑게 인사하고 그날도 답장은 안 한다.", habitat: "몇 번의 업데이트를 견딘 메시지창", reaction: "나한테 답장 오면 박물관에 기증할게.", alias: "읽음 화석 표본" },
+      en: { verdict: "No reply recovered. The read receipt is remarkably well preserved.", observation: "Says hi in person with a perfectly intact read receipt behind them.", habitat: "A message thread older than the current app icon", reaction: "If they reply, I’m donating it to a museum.", alias: "Fossilized Read Receipt" },
+      ja: { verdict: "返信は出土せず。既読マークは保存状態良好。", observation: "会えば普通に挨拶する。その日も返信は来ない。", habitat: "アプリのアイコンが何度も変わったDM欄", reaction: "返事が来たら博物館に寄贈する。", alias: "既読化石標本" },
+    },
+  },
 };
 
 export const fieldLabels = {

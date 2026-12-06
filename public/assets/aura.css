@@ -191,3 +191,51 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 .result[data-edition="windowdisplay"] .result__media { background: #e3eddd; padding: 3% 3% 0; }
 .result[data-edition="windowdisplay"] .case-verdict { border-bottom: 5px double #376d61; }
 .result[data-family="spotlight"]:not([data-edition=""]) h1:lang(ja) { word-break: normal; }
+
+.result[data-edition="sightings"] .result__copy {
+  background: #1c2b3d;
+  color: #e5edf0;
+}
+.result[data-edition="sightings"] .case-verdict { border-color: #80b8c7; }
+.result[data-edition="sightings"] { display: flex; flex-direction: column; }
+.result[data-edition="sightings"] .result__media { order: -1; }
+
+.result[data-edition="monitoring"] .result__copy {
+  background: #182b31;
+  color: #edf3df;
+}
+.result[data-edition="monitoring"] .case-verdict { border-color: #86cbb5; }
+
+.result[data-edition="redaction"] .result__copy {
+  background: #ede1d6;
+  color: #2e2229;
+}
+.result[data-edition="redaction"] .case-verdict { border-color: #952f47; }
+
+.result[data-edition="bunker"] .result__copy {
+  background: #24313c;
+  color: #f7ebd1;
+}
+.result[data-edition="bunker"] .case-verdict { border-color: #d9a45f; }
+.result[data-edition="bunker"] { display: flex; flex-direction: column; }
+.result[data-edition="bunker"] .result__media { order: -1; }
+
+.result[data-edition="fossil"] .result__copy {
+  background: #eee0c0;
+  color: #302a29;
+}
+.result[data-edition="fossil"] .case-verdict { border-color: #6f5142; }
+.result[data-edition="fossil"] { display: flex; flex-direction: column; }
+.result[data-edition="fossil"] .result__media { order: -1; }
+
+.result[data-family="ghost"]:not([data-edition=""]) .result__copy { border-bottom: 0; }
+.result[data-family="ghost"]:not([data-edition=""]) h1 { text-wrap: balance; }
+.result[data-family="ghost"]:not([data-edition=""]) h1:lang(ja) { word-break: normal; }
+.result[data-edition="sightings"] .result__copy { border-top: 4px double #80b8c7; }
+.result[data-edition="monitoring"] .case-verdict,
+.result[data-edition="bunker"] .case-verdict { font-family: var(--mono); }
+.result[data-edition="redaction"] .case-verdict { border-bottom: 5px solid #952f47; }
+.result[data-edition="redaction"] .result__media { background: #ede1d6; padding: 0 4% 4%; }
+.result[data-edition="bunker"] .result__copy { border-top: 4px dashed #d9a45f; }
+.result[data-edition="fossil"] .result__media { background: #eee0c0; padding: 4% 4% 0; }
+.result[data-edition="fossil"] .result__copy h1 { font-family: Georgia, "Batang", "Yu Mincho", serif; }
