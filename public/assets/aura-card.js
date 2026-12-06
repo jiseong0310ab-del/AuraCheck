@@ -1,8 +1,8 @@
 // A saveable image, generated only on request. It receives public result copy, never analysis input.
 const LABELS = {
-  ko: { text: '게시물 말투 카드', username: '닉네임 뽑기 · 재미용', cue: '내 글에서는 어떤 아우라가 날까?' },
-  en: { text: 'POSTING STYLE CARD', username: 'NICKNAME DRAW · FOR FUN', cue: 'What aura do your posts give off?' },
-  ja: { text: '投稿オーラカード', username: 'ニックネームくじ · お遊び', cue: 'あなたの投稿、どんなオーラ？' },
+  ko: { text: '인터넷 자아 감정서 · 풍자용', username: '닉네임 뽑기 · 재미용', cue: '내 글에서는 어떤 아우라가 날까?' },
+  en: { text: 'UNOFFICIAL INTERNET VERDICT', username: 'NICKNAME DRAW · FOR FUN', cue: 'What aura do your posts give off?' },
+  ja: { text: '非公認ネット人格鑑定書', username: 'ニックネームくじ · お遊び', cue: 'あなたの投稿、どんなオーラ？' },
 };
 
 function textSegments(text, locale) {
@@ -54,13 +54,13 @@ const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145
 
 async function loadArt(type, family) {
   const img = new Image();
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>{img.onerror=reject;img.src='/assets/zine/'+family+'.svg';};img.src='/assets/zine/types/'+type+'.svg?v=editorial1';});
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>{img.onerror=reject;img.src='/assets/zine/'+family+'.svg';};img.src='/assets/zine/types/'+type+'.svg?v=case1';});
   return img;
 }
 export async function makeAuraCard({ name, roast, type, family, mode, locale }) {
   const copy = LABELS[locale] || LABELS.en;
   family = Object.hasOwn(PALETTES, family) ? family : 'ghost';
-  const featured = {3:['#152538','#e1edff','#8195a8'],4:['#f2ce80','#47251c','#d44930'],7:['#f7d7cb','#792945','#b95072'],21:['#d4e1d2','#243b37','#6e8a76'],23:['#ef5145','#171717','#f7e9d3']}[type];
+  const featured = {3:['#152538','#e1edff','#8195a8'],4:['#f2ce80','#47251c','#d44930'],7:['#f7d7cb','#792945','#b95072'],12:['#f0d5b9','#442520','#a03439'],21:['#d4e1d2','#243b37','#6e8a76'],23:['#ef5145','#171717','#f7e9d3']}[type];
   const [field,ink,accent] = featured || PALETTES[family];
   const canvas = document.createElement('canvas'); canvas.width=1080; canvas.height=1350;
   const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx) throw new Error('Canvas unavailable');
@@ -70,16 +70,16 @@ export async function makeAuraCard({ name, roast, type, family, mode, locale }) 
     ctx.fillStyle=field;ctx.fillRect(0,0,1080,1350);
     ctx.fillStyle=ink;ctx.fillRect(0,0,1080,118);
     ctx.textBaseline='top';ctx.fillStyle=field;ctx.font='900 48px system-ui,sans-serif';ctx.fillText('AuraCheck',48,28);
-    ctx.textAlign='right';ctx.font='700 25px monospace';ctx.fillText('TIMELINE FILE / '+n,1032,44);ctx.textAlign='left';
+    ctx.textAlign='right';ctx.font='700 25px monospace';ctx.fillText('CASE FILE / '+n,1032,44);ctx.textAlign='left';
     const titleY=164;
-    ctx.fillStyle=ink;ctx.font='700 28px monospace';ctx.fillText('TYPE '+n+' / 100',54,titleY-30);
+    ctx.fillStyle=ink;ctx.font='700 28px monospace';ctx.fillText('SPECIMEN '+n+' / 100',54,titleY-30);
     textBlock(ctx,name,{x:52,y:titleY+8,width:975,size:76,min:48,maxLines:3,color:ink,weight:900,locale});
     const artWidth=featured?980:790;
-    const artHeight=featured?784:636;
     const scale=Math.min(artWidth/art.naturalWidth,570/art.naturalHeight);
     const dw=art.naturalWidth*scale,dh=art.naturalHeight*scale;
     ctx.drawImage(art,(1080-dw)/2,432+(570-dh)/2,dw,dh);
     ctx.fillStyle=accent;ctx.fillRect(52,1011,976,4);
+    ctx.save();ctx.translate(938,956);ctx.rotate(-.11);ctx.fillStyle=field;ctx.fillRect(-86,-23,172,46);ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.strokeRect(-86,-23,172,46);ctx.fillStyle=ink;ctx.textAlign='center';ctx.font='900 23px monospace';ctx.fillText('FILED '+n,0,-13);ctx.restore();
     textBlock(ctx,roast,{x:53,y:1030,width:974,size:39,min:27,maxLines:3,color:ink,weight:700,locale});
     ctx.fillStyle=ink;ctx.fillRect(0,1215,1080,135);
     textBlock(ctx,copy[mode]||copy.text,{x:53,y:1233,width:974,size:26,min:22,maxLines:1,color:field,weight:800,locale});

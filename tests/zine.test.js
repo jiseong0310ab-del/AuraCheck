@@ -13,8 +13,8 @@ describe('zine art direction',()=>{
     expect(new Set(art).size).toBe(100);
     expect(art[20]).toContain('REPOST MACHINE');expect(art[22]).toContain('REPLY SECTION');expect(art[3]).toContain('WALKING AD');
   });
-  it('has the five full-scene illustrations in the editorial pilot',()=>{
-    for(const id of [3,4,7,21,23]) expect(readFileSync('public/assets/zine/types/'+id+'.svg','utf8')).toContain('viewBox="0 0 600 480"');
+  it('has the six full-scene illustrations in the editorial pilot',()=>{
+    for(const id of [3,4,7,12,21,23]) expect(readFileSync('public/assets/zine/types/'+id+'.svg','utf8')).toContain('viewBox="0 0 600 480"');
   });
   it('uses semantic rather than modulo families',()=>{
     expect(zineFamily(23)).toBe('combat');expect(zineFamily(21)).toBe('archive');expect(zineFamily(4)).toBe('spotlight');
@@ -41,3 +41,5 @@ it('keeps result-card text readable in the combat family on web and in saved PNG
   const [a, b] = palette.map(luminance);
   expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
 });
+
+it('ships bureau cover and notification specimen',()=>{expect(readFileSync('public/assets/zine/internet-subject.svg','utf8')).toContain('STILL ONLINE');expect(readFileSync('public/assets/zine/types/12.svg','utf8')).toContain('DO NOT UNPLUG');for(const path of ['public/index.html','public/en/index.html','public/ja/index.html']){const html=readFileSync(path,'utf8');expect(html).toContain('href="#entry-title"');expect(html).toContain('internet-subject.svg');expect(html).toContain('types/12.svg');}});
