@@ -1,0 +1,2 @@
+# Pages-only routing configuration is not a public asset on Workers.
+_routes.json

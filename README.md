@@ -8,6 +8,16 @@ A mobile-first microsite for playful posting-style cards. Paste your own writing
 - Mobile-friendly static homes: `/` (Korean), `/en/` (English), `/ja/` (Japanese). The result language can be switched without starting over.
 - Choose Korean, English or Japanese in the screenshot language control. Only the selected language data (plus English for Korean or Japanese) is loaded. A result card can also be saved as a PNG made locally from public result copy.
 
+## Deploy from the Cloudflare Workers setup screen
+If the dashboard shows a **Deploy command** field, use these settings for the Worker named `auracheck`:
+
+- Production branch: `main`
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy --config wrangler.worker.toml`
+- Root directory: repository root (leave it unchanged)
+
+The separate Worker configuration serves the static home, OCR assets and language pages, and sends analysis and card requests to the same Hono application. Do not use bare `npx wrangler deploy` here, since `wrangler.toml` is the separate Pages configuration. If the Worker already has another name, use a matching name in the Worker configuration before deploying.
+
 ## Deploy to a new Cloudflare Pages project
 - Connect GitHub, select the repository's intended production branch, set build command `npm run build`, output `public`; keep the root directory at the repository root and Framework preset None.
 - Set `AURACHECK_SITE_URL` to the actual production HTTPS origin (no path) if you want the generated home canonical/locale tags and absolute share image. It is deliberately unset by default; result pages use their request origin.
