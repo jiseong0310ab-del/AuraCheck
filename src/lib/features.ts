@@ -85,12 +85,38 @@ export function splitTweets(raw: string): string[] {
   return blocks.map((s) => s.trim()).filter(Boolean);
 }
 
-const RE_URL = /(https?:\/\/|www\.)\S+|\b[\w-]+\.(com|kr|io|me|net|co|ee|link|xyz)\b/gi;
+const RE_URL = /(?:https?:\/\/|www\.)[^\s<>()\[\]「」『』。、！？]+|(?<![@\p{L}\p{N}._+-])(?:[a-z0-9-]+\.)+(?:com|kr|io|me|net|co|ee|link|xyz|jp|dev|app|org|ai)\b(?:\/[^\s<>()\[\]「」『』。、！？]*)?/giu;
+const RE_MAIL = /[a-z0-9._+%-]+@[a-z0-9.-]+\.[a-z]{2,}\b/gi;
 const RE_EMOJI = /\p{Extended_Pictographic}/gu;
-const RE_HASHTAG = /#[\p{L}\p{N}_]+/gu;
-const RE_MENTION = /@[A-Za-z0-9_]{1,15}/g;
-/** 스레드 표시: 줄 맨 앞/맨 끝의 '1/', '2/5', '(3/7)' 또는 🧵·스레드·타래 (중간의 날짜 '12/5'는 제외) */
-const RE_THREAD = /^\s*\(?\d{1,2}\/\d{0,2}\)?(?=\s|$)|\(?\b\d{1,2}\/\d{0,2}\)?\s*$|🧵|스레드|타래|thread/gim;
+const RE_HASHTAG = /(?<![\p{L}\p{N}_])#[\p{L}\p{N}_]+/gu;
+const MENTION = '@[A-Za-z0-9_]{1,15}(?![A-Za-z0-9_])';
+const RE_MENTION = new RegExp('(?<![\\p{L}\\p{N}_.+-])' + MENTION, 'gu');
+const RE_REPLY = new RegExp('^' + MENTION);
+const RE_REPOST = new RegExp('^RT[ \\t]+' + MENTION, 'i');
+const RE_THREAD_LABEL = /^(?:thread|スレッド|連続投稿|스레드|타래)\s*[:：]|🧵/i;
+const RE_NUMBER_PREFIX = /^\(?(\d{1,2})\/([0-9]{0,2})\)?(?=\s|$)/;
+const RE_NUMBER_SUFFIX = /(?:^|\s)\(?(\d{1,2})\/([0-9]{0,2})\)?$/;
+
+/** A fraction with a denominator needs a matching adjacent post; on its own it might be a date. */
+function threadMarkers(posts: string[]): number {
+  const seq = posts.map(post => {
+    const text = post.trim().normalize('NFKC');
+    const m = text.match(RE_NUMBER_PREFIX) ?? text.match(RE_NUMBER_SUFFIX);
+    if (!m) return null;
+    const index = Number(m[1]);
+    const total = m[2] ? Number(m[2]) : null;
+    return index >= 1 && (total === null || total >= index) ? {index,total} : null;
+  });
+  return posts.filter((post, i) => {
+    const cur = seq[i];
+    if (RE_THREAD_LABEL.test(post.trim())) return true;
+    if (!cur) return false;
+    if (cur.index === 1 && cur.total === null) return true;
+    const prev = seq[i - 1], next = seq[i + 1];
+    return (prev?.total === cur.total && prev.index + 1 === cur.index)
+      || (next?.total === cur.total && cur.index + 1 === next.index);
+  }).length;
+}
 const RE_ELLIPSIS = /\.{2,}|…/g;
 const RE_HANGUL = /[가-힣]/g;
 const RE_JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu;
@@ -112,6 +138,9 @@ export function extractFeatures({ bio, tweets }: FeatureInput): FeatureVector {
   const tweetList = splitTweets(tweets);
   const fullText = [bioText, ...tweetList].join('\n');
   const lower = fullText.toLowerCase();
+  const withoutLinksOrEmail = (text: string) => text.replace(RE_MAIL, ' ').replace(RE_URL, ' ');
+  const prose = withoutLinksOrEmail(fullText);
+  const postProse = tweetList.map(withoutLinksOrEmail);
   const chars = fullText.length;
 
   // 글이 길수록 키워드가 많이 걸리는 건 당연하므로, 길이로 나눠 "밀도"로 본다.
@@ -134,21 +163,21 @@ export function extractFeatures({ bio, tweets }: FeatureInput): FeatureVector {
     tweetCount === 0 ? 0 : tweetList.filter(pred).length / tweetCount;
 
   // 리트윗/답글은 '비율'이 핵심. 절반 이상이면 거의 1.
-  f.rt = tweetCount >= 2 ? clamp01(ratio((t) => /^rt\b|\brt @/i.test(t)) * 1.6) : 0;
-  f.reply = tweetCount >= 2 ? clamp01(ratio((t) => t.startsWith('@')) * 1.6) : 0;
-  f.thread = saturate(countMatches(fullText, RE_THREAD) * 0.5);
+  f.rt = tweetCount >= 2 ? clamp01(ratio((t) => RE_REPOST.test(t)) * 1.6) : 0;
+  f.reply = tweetCount >= 2 ? clamp01(ratio((t) => RE_REPLY.test(t)) * 1.6) : 0;
+  f.thread = saturate(threadMarkers(postProse) * 0.5);
 
-  f.mention = saturate((countMatches(fullText, RE_MENTION) * 0.35) / divisor);
-  f.link = saturate(countMatches(fullText, RE_URL) * 0.9);
-  f.hashtag = saturate(countMatches(fullText, RE_HASHTAG) * 0.5);
+  f.mention = saturate((countMatches(prose, RE_MENTION) * 0.35) / divisor);
+  f.link = saturate(countMatches(fullText.replace(RE_MAIL, ' '), RE_URL) * 0.9);
+  f.hashtag = saturate(countMatches(prose, RE_HASHTAG) * 0.5);
 
   const emojiCount = countMatches(fullText, RE_EMOJI);
   const emojiPer100 = chars === 0 ? 0 : (emojiCount / chars) * 100;
   f.emoji = saturate(emojiPer100 * 0.6);
 
-  f.exclaim = saturate(((fullText.match(/[!！]/g)?.length ?? 0) * 0.35) / divisor);
-  f.question = saturate(((fullText.match(/[?？]/g)?.length ?? 0) * 0.4) / divisor);
-  f.ellipsis = saturate((countMatches(fullText, RE_ELLIPSIS) * 0.5) / divisor);
+  f.exclaim = saturate(((prose.match(/[!！]/g)?.length ?? 0) * 0.35) / divisor);
+  f.question = saturate(((prose.match(/[?？]/g)?.length ?? 0) * 0.4) / divisor);
+  f.ellipsis = saturate((countMatches(prose, RE_ELLIPSIS) * 0.5) / divisor);
 
   // 길이 관련
   f.long = clamp01((chars - 300) / 900); // 300자부터 올라가서 1200자면 1
@@ -162,15 +191,15 @@ export function extractFeatures({ bio, tweets }: FeatureInput): FeatureVector {
   f.identity = clamp01((separators - 1) / 3);
 
   // 영어 비율 (한글 대비)
-  const hangul = countMatches(fullText, RE_HANGUL);
-  const latin = countMatches(fullText, RE_LATIN);
-  const nonLatin = hangul + countMatches(fullText, RE_JAPANESE);
+  const hangul = countMatches(prose, RE_HANGUL);
+  const latin = countMatches(prose, RE_LATIN);
+  const nonLatin = hangul + countMatches(prose, RE_JAPANESE);
   const englishRatio = nonLatin === 0 ? 0 : latin / (nonLatin + latin);
   f.english = clamp01((englishRatio - 0.25) / 0.5);
 
   // 진지한 장문: 문장이 길고, ㅋㅋ/이모지가 없을수록
-  const sentences = fullText.split(/[.!?。\n]+/).map((s) => s.trim()).filter(Boolean);
-  const avgSentence = sentences.length === 0 ? 0 : chars / sentences.length;
+  const sentences = prose.split(/[.!?。！？\n]+/).map((s) => s.trim()).filter(Boolean);
+  const avgSentence = sentences.length === 0 ? 0 : sentences.reduce((total, s) => total + s.length, 0) / sentences.length;
   f.serious = clamp01((avgSentence - 25) / 40) * (1 - f.laugh) * (1 - f.emoji);
 
   // 3) 파생 특징 ───────────────────────────────────────────────

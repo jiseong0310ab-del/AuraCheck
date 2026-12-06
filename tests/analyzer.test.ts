@@ -170,3 +170,39 @@ describe('결과 URL', () => {
     });
   });
 });
+
+describe('distinguishing writing from links, contact details and dates', () => {
+  it.each([
+    '12/5 新しいゲームを公開しました。',
+    'We shipped the update on 12/5',
+    'The post has nothing to do with a threadbare coat.',
+    '12/5 첫 업데이트\n\n12/6 다음 업데이트',
+  ])('does not mistake ordinary posts for a thread: %s', (tweets) => {
+    expect(extractFeatures({bio:'',tweets}).thread).toBe(0);
+  });
+
+  it.each([
+    '1/3 Here is how I made it.\n\n2/3 The annoying part.',
+    '１／３ ゲームができるまで\n\n２／３ 作り方',
+    '스레드: 이번 주 작업',
+    '1/ a single first post',
+  ])('detects clear thread format: %s', (tweets) => {
+    expect(extractFeatures({bio:'',tweets}).thread).toBeGreaterThan(0);
+  });
+
+  it('does not treat URL fragments, URL queries or email addresses as reactions or mentions', () => {
+    const features = extractFeatures({
+      bio: '연락처: me@example.com',
+      tweets: '오늘 공지 https://example.dev/@creator?topic=hi!#launch',
+    });
+    expect(features.link).toBeGreaterThan(0);
+    for (const key of ['mention','hashtag','question','exclaim','english'] as const) expect(features[key]).toBe(0);
+  });
+
+  it('still finds genuine social tokens and fullwidth sentence punctuation', () => {
+    const features = extractFeatures({bio:'',tweets:'@friend 안녕！ #출시\n\n@other 진짜？'});
+    for (const key of ['reply','mention','hashtag','question','exclaim'] as const) expect(features[key]).toBeGreaterThan(0);
+    const japanese = extractFeatures({bio:'短い文章！次の文章？また短い文章！今日は晴れています。',tweets:''});
+    expect(japanese.serious).toBe(0);
+  });
+});
