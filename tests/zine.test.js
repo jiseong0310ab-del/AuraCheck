@@ -55,7 +55,7 @@ it('ships the bureau cover and uses the new artwork in featured specimens', () =
     const html = readFileSync(path, 'utf8');
     expect(html).toContain('href="#entry-title"');
     expect(html).toContain('internet-subject.svg');
-    for (const id of [3, 4, 12]) {
+    for (const id of [3, 4, 12, 21]) {
       expect(html.split(typeArtUrls[id])).toHaveLength(3);
     }
   }

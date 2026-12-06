@@ -25,7 +25,7 @@ export function resultPage(p: ResultPageProps) {
   const field = specimen?.notes[locale];
   const fields = fieldLabels[locale];
   const artUrl = typeArtUrls[type.id];
-  const featured = Boolean(specimen) || [7, 21].includes(type.id);
+  const featured = Boolean(specimen) || type.id === 7;
   const labels = {
     ko: { office: '인터넷 인간 감정소', verdict: '감정 결과', evidence: '참고 기록', warning: '비공인 인터넷 자아 풍자', share: '본인 등판하기' },
     en: { office: 'Department of Online Human Affairs', verdict: 'FIELD VERDICT', evidence: 'FIELD NOTES', warning: 'UNOFFICIAL INTERNET SATIRE', share: 'Expose myself' },

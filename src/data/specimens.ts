@@ -330,6 +330,51 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "鍵を七つ開けた。中には初期アイコン一枚。", observation: "プロフをのぞいて、投稿もリンクもない最初の画面に戻る。", habitat: "閲覧権限だけ延々と求めてくるアカウント", reaction: "今ドア開けたよね？　ロビーに戻ってるけど。", alias: "初期アイコンの金庫番" },
     },
   },
+  1: {
+    edition: 'credit',
+    masthead: 'UNCLAIMED CREDIT DESK',
+    notes: {
+      ko: { verdict: "실적은 무기명으로 제출. 칭찬은 도착할 때까지 창구 앞 대기.", observation: "결과물 올리고 알림을 꺼둔 척하며 계속 확인한다.", habitat: "누가 했냐고 묻는 답글 근처", reaction: "파일 속성에 네 닉네임 다 남아 있어.", alias: "무기명 공로 접수자" },
+      en: { verdict: "Submitted anonymously. Waited in person for the credit.", observation: "Posts the work and pretends not to refresh for recognition.", habitat: "One reply below “who made this?”", reaction: "Your handle is in the file properties.", alias: "Unclaimed Credit Desk Regular" },
+      ja: { verdict: "成果は匿名で提出。褒められるまで窓口で待機。", observation: "作品を上げ、通知を切ったふりで反応を確認する。", habitat: "「これ誰が作った？」のすぐ下", reaction: "ファイル情報に名前残ってるよ。", alias: "匿名功績の受付常連" },
+    },
+  },
+  6: {
+    edition: 'catalog',
+    masthead: 'CATALOGUED INTERNET',
+    notes: {
+      ko: { verdict: "인터넷 전체 분류 완료. 내 생각 서랍만 공란.", observation: "남의 자료는 출처와 태그까지 갖추고 본인 의견 칸은 비워둔다.", habitat: "북마크만으로 완성된 작은 도서관", reaction: "정리는 좋고, 너는 어떻게 생각해?", alias: "빈 의견 서랍 사서" },
+      en: { verdict: "The whole internet is catalogued. Their opinion drawer is empty.", observation: "Files everyone else’s work with tags and sources, then leaves the opinion field blank.", habitat: "A small library built out of bookmarks", reaction: "Love the filing system. What do you think?", alias: "Librarian of the Empty Opinion Drawer" },
+      ja: { verdict: "ネット全体を分類済み。自分の意見の引き出しだけ空。", observation: "人の資料には出典もタグも付ける。自分の意見欄は空けておく。", habitat: "ブクマだけでできた小さな図書館", reaction: "整理は助かるけど、あなたはどう思う？", alias: "意見欄が空の司書" },
+    },
+  },
+  9: {
+    edition: 'ledger',
+    masthead: 'DAILY RECORD / ONE COPY',
+    notes: {
+      ko: { verdict: "오늘도 기록 완료. 독자는 어제와 동일하게 본인 한 명.", observation: "밥이 식을 때까지 날짜와 상황 설명을 적는다.", habitat: "조회수 1이 매일 찍히는 기록장", reaction: "오늘 일기 내용은 일기 썼다는 얘기야?", alias: "발행부수 1부 편집자" },
+      en: { verdict: "Another daily issue printed. Circulation remains one.", observation: "Logs the date and context while dinner gets cold.", habitat: "The daily archive with exactly one view", reaction: "Is today’s entry about writing the entry?", alias: "Editor of the Single-Copy Daily" },
+      ja: { verdict: "本日も記録完了。読者は昨日と同じく本人一名。", observation: "日付と状況を書いているうちに晩ご飯が冷める。", habitat: "毎日表示数1の記録帳", reaction: "今日の日記、日記を書いた話なの？", alias: "発行部数一部の編集者" },
+    },
+  },
+  21: {
+    edition: 'repostmill',
+    masthead: 'REPOST MACHINE',
+    notes: {
+      ko: { verdict: "복제는 24시간 가동 중. 원본 계정은 아직 찾는 중.", observation: "좋은 글을 퍼 나르던 계정에서 본인 글을 찾기가 가장 어렵다.", habitat: "원글보다 오래 남은 재게시 목록", reaction: "이 계정 말투가 뭐였지? 다 다른 사람 말투야.", alias: "원본 없는 인쇄공" },
+      en: { verdict: "Reprints run around the clock. Still looking for the original account.", observation: "Reposts wonderful things. Their own voice is the hardest thing to find.", habitat: "A repost queue that outlived the original post", reaction: "What do you sound like? I’ve only heard everybody else.", alias: "Night-Shift Repost Printer" },
+      ja: { verdict: "複製は24時間稼働。原本のアカウントは捜索中。", observation: "いい投稿を運び続けて、本人の投稿がいちばん探しにくい。", habitat: "元ポストより長生きしたリポスト欄", reaction: "この垢の文体ってどんなだっけ。全部別の人の文章だ。", alias: "原本不明の印刷工" },
+    },
+  },
+  24: {
+    edition: 'threadroll',
+    masthead: 'THREAD CONTINUES BELOW',
+    notes: {
+      ko: { verdict: "한 줄 요약은 12번 글에 있습니다. 먼저 1번부터 읽어주세요.", observation: "답에 도착하기 전에 스레드에 목차부터 붙인다.", habitat: "1/12에서 시작해 끝에서 다시 링크되는 글", reaction: "나 방금 결론 보려고 엘리베이터 탔어.", alias: "스레드 연장 인쇄 담당" },
+      en: { verdict: "The one-line answer is in post twelve. Please begin at one.", observation: "Adds a table of contents before getting to the answer.", habitat: "A 1/12 thread that links back to part one", reaction: "I took an elevator to get to the point.", alias: "Thread Extension Press Operator" },
+      ja: { verdict: "一行の結論は12ポスト目です。まず1からお読みください。", observation: "答えにたどり着く前にスレに目次を付ける。", habitat: "1/12で始まり、最後で1に戻される投稿", reaction: "結論までエレベーターで行ったよ。", alias: "スレ延長印刷係" },
+    },
+  },
 };
 
 export const fieldLabels = {

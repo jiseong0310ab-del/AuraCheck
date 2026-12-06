@@ -53,6 +53,11 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 const EDITIONS = {
+  threadroll: { paper:'#ebe6d3', ink:'#303c34', accent:'#8a6248', x:30, y:128, w:1020, h:757, artFirst:true },
+  repostmill: { paper:'#d7e6dc', ink:'#21342f', accent:'#466960', x:10, y:333, w:1060, h:750 },
+  ledger: { paper:'#f3e9cf', ink:'#343c32', accent:'#61735b', x:64, y:129, w:952, h:752, artFirst:true },
+  catalog: { paper:'#dae9d9', ink:'#223c34', accent:'#497969', x:24, y:130, w:1032, h:755, artFirst:true },
+  credit: { paper:'#e7eccf', ink:'#283b36', accent:'#587056', x:60, y:334, w:960, h:740 },
   vault: { paper:'#202b43', ink:'#e7eef6', accent:'#9ab6d9', x:30, y:130, w:1020, h:756, artFirst:true },
   offers: { paper:'#e5e9dd', ink:'#333a30', accent:'#725e40', x:63, y:331, w:954, h:754 },
   disinterest: { paper:'#243039', ink:'#f2eade', accent:'#dab476', x:48, y:333, w:984, h:750 },
@@ -103,7 +108,7 @@ function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, loc
   ctx.fillText('AC-' + n.padStart(3, '0'), 1026, 55);
   ctx.textAlign = 'left';
   ctx.fillStyle = accent;
-  ctx.fillRect(54, 109, 972, ['dispatch', 'broadcast', 'billboard', 'laughtrack', 'highlight', 'sightings', 'bunker', 'solocam', 'disinterest'].includes(edition) ? 10 : 4);
+  ctx.fillRect(54, 109, 972, ['dispatch', 'broadcast', 'billboard', 'laughtrack', 'highlight', 'sightings', 'bunker', 'solocam', 'disinterest', 'catalog', 'repostmill'].includes(edition) ? 10 : 4);
   if (edition === 'proof') {
     ctx.font = '800 25px monospace';
     ctx.fillText('01  INPUT', 55, 176);
@@ -119,7 +124,7 @@ function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, loc
   const top = y + (h - dh) / 2;
   if (edition === 'quotes') ctx.fillRect(left + 14, top + 14, dw, dh);
   ctx.drawImage(art, left, top, dw, dh);
-  if (['verdict', 'admissions', 'charger', 'tierlist', 'acceptance', 'lanyard', 'windowdisplay', 'boundary', 'erasure', 'darkroom', 'offers'].includes(edition)) {
+  if (['verdict', 'admissions', 'charger', 'tierlist', 'acceptance', 'lanyard', 'windowdisplay', 'boundary', 'erasure', 'darkroom', 'offers', 'credit', 'ledger'].includes(edition)) {
     ctx.strokeStyle = accent;
     ctx.lineWidth = 4;
     ctx.strokeRect(left - 12, top - 8, dw + 24, dh + 16);
@@ -144,7 +149,7 @@ async function loadArt(artUrl, family) {
 export async function makeAuraCard({ name, roast, type, family, mode, locale, artUrl, edition, masthead }) {
   const copy = LABELS[locale] || LABELS.en;
   family = Object.hasOwn(PALETTES, family) ? family : 'ghost';
-  const featured = {7:['#f7d7cb','#792945','#b95072'],21:['#d4e1d2','#243b37','#6e8a76']}[type];
+  const featured = {7:['#f7d7cb','#792945','#b95072']}[type];
   const [field,ink,accent] = featured || PALETTES[family];
   const canvas = document.createElement('canvas'); canvas.width=1080; canvas.height=1350;
   const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx) throw new Error('Canvas unavailable');
