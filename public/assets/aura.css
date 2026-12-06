@@ -224,3 +224,7 @@ textarea:focus,input:focus,select:focus{outline:2px solid #777;outline-offset:1p
 [data-family="heart"]{--family-bg:#f4a8c5;--family-ink:#44132e;--family-accent:#a6285c}
 [data-family="glitch"]{--family-bg:#b8ee40;--family-ink:#192416;--family-accent:#4740f5}
 [data-family="mirror"]{--family-bg:#e9d5ff;--family-ink:#32214b;--family-accent:#8054aa}
+
+/* Real result specimens in the index, not generic number chips. */
+.sampler li a{grid-template-columns:70px minmax(0,1fr) auto;gap:11px;padding:8px 0}.sampler li a img{display:block;width:70px;height:auto;border:1px solid #333}.sampler li a strong{display:block;font-weight:850}.sampler li a small{display:block;font:700 .68rem/1.2 var(--mono);color:#625d51;margin-bottom:4px}.result__art{max-height:310px}.result__media{padding:12px}.result[data-family=combat] .result__media,.result[data-family=heart] .result__media{transform:none}.result[data-family=archive] .result__art{border:1px solid var(--family-ink)}
+@media(max-width:720px){.result__media{max-height:none;padding:0 12px 12px}.result__art{width:min(100%,350px);max-height:none}.result[data-family=ghost] .result__art{width:min(100%,290px)}}

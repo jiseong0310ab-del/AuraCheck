@@ -24,8 +24,8 @@ export function resultPage(p: ResultPageProps) {
       <div class="result__copy"><div class="result__tags"><p class="badge">${fromText ? t.text : t.nickname}</p><span class="result__no">TYPE ${number} / 100</span></div>
       <h1 id="type-name">${type.name}</h1><blockquote class="roast">${type.roast}</blockquote></div>
       <div class="result__media" aria-hidden="true">
-        <img class="result__art" src="/assets/zine/${family}.svg" width="360" height="290" alt="">
-        <span class="result__stamp">${number}</span>
+        <img class="result__art" src="/assets/zine/types/${type.id}.svg" width="360" height="290" alt="">
+        
       </div>
     </section>
     <section class="share card" aria-label="${t.share}" data-share-card data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">

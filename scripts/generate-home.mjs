@@ -106,7 +106,7 @@ ${absolute}
 <p class="hint privacy">${e(t.private)}</p>
 </form></section>
 <aside class="side-stack"><section class="card sampler"><p class="eyebrow step">CARD INDEX / 100</p><h2>${e(t.gallery)}</h2>
-<ul>${t.cards.map((v,i)=>`<li data-swatch="${i}"><a href="/result/card?t=${[4,21,23][i]}${lh}"><span>${String([4,21,23][i]).padStart(2,'0')}</span>${e(v)}${arrows.launch}</a></li>`).join('')}</ul>
+<ul>${t.cards.map((v,i)=>`<li data-swatch="${i}"><a href="/result/card?t=${[4,21,23][i]}${lh}"><img src="/assets/zine/types/${[4,21,23][i]}.svg" width="70" height="56" alt="" loading="lazy"><div><small>TYPE ${String([4,21,23][i]).padStart(2,'0')}</small><strong>${e(v)}</strong></div>${arrows.launch}</a></li>`).join('')}</ul>
 </section><details class="card draw-card"><summary><span class="eyebrow step">02 / DRAW</span><strong>${e(t.draw)}</strong></summary>
 <p class="hint">${e(t.drawHelp)}</p>
 <form action="/analyze" method="post" data-form="draw"><input type="hidden" name="mode" value="draw"><input type="hidden" name="lang" value="${l}">

@@ -52,9 +52,9 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#e63d32","#fff4e5","#191919"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
-async function loadArt(family) {
+async function loadArt(type, family) {
   const img = new Image();
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src='/assets/zine/'+family+'.svg';});
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>{img.onerror=reject;img.src='/assets/zine/'+family+'.svg';};img.src='/assets/zine/types/'+type+'.svg';});
   return img;
 }
 export async function makeAuraCard({ name, roast, type, family, mode, locale }) {
@@ -65,7 +65,7 @@ export async function makeAuraCard({ name, roast, type, family, mode, locale }) 
   const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx) throw new Error('Canvas unavailable');
   const n=String(type).padStart(2,'0');
   try {
-    const art=await loadArt(family);
+    const art=await loadArt(type, family);
     ctx.fillStyle=field;ctx.fillRect(0,0,1080,1350);
     ctx.fillStyle=ink;ctx.fillRect(0,0,1080,118);
     ctx.textBaseline='top';ctx.fillStyle=field;ctx.font='900 48px system-ui,sans-serif';ctx.fillText('AuraCheck',48,28);
