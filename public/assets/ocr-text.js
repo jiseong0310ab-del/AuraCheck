@@ -63,7 +63,8 @@ export function classifyLine(rawLine) {
   if (REPOST_RE.test(line)) return { kind: 'repost' };
   const reply = line.match(REPLY_RE);
   if (reply) return { kind: 'reply', value: reply[1] || reply[2] || reply[3] };
-  if (META_RE.test(line)) return { kind: 'meta' };
+  const chromeLine = line.replace(/팔\s*로\s*잉/g, '팔로잉').replace(/팔\s*로\s*워/g, '팔로워');
+  if (META_RE.test(chromeLine)) return { kind: 'meta' };
   const tokens = line.split(' ');
   if (tokens.length >= 2 && tokens.every((w) => TAB_WORDS.includes(w) || /^[|/·]+$/.test(w)) && TAB_WORDS.includes(tokens[0])) return { kind: 'tabs' };
   if (/^ポスト返信(?:ハイライト)?メディア(?:記事|いいね)*$/.test(line)) return { kind: 'tabs' };
@@ -190,7 +191,7 @@ export function tweetKey(tweet) {
 }
 
 /**
- * 여러 장을 합친다. 아이디/바이오는 처음 발견된 것, 트윗은 전부 이어 붙인다 (겹친 트윗은 한 번만).
+ * 여러 장에서 같은 프로필의 글만 합치고, 작성자 판단이 필요한 경우 검토를 요청한다.
  * @param {string[]} pages 장별 OCR 텍스트
  * @returns {{handle: string|null, bio: string, tweets: string, review: boolean}}
  */
@@ -205,13 +206,21 @@ export function parseOcrPages(pages) {
   const handle = explicit || authors[0]?.[0] || null;
   const bio = explicit ? parsed.find(page => page.profileHandle === explicit && page.bio)?.bio ?? '' : '';
   // An explicit profile can disambiguate someone else's replies. Unknown or competing authors need review.
+  const normalized = record => tweetKey(record.text.normalize('NFKC'));
+  const confirmed = new Set(records.filter(record => handle && record.author === handle).map(normalized));
+  const isRepeatedFragment = record => {
+    if (record.author) return false;
+    const key = normalized(record);
+    return confirmed.has(key) || (key.length >= 16 &&
+      [...confirmed].some(body => body.startsWith(key) || body.endsWith(key)));
+  };
   const review = profiles.length > 1 || (!explicit && authors.length > 1) ||
-    records.some(record => !record.author) || !handle;
+    records.some(record => !record.author && !isRepeatedFragment(record)) || !handle;
   const seen = new Set();
   const tweets = [];
   for (const record of records) {
-    if (record.author && handle && record.author !== handle) continue;
-    const key = tweetKey(record.text.normalize('NFKC'));
+    if ((record.author && handle && record.author !== handle) || isRepeatedFragment(record)) continue;
+    const key = normalized(record);
     if (!key || seen.has(key)) continue;
     seen.add(key);
     tweets.push(record.text);

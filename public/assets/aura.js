@@ -158,6 +158,7 @@
     const status = area.querySelector('[data-status]');
     const language = area.querySelector('[data-ocr-language]');
     const retry = area.querySelector('[data-ocr-retry]');
+    if (!retry || !copy.scan) continue; // An earlier cached HTML shell still supports manual entry.
     const retryButton = retry.querySelector('[data-retry-scan]');
     const cancel = area.querySelector('[data-cancel-scan]');
     const conflict = f.querySelector('[data-ocr-conflict]');
@@ -273,7 +274,10 @@
         if (focusBack && !autoSubmit) pick.focus();
         picker.value = '';
         if (sample) sample.disabled = false;
-        if (autoSubmit && !signal.aborted) f.requestSubmit(submit);
+        if (autoSubmit && !signal.aborted) {
+          if (typeof f.requestSubmit === 'function') f.requestSubmit(submit);
+          else submit.click();
+        }
       }
     }
     pick.addEventListener('click', () => picker.click());

@@ -54,31 +54,28 @@ export const typeThumbUrls: Record<number, { small: string; medium: string }> = 
 
 const content = {
   ko: {
-    title: '내 타임라인엔 어떤 아우라가 낄까?', accent: '어떤 아우라가 낄까?', intro: '내 프로필이나 게시물 캡처 한 장. 트친 눈에 어떤 계정으로 보이는지 확인해 봐요.',
+    title: '내 타임라인, 무슨 아우라?', accent: '무슨 아우라?', intro: '내 프로필이나 게시물 캡처 한 장. 트친 눈에 어떤 계정으로 보이는지 확인해 봐요.',
     description: '프로필 소개나 게시물 스크린샷에서 내 말투의 아우라를 발견해 보세요. 가입 없는 재미용 테스트.',
-    start: '증거물 제출', sample: '예시 글로 해보기', clearSample: '예시 글 지우기', discard: '아직 분석하지 않은 글이 있어. 이 화면을 나갈까?', samplePosts: 'RT @example_a: 주말에 동네 책방에서 만나요.\n\nRT @example_b: 오늘 작업은 여기까지!\n\nRT @example_c: 지금 듣는 노래를 모아봤어요.', primaryHint: '본인이 쓴 글만 제출하세요. 타인의 흑역사는 받지 않습니다.', screenshot: '스크린샷 제출 (1–5장)', shotLanguage: '사진 속 글 언어', uploadPartial: '일부 사진은 읽지 못했어. 읽은 글만 아래에 채웠어.', uploadRefused: '사진은 최대 5장까지 고를 수 있어.', uploadCancel: '읽기 취소', uploadCanceled: '읽기를 취소했어. 기존 글은 그대로야.', screenshotHelp: '캡처 1–5장. 사진은 전송하지 않고 이 기기에서 글자만 읽어.',
-    paste: '글로 직접 입력하기', bio: '프로필 소개', posts: '게시물', bioPlaceholder: '예: 좋아하는 걸 기록합니다. 가끔 긴 글을 써요.', postPlaceholder: '게시물 사이에 빈 줄을 넣어줘.',
-    submit: '내 인터넷 자아 부검하기', example: '예시 내 인터넷 자아 부검하기', draw: '증거 없음 / 감으로 판정', drawHelp: '계정 조회나 실제 글 분석은 아니야. 같은 닉네임이면 같은 카드가 나와.', nick: '닉네임', drawButton: '근거 없이 판정받기',
-    private: '사진은 기기 안에서 읽고, 제출한 글만 서버로 보내 분석해. 공유 카드에 닉네임·원문은 들어가지 않아.', footer: '말투를 소재로 한 오락용 테스트입니다. 성격을 진단하지 않습니다.',
-    gallery: '현재까지 확보된 표본', cards: ['댓글 전사', '관심병 초기 증상', '자기어필 장인', '정체불명', '리트윗 전문', '감정 호소형'], uploadError: '사진을 읽지 못했어. 텍스트를 직접 붙여넣어도 돼.', uploadBusy: '사진에서 글 읽는 중', uploadDone: '읽은 글을 아래에 채웠어. 틀린 글자를 고친 뒤 분석해줘.', emptyText: '소개나 게시물을 하나 이상 넣어줘.', emptyNickname: '닉네임을 적어줘.', submitting: '타임라인 뒤지는 중…',
+    sample: '예시 글로 해보기', clearSample: '예시 글 지우기', discard: '아직 분석하지 않은 글이 있어. 이 화면을 나갈까?', samplePosts: 'RT @example_a: 주말에 동네 책방에서 만나요.\n\nRT @example_b: 오늘 작업은 여기까지!\n\nRT @example_c: 지금 듣는 노래를 모아봤어요.', shotLanguage: '사진 속 글 언어', uploadPartial: '일부 사진은 읽지 못했어. 읽은 글만 아래에 채웠어.', uploadRefused: '사진은 최대 5장까지 고를 수 있어.', uploadCancel: '읽기 취소', uploadCanceled: '읽기를 취소했어. 기존 글은 그대로야.', paste: '글로 직접 입력하기', bio: '프로필 소개', posts: '게시물', bioPlaceholder: '예: 좋아하는 걸 기록합니다. 가끔 긴 글을 써요.', postPlaceholder: '게시물 사이에 빈 줄을 넣어줘.',
+    submit: '내 인터넷 자아 부검하기', draw: '증거 없음 / 감으로 판정', drawHelp: '계정 조회나 실제 글 분석은 아니야. 같은 닉네임이면 같은 카드가 나와.', nick: '닉네임', drawButton: '근거 없이 판정받기',
+    footer: '말투를 소재로 한 오락용 테스트입니다. 성격을 진단하지 않습니다.',
+    uploadError: '사진을 읽지 못했어. 텍스트를 직접 붙여넣어도 돼.', emptyText: '소개나 게시물을 하나 이상 넣어줘.', emptyNickname: '닉네임을 적어줘.', submitting: '타임라인 뒤지는 중…',
   },
   en: {
     title: 'You’re very normal online. Right?', accent: 'Right?', intro: 'Drop a screenshot of your posts. Find out what your mutuals are working with.',
     description: 'Find the aura of your online writing from a bio, pasted posts or screenshots. A free, playful quiz with no account.',
-    start: 'Submit the evidence', sample: 'Try sample posts', clearSample: 'Clear sample posts', discard: 'You have unsubmitted writing. Leave this page anyway?', samplePosts: 'RT @example_a: See you at the bookshop this weekend.\n\nRT @example_b: Calling it a day on this project.\n\nRT @example_c: Here’s what I’ve been listening to.', primaryHint: 'Your own posts only. We are not accepting someone else’s cringe.', screenshot: 'Submit screenshots (1–5)', shotLanguage: 'Screenshot language', uploadPartial: 'Some images couldn’t be read. Check the text from the images that worked.', uploadRefused: 'Choose up to five images at a time.', uploadCancel: 'Cancel scan', uploadCanceled: 'Scan canceled. Your previous text is unchanged.', screenshotHelp: '1–5 screenshots. Your device reads the images locally.',
-    paste: 'Paste your posts instead', bio: 'Profile bio', posts: 'Posts', bioPlaceholder: 'Example: Sharing what I learn. Longer posts on weekends.', postPlaceholder: 'Leave a blank line between posts.',
-    submit: 'Autopsy my internet persona', example: 'See an example', draw: 'No evidence / verdict by vibes', drawHelp: 'No account or posts are checked. The same nickname draws the same card.', nick: 'Nickname', drawButton: 'Give me an unjustified verdict',
-    private: 'Images stay on this device. Submitted text is sent for analysis. Shared cards never include your nickname or original writing.', footer: 'A playful reading of writing style, not a personality assessment.',
-    gallery: 'Specimens currently in custody', cards: ['Reply-Section Warrior', 'Notification Addict', 'Walking Press Release', 'Unidentified', 'Repost Department', 'Emotional Appeal'], uploadError: 'Couldn’t read the images. You can paste text instead.', uploadBusy: 'Reading your screenshots', uploadDone: 'Text added below. Check for mistakes before submitting.', emptyText: 'Add a bio or at least one post.', emptyNickname: 'Enter a nickname.', submitting: 'Investigating the timeline…',
+    sample: 'Try sample posts', clearSample: 'Clear sample posts', discard: 'You have unsubmitted writing. Leave this page anyway?', samplePosts: 'RT @example_a: See you at the bookshop this weekend.\n\nRT @example_b: Calling it a day on this project.\n\nRT @example_c: Here’s what I’ve been listening to.', shotLanguage: 'Screenshot language', uploadPartial: 'Some images couldn’t be read. Check the text from the images that worked.', uploadRefused: 'Choose up to five images at a time.', uploadCancel: 'Cancel scan', uploadCanceled: 'Scan canceled. Your previous text is unchanged.', paste: 'Paste your posts instead', bio: 'Profile bio', posts: 'Posts', bioPlaceholder: 'Example: Sharing what I learn. Longer posts on weekends.', postPlaceholder: 'Leave a blank line between posts.',
+    submit: 'Autopsy my internet persona', draw: 'No evidence / verdict by vibes', drawHelp: 'No account or posts are checked. The same nickname draws the same card.', nick: 'Nickname', drawButton: 'Give me an unjustified verdict',
+    footer: 'A playful reading of writing style, not a personality assessment.',
+    uploadError: 'Couldn’t read the images. You can paste text instead.', emptyText: 'Add a bio or at least one post.', emptyNickname: 'Enter a nickname.', submitting: 'Investigating the timeline…',
   },
   ja: {
     title: 'ネットでまともなフリ、してませんか？', accent: 'してませんか？', intro: '自分のポストをスクショで1枚。相互さんからどんな垢に見えるか、のぞいてみよう。',
     description: 'プロフィールや投稿から、自分の証拠品を提出。登録不要のお遊び診断。',
-    start: '証拠品を提出', sample: '例文を使ってみる', clearSample: '例文を消す', discard: 'まだ送信していない文章があります。このページを離れますか？', samplePosts: 'RT @example_a: 週末は近所の本屋で会いましょう。\n\nRT @example_b: 今日の作業はここまで！\n\nRT @example_c: 最近よく聴く曲をまとめました。', primaryHint: '自分の投稿だけを提出してください。他人の黒歴史は受付対象外。', screenshot: 'スクショ提出（1〜5枚）', shotLanguage: '画像内の言語', uploadPartial: '一部の画像を読み取れませんでした。読み取れた文章を下で確認してください。', uploadRefused: '画像は一度に5枚まで選べます。', uploadCancel: '読み取りを中止', uploadCanceled: '読み取りを中止しました。元の文章はそのままです。', screenshotHelp: '画像は1〜5枚。アップロードせず、端末内で文字を読み取ります。',
-    paste: '文章で入力する', bio: 'プロフィール', posts: '投稿', bioPlaceholder: '例：好きなものを記録しています。たまに長文も。', postPlaceholder: '投稿の間には空行を入れてください。',
-    submit: 'ネット人格を解剖する', example: '結果の例を見る', draw: '証拠なし / 勘で判定', drawHelp: 'アカウントや投稿は読み取りません。同じ名前なら同じカードが出ます。', nick: 'ニックネーム', drawButton: '根拠ゼロで判定',
-    private: '画像は端末内で処理し、送信した文章だけを分析します。共有カードには名前や元の文章は含まれません。', footer: '投稿の書き方を楽しむコンテンツです。性格を診断するものではありません。',
-    gallery: '現在までに確保した標本', cards: ['リプ欄の前線兵', '通知依存予備軍', '歩くプレスリリース', '正体不明', 'リポスト部門', '感情アピール型'], uploadError: '画像を読み取れませんでした。文章を貼り付けることもできます。', uploadBusy: '画像から文字を読み取り中', uploadDone: '下に文章を入力しました。誤字を直してから診断できます。', emptyText: '自己紹介か投稿を入力してください。', emptyNickname: 'ニックネームを入力してください。', submitting: 'タイムラインを捜索中…',
+    sample: '例文を使ってみる', clearSample: '例文を消す', discard: 'まだ送信していない文章があります。このページを離れますか？', samplePosts: 'RT @example_a: 週末は近所の本屋で会いましょう。\n\nRT @example_b: 今日の作業はここまで！\n\nRT @example_c: 最近よく聴く曲をまとめました。', shotLanguage: '画像内の言語', uploadPartial: '一部の画像を読み取れませんでした。読み取れた文章を下で確認してください。', uploadRefused: '画像は一度に5枚まで選べます。', uploadCancel: '読み取りを中止', uploadCanceled: '読み取りを中止しました。元の文章はそのままです。', paste: '文章で入力する', bio: 'プロフィール', posts: '投稿', bioPlaceholder: '例：好きなものを記録しています。たまに長文も。', postPlaceholder: '投稿の間には空行を入れてください。',
+    submit: 'ネット人格を解剖する', draw: '証拠なし / 勘で判定', drawHelp: 'アカウントや投稿は読み取りません。同じ名前なら同じカードが出ます。', nick: 'ニックネーム', drawButton: '根拠ゼロで判定',
+    footer: '投稿の書き方を楽しむコンテンツです。性格を診断するものではありません。',
+    uploadError: '画像を読み取れませんでした。文章を貼り付けることもできます。', emptyText: '自己紹介か投稿を入力してください。', emptyNickname: 'ニックネームを入力してください。', submitting: 'タイムラインを捜索中…',
   },
 };
 const scanCopy = {
@@ -146,7 +143,7 @@ ${absolute}
 <p class="eyebrow">${e(d.office)}</p>
 <h1 id="hero-title">${heading}</h1><p class="lede">${e(t.intro)}</p>
 <form action="/analyze" method="post" data-form="text">
-<input type="hidden" name="mode" value="text"><input type="hidden" name="lang" value="${l}">
+<input type="hidden" name="mode" value="text"><input type="hidden" name="lang" value="${l}"><input type="hidden" name="view" value="personal">
 <div id="shot" class="shot" data-shot hidden><input type="file" accept="image/*" multiple data-file hidden>
 <button type="button" class="btn btn--ghost" data-pick aria-describedby="shot-privacy">${arrows.upload} ${e(scan.pick)}</button>
 <div data-ocr-retry hidden><label class="shot-language">${e(t.shotLanguage)}<select data-ocr-language>${Object.entries(ocrLanguages).map(([code,label])=>`<option value="${code}"${code === l ? ' selected' : ''}>${e(label)}</option>`).join('')}</select></label><button class="sample-fill" type="button" data-retry-scan>${e(scan.retry)}</button></div>
@@ -186,7 +183,7 @@ ${absolute}
 </main>
 <div data-social-ad data-ad-parent="${e(origin)}" data-ad-title="${{ko:'광고',en:'Advertisement',ja:'広告'}[l]}"></div>
 <footer class="site-footer shell"><span>© AuraCheck</span><span>${e(t.footer)}</span></footer>
-<script type="application/json" id="aura-ui">${JSON.stringify({...Object.fromEntries(['sample','clearSample','samplePosts','discard','uploadError','uploadBusy','uploadDone','uploadPartial','uploadRefused','uploadCanceled','emptyText','emptyNickname','submitting'].map(k=>[k,t[k]])), scan}).replace(/</g,'\\u003c')}</script>
+<script type="application/json" id="aura-ui">${JSON.stringify({...Object.fromEntries(['sample','clearSample','samplePosts','discard','uploadError','uploadPartial','uploadRefused','uploadCanceled','emptyText','emptyNickname','submitting'].map(k=>[k,t[k]])), scan}).replace(/</g,'\\u003c')}</script>
 <script src="${scriptUrl}" defer></script></body></html>
 `);
 }

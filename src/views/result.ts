@@ -60,8 +60,8 @@ export function resultPage(p: ResultPageProps) {
   const rivals = typeProfile(type.id).rivals;
   const close = getTypeById(rivals[0] ?? 0);
   const mix = getTypeById(rivals.find(id => zineFamily(id) !== family) ?? rivals[1] ?? 0);
-  const related = (item: AuraType, label: string) => html`<div><span>${label}</span>
-    <a href="${cardPath(item.id, 'text', locale)}">${localizeType(item, locale).name}</a></div>`;
+  const related = (item: AuraType, label: string, href: string) => html`<div><span>${label}</span>
+    <a href="${href}">${localizeType(item, locale).name}</a></div>`;
   const body = html`
     <div class="case-rail"><span>${labels.office}</span><span>AC / ${number}</span></div><p class="eyebrow label-rail">${labels.warning}</p>
     <section class="result card${specimen?.composed ? ' result--composed' : ''}" data-family="${family}" data-edition="${specimen?.edition ?? ''}" data-type="${type.id}" data-featured="${featured ? 'true' : 'false'}" aria-labelledby="type-name">
@@ -105,11 +105,10 @@ export function resultPage(p: ResultPageProps) {
         <ul>${p.personal.signals.map(signal => html`<li>${signal}</li>`)}</ul></div>` : ''}
     </section>` : ''}
     ${field && !p.personal?.lowInformation ? html`<p class="timeline-impression"><strong>${detail.impression}</strong> ${field.observation}</p>` : ''}
-    ${fromText && close ? html`<aside class="related-auras">${related(close, detail.similar)}
-      ${mix && mix.id !== close.id ? related(mix, detail.mix) : ''}</aside>` : ''}
+    ${fromText && close ? html`<aside class="related-auras">${related(close, detail.similar, cardPath(close.id, 'text', locale))}
+      ${mix && mix.id !== close.id ? related(mix, detail.mix, contactPath(type.id, locale, mix.id)) : ''}</aside>` : ''}
     ${field ? html`<details class="field-notes"><summary>${fields.title}</summary><dl>
       <div><dt>${fields.alias}</dt><dd>${field.alias}</dd></div>
-      <div><dt>${fields.observation}</dt><dd>${field.observation}</dd></div>
       <div><dt>${fields.habitat}</dt><dd>${field.habitat}</dd></div>
       <div><dt>${fields.reaction}</dt><dd>${field.reaction}</dd></div>
     </dl></details>` : ''}

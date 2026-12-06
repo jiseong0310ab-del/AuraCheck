@@ -135,8 +135,8 @@ function unitAt(j: Joined, pos: number): number {
 }
 
 function weightedHits(by: ByScript, key: string, patterns: CompiledPattern[], stats: ContextStats): number {
-  // Different locale dictionaries can match the same phrase. Count its longest
-  // span once so duplicating a synonym pattern cannot inflate a signal.
+  // The same span can be found by more than one dictionary. Dedupe the span
+  // without removing matches for longer, separately curated expressions.
   const matches = new Map<TextUnit, [number, number][]>();
   for (const p of patterns) {
     const joined = by[p.script];
@@ -155,9 +155,10 @@ function weightedHits(by: ByScript, key: string, patterns: CompiledPattern[], st
   let hits = 0;
   for (const [unit, spans] of matches) {
     spans.sort(([a,b], [c,d]) => a-c || d-b);
-    let previousEnd = -1;
+    let previousStart = -1, previousEnd = -1;
     for (const [start,end] of spans) {
-      if (start < previousEnd) continue;
+      if (start === previousStart && end === previousEnd) continue;
+      previousStart = start;
       previousEnd = end;
       const ctx = matchWeight(unit, start, end, key);
       if (ctx.negated) stats.negated++;
