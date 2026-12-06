@@ -1,3 +1,4 @@
+import { appStyleUrl, appScriptUrl } from '../src/ui-assets';
 import { describe, expect, it } from 'vitest';
 import app from '../src/app';
 import { getTypeById } from '../src/data/types';
@@ -71,6 +72,13 @@ describe('GET result cards', () => {
     expect(html).toContain('PNGを保存');
     expect(html).toContain('data-card-share class="btn btn--ghost" hidden');
     expect(html).toContain('画像をシェア');
+  });
+  it('revalidates public result HTML and loads the same versioned assets as the home', async () => {
+    const response = await app.request(BASE+'/result/card?t=12');
+    expect(response.headers.get('cache-control')).toBe('no-cache');
+    const document = await response.text();
+    expect(document).toContain('href="' + appStyleUrl + '"');
+    expect(document).toContain('src="' + appScriptUrl + '"');
   });
   it('clearly marks nickname results and links back to the actual analysis',async () => {
     const res = await app.request(BASE+'/result/card?t=1&m=draw&lang=en&e=attention');

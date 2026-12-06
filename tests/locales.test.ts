@@ -1,3 +1,4 @@
+import { appStyleUrl, appScriptUrl } from '../src/ui-assets';
 import koHome from '../public/index.html?raw';
 import enHome from '../public/en/index.html?raw';
 import jaHome from '../public/ja/index.html?raw';
@@ -37,6 +38,10 @@ describe('global versions', () => {
     expect(ui.samplePosts).toContain('RT @example_');
     expect(ui.discard).not.toBe('');
     expect(ui.uploadCanceled).not.toBe('');
+    expect(html).toContain('href="' + appStyleUrl + '"');
+    expect(html).toContain('src="' + appScriptUrl + '"');
+    expect(appStyleUrl).toMatch(/^\/assets\/aura\.css\?v=[a-f0-9]{16}$/);
+    expect(appScriptUrl).toMatch(/^\/assets\/aura\.js\?v=[a-f0-9]{16}$/);
     expect(html).not.toContain('auracheck.pages.dev');
   });
 });
