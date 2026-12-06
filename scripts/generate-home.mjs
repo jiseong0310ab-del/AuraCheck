@@ -186,3 +186,23 @@ ${absolute}
 <script src="${scriptUrl}" defer></script></body></html>
 `);
 }
+
+// Search: index the three homes and the 100 public archive examples (sample=1) in each language.
+// Personal results and nickname draws carry noindex and are not listed. URLs match the canonical tags.
+if (origin) {
+  const langs = Object.keys(content);
+  const sampleUrl = (id, lang) => origin + '/result/card?t=' + id + (lang === 'ko' ? '' : '&lang=' + lang) + '&sample=1';
+  const alt = (href) => langs.map(k => `<xhtml:link rel="alternate" hreflang="${k}" href="${e(href(k))}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${e(href('ko'))}"/>`;
+  const urls = [
+    ...langs.map(l => `<url><loc>${e(origin + path(l))}</loc>${alt(k => origin + path(k))}</url>`),
+    ...archiveRows('ko').flatMap(({ id }) => langs.map(l => `<url><loc>${e(sampleUrl(id, l))}</loc>${alt(k => sampleUrl(id, k))}</url>`)),
+  ];
+  writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
+  writeFileSync('public/robots.txt', `# 개인 결과(/result/card?t=…)는 페이지 안의 <meta name="robots" content="noindex"> 로 색인만 막는다.
+# 여기서 Disallow 하면 트위터 카드 봇(Twitterbot)도 못 들어와서 미리보기가 깨지니 막지 말 것.
+# 자료실 예시(sample=1)만 색인 대상이며 sitemap 에 실려 있다. (scripts/generate-home.mjs 가 생성)
+User-agent: *
+Allow: /
+Sitemap: ${origin}/sitemap.xml
+`);
+}

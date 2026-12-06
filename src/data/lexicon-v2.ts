@@ -69,4 +69,5 @@ export const extraPatterns: Partial<Record<KeywordFeatureKey, Pattern[]>> = {
   backtrack: [/今は賛成/u],
   privacy: [/\b(?:no reposting|get blocked|blocked immediately|cross the line)\b/iu, /非公開|一線を越える/u],
   trend: [/このチャレンジ|みんなやってた/u],
+  laugh: [/(?<!\p{Script=Han})草(?![\p{Script=Han}\p{Script=Hiragana}])/u],
 };

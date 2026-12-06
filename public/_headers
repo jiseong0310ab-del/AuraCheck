@@ -2,12 +2,21 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
 /assets/*
   Cache-Control: no-cache
 
 /og/*
   Cache-Control: public, max-age=86400
+
+# 유형 그림·썸네일은 언제나 내용 해시(?v=)가 붙은 주소로만 참조된다 → 길게 캐시
+/assets/zine/types/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/zine/thumbs/*
+  Cache-Control: public, max-age=31536000, immutable
 
 # 스크린샷 글자 인식 엔진·언어 데이터 (약 8MB). 버전이 바뀔 때만 바뀌므로 길게 캐시.
 /vendor/*

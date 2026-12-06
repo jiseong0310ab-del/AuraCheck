@@ -40,12 +40,30 @@ const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 // 키워드 매칭 (모듈 로드 시 1회만 컴파일)
 // ─────────────────────────────────────────────────────────────
 
-type CompiledPattern = { kind: 'text'; value: string } | { kind: 'regex'; value: RegExp };
+type Script = 'ko' | 'ja' | 'latin' | 'any';
+type CompiledPattern = ({ kind: 'text'; value: string } | { kind: 'regex'; value: RegExp }) & { script: Script };
+
+const HAS_KO = /[가-힣ㄱ-ㅎㅏ-ㅣ]/u;
+const HAS_JA = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー]/u;
+const HAS_LATIN = /[a-z]/i;
+
+/** 패턴이 맞을 수 있는 문자 체계. 그 문자가 없는 게시물은 이 패턴으로 훑지 않는다(성능). */
+function scriptOf(source: string, isRegex: boolean): Script {
+  // 엔진에 따라 RegExp.source 가 비ASCII 문자를 \\uXXXX 로 돌려주므로 먼저 되돌린다
+  const decoded = isRegex ? source.replace(/\\u\{?([0-9a-fA-F]{4,5})\}?/g, (_, h: string) => String.fromCodePoint(parseInt(h, 16))) : source;
+  const plain = isRegex ? decoded.replace(/\\[pP]\{[^}]*\}|\\[a-zA-Z]|\(\?<?[=!:]/g, '') : source;
+  const ko = HAS_KO.test(plain), ja = HAS_JA.test(plain), latin = HAS_LATIN.test(plain);
+  const n = Number(ko) + Number(ja) + Number(latin);
+  if (n !== 1) return 'any';
+  return ko ? 'ko' : ja ? 'ja' : 'latin';
+}
 
 function compile(p: Pattern): CompiledPattern {
-  if (typeof p === 'string') return { kind: 'text', value: p.toLowerCase() };
-  const flags = p.flags.includes('g') ? p.flags : `${p.flags}g`;
-  return { kind: 'regex', value: new RegExp(p.source, flags) };
+  if (typeof p === 'string') return { kind: 'text', value: p.toLowerCase(), script: scriptOf(p, false) };
+  let flags = p.flags.includes('g') ? p.flags : `${p.flags}g`;
+  // 단위를 줄바꿈으로 이어 붙여 훑으므로 '^' 로 시작하는 패턴은 줄 머리에서 맞춘다
+  if (p.source.startsWith('^') && !flags.includes('m')) flags += 'm';
+  return { kind: 'regex', value: new RegExp(p.source, flags), script: scriptOf(p.source, true) };
 }
 
 /**
@@ -87,18 +105,50 @@ function matchSpans(haystack: string, p: CompiledPattern): [number, number][] {
 
 export interface ContextStats { negated: number; quoted: number; reposted: number; hyperbole: number; irony: number }
 
-/** 단위(바이오·게시물)별로 매치를 찾아 문맥 가중치를 곱해 더한다. */
-function weightedHits(units: TextUnit[], key: string, patterns: CompiledPattern[], stats: ContextStats): number {
+/**
+ * 바이오·게시물을 한 문자열로 이어 붙여 패턴마다 한 번만 훑고(긴 입력에서도 v1 과 같은 비용),
+ * 매치 위치로 단위를 찾아 그 단위 안에서 문맥 가중치를 곱한다. 단위 경계를 넘는 매치는 버린다.
+ */
+interface Joined { text: string; starts: number[]; units: TextUnit[] }
+
+function joinUnits(units: TextUnit[]): Joined {
+  const starts: number[] = [];
+  let text = '';
+  for (const u of units) { starts.push(text.length); text += u.text + '\n'; }
+  return { text, starts, units };
+}
+
+type ByScript = Record<Script, Joined>;
+function joinByScript(units: TextUnit[]): ByScript {
+  return {
+    any: joinUnits(units),
+    ko: joinUnits(units.filter(u => HAS_KO.test(u.text))),
+    ja: joinUnits(units.filter(u => HAS_JA.test(u.text))),
+    latin: joinUnits(units.filter(u => HAS_LATIN.test(u.text))),
+  };
+}
+
+function unitAt(j: Joined, pos: number): number {
+  let lo = 0, hi = j.starts.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (j.starts[mid]! <= pos) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+
+function weightedHits(by: ByScript, key: string, patterns: CompiledPattern[], stats: ContextStats): number {
   let hits = 0;
-  for (const unit of units) {
-    for (const p of patterns) {
-      for (const [a, b] of matchSpans(unit.text, p)) {
-        const ctx = matchWeight(unit, a, b, key);
-        if (ctx.negated) stats.negated++;
-        if (ctx.quoted) stats.quoted++;
-        if (unit.repost) stats.reposted++;
-        hits += ctx.weight;
-      }
+  for (const p of patterns) {
+    const j = by[p.script];
+    if (!j.text) continue;
+    for (const [a, b] of matchSpans(j.text, p)) {
+      const ui = unitAt(j, a);
+      const unit = j.units[ui]!;
+      const start = j.starts[ui]!;
+      if (b - start > unit.text.length) continue;
+      const ctx = matchWeight(unit, a - start, b - start, key);
+      if (ctx.negated) stats.negated++;
+      if (ctx.quoted) stats.quoted++;
+      if (unit.repost) stats.reposted++;
+      hits += ctx.weight;
     }
   }
   return hits;
@@ -205,8 +255,9 @@ export function extractFeatureReport({ bio: rawBio, tweets: rawTweets }: Feature
     if (unit.hyperbole) stats.hyperbole++;
     if (unit.irony) stats.irony++;
   }
+  const joined = joinByScript(units);
   for (const { key, sensitivity, patterns } of COMPILED) {
-    let hits = weightedHits(units, key, patterns, stats);
+    let hits = weightedHits(joined, key, patterns, stats);
     // 과장된 자조·반어 문장은 그 자체로 자조 신호
     if (key === 'selfMock') hits += stats.hyperbole + stats.irony;
     // 1회 ≈ 0.55, 2회 ≈ 0.8, 3회 ≈ 0.9 (150자 기준)

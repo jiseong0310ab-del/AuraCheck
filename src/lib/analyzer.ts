@@ -210,3 +210,11 @@ export function analyzeDetailed(input: AnalyzeInput): { result: AnalyzeResult; f
 export function evidenceLabels(keys: FeatureKey[]): string[] {
   return keys.map((k) => FEATURE_LABELS[k]);
 }
+
+/**
+ * 모듈을 불러올 때 모든 패턴을 한 번씩 실행해 둔다.
+ * V8 은 정규식을 처음 실행할 때 컴파일하므로, 이 비용이 첫 사용자 요청의 CPU 시간(무료 플랜 10ms)에
+ * 들어가지 않고 Worker 시작 단계로 옮겨지게 한다. 결과는 버린다.
+ */
+const WARMUP = 'RT @a: warm up lol 준비 중ㅋㅋ 안 함\n\n@b "quote" 準備中です草 https://example.com #tag 1/2\n\n2/2 終わったｗ';
+for (let i = 0; i < 2; i++) analyze({ username: 'warmup', bio: 'warm · 준비 · 準備', tweets: WARMUP });

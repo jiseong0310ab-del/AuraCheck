@@ -14,6 +14,8 @@
 import type { AssistEnv } from './lib/assist/config';
 
 export interface Env extends AssistEnv {
+  /** 'log' 이면 분석 1건마다 개인정보 없는 집계용 한 줄을 Workers 로그에 남긴다 (src/lib/metrics.ts). 기본 꺼짐. */
+  AURA_METRICS?: string;
   /** Google AdSense 게시자 ID. 예: 'ca-pub-1234567890123456' */
   ADSENSE_CLIENT?: string;
   /** 결과 페이지 중간 광고 슬롯 ID. 예: '1234567890' */

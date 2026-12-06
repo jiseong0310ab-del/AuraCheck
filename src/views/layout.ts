@@ -7,6 +7,8 @@ type Html = HtmlEscapedString | Promise<HtmlEscapedString>;
 interface PageMeta {
   title: string; ogTitle: string; description: string; canonicalUrl: string; ogImage: string;
   locale: Locale; alternates: Record<Locale, string>; headExtra?: Html | string;
+  /** 공개 자료실 예시(sample=1)만 색인. 개인 결과·뽑기 결과는 noindex. */
+  indexable?: boolean;
 }
 export function layout(meta: PageMeta, body: Html) {
   return html`<!DOCTYPE html>
@@ -14,7 +16,8 @@ export function layout(meta: PageMeta, body: Html) {
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${meta.title}</title><meta name="description" content="${meta.description}">
-<link rel="canonical" href="${meta.canonicalUrl}"><meta name="robots" content="noindex, follow">
+<link rel="canonical" href="${meta.canonicalUrl}"><meta name="robots" content="${meta.indexable ? 'index, follow' : 'noindex, follow'}">
+${meta.indexable ? html`<link rel="alternate" hreflang="ko" href="${meta.alternates.ko}"><link rel="alternate" hreflang="en" href="${meta.alternates.en}"><link rel="alternate" hreflang="ja" href="${meta.alternates.ja}"><link rel="alternate" hreflang="x-default" href="${meta.alternates.ko}">` : ''}
 <meta name="theme-color" content="#e9e4d2">
 <meta property="og:type" content="website"><meta property="og:site_name" content="AuraCheck">
 <meta property="og:locale" content="${{ko:'ko_KR',en:'en_US',ja:'ja_JP'}[meta.locale]}">

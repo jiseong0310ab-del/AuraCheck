@@ -129,4 +129,16 @@ describe('JSON API', () => {
   expect(markup).not.toContain('Patterns that tipped');
   expect(markup).toContain('sample=1');
   expect(markup).toContain('href="/en/#archive"');
+  // 공개 자료실 예시만 색인한다
+  expect(markup).toContain('<meta name="robots" content="index, follow">');
+  expect(markup).toContain('hreflang="ja" href="https://auracheck.test/result/card?t=12&amp;lang=ja&amp;sample=1"');
+ });
+
+ it('keeps personal and shared result cards out of search and sets frame/permission headers', async () => {
+  for (const path of ['/result/card?t=12&e=attention', '/result/card?t=12', '/result/card?t=12&m=draw']) {
+    const res = await app.request(BASE + path);
+    expect(await res.text()).toContain('<meta name="robots" content="noindex, follow">');
+    expect(res.headers.get('x-frame-options')).toBe('DENY');
+    expect(res.headers.get('permissions-policy')).toContain('camera=()');
+  }
  });

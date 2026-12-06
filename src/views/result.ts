@@ -87,5 +87,7 @@ export function resultPage(p: ResultPageProps) {
     ${adsOn ? adSlot(slot, p.ads) : ''}
   `;
   return layout({ title, ogTitle: title, description, canonicalUrl: p.canonicalUrl, ogImage: p.ogImage,
-    locale, alternates: p.alternates, headExtra: adsOn ? adsHeadScript(p.ads) : undefined }, body);
+    locale, alternates: p.alternates, headExtra: adsOn ? adsHeadScript(p.ads) : undefined,
+    // 자료실 예시만 검색에 노출한다. 개인 결과(근거 칩 포함)·닉네임 뽑기 결과는 색인하지 않는다.
+    indexable: Boolean(p.preview) && p.evidenceLabels.length === 0 }, body);
 }
