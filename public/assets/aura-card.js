@@ -52,12 +52,61 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
-async function loadArt(type, family) {
+const EDITIONS = {
+  verdict: { paper:'#f3e5ce', ink:'#241815', accent:'#9d2523', x:86, y:338, w:908, h:744 },
+  quotes: { paper:'#eac972', ink:'#231711', accent:'#992a24', x:28, y:147, w:1024, h:690, artFirst:true },
+  dispatch: { paper:'#a62321', ink:'#fff0d8', accent:'#211612', x:0, y:333, w:1080, h:759 },
+  proof: { paper:'#eee9d8', ink:'#231f1d', accent:'#a12d25', x:48, y:278, w:984, h:620, artFirst:true },
+};
+
+function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, locale, n }) {
+  const { paper, ink, accent, x, y, w, h, artFirst } = EDITIONS[edition];
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = ink;
+  ctx.font = '900 43px system-ui, sans-serif';
+  ctx.fillText(masthead, 54, 44, 780);
+  ctx.textAlign = 'right';
+  ctx.font = '800 26px monospace';
+  ctx.fillText('AC-' + n.padStart(3, '0'), 1026, 55);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = accent;
+  ctx.fillRect(54, 109, 972, edition === 'dispatch' ? 10 : 4);
+  if (edition === 'proof') {
+    ctx.font = '800 25px monospace';
+    ctx.fillText('01  INPUT', 55, 176);
+    ctx.textAlign = 'right';
+    ctx.fillText('02  REBUTTAL', 1025, 176);
+    ctx.textAlign = 'left';
+    ctx.fillRect(220, 192, 560, 3);
+  }
+  const scale = Math.min(w / art.naturalWidth, h / art.naturalHeight);
+  const dw = art.naturalWidth * scale;
+  const dh = art.naturalHeight * scale;
+  const left = x + (w - dw) / 2;
+  const top = y + (h - dh) / 2;
+  if (edition === 'quotes') ctx.fillRect(left + 14, top + 14, dw, dh);
+  ctx.drawImage(art, left, top, dw, dh);
+  if (edition === 'verdict') {
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(x - 12, y, w + 24, h);
+  }
+  textBlock(ctx, name, { x:54, y:artFirst ? 914 : 164, width:972, size:artFirst ? 63 : 78, min:44, maxLines:2, color:ink, weight:900, locale });
+  textBlock(ctx, roast, { x:54, y:artFirst ? 1080 : 1111, width:972, size:35, min:27, maxLines:2, color:ink, weight:750, locale });
+  ctx.fillStyle = ink;
+  ctx.fillRect(0, 1215, 1080, 135);
+  textBlock(ctx, copy[mode] || copy.text, { x:54, y:1232, width:972, size:27, min:21, maxLines:1, color:paper, weight:800, locale });
+  textBlock(ctx, 'AuraCheck · ' + copy.cue, { x:54, y:1274, width:972, size:30, min:23, maxLines:1, color:paper, weight:800, locale });
+}
+
+async function loadArt(artUrl, family) {
   const img = new Image();
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>{img.onerror=reject;img.src='/assets/zine/'+family+'.svg';};img.src='/assets/zine/types/'+type+'.svg?v=case1';});
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>{img.onerror=reject;img.src='/assets/zine/'+family+'.svg';};img.src=artUrl;});
   return img;
 }
-export async function makeAuraCard({ name, roast, type, family, mode, locale }) {
+export async function makeAuraCard({ name, roast, type, family, mode, locale, artUrl, edition, masthead }) {
   const copy = LABELS[locale] || LABELS.en;
   family = Object.hasOwn(PALETTES, family) ? family : 'ghost';
   const featured = {3:['#152538','#e1edff','#8195a8'],4:['#f2ce80','#47251c','#d44930'],7:['#f7d7cb','#792945','#b95072'],12:['#f0d5b9','#442520','#a03439'],21:['#d4e1d2','#243b37','#6e8a76'],23:['#ef5145','#171717','#f7e9d3']}[type];
@@ -66,24 +115,28 @@ export async function makeAuraCard({ name, roast, type, family, mode, locale }) 
   const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx) throw new Error('Canvas unavailable');
   const n=String(type).padStart(2,'0');
   try {
-    const art=await loadArt(type, family);
-    ctx.fillStyle=field;ctx.fillRect(0,0,1080,1350);
-    ctx.fillStyle=ink;ctx.fillRect(0,0,1080,118);
-    ctx.textBaseline='top';ctx.fillStyle=field;ctx.font='900 48px system-ui,sans-serif';ctx.fillText('AuraCheck',48,28);
-    ctx.textAlign='right';ctx.font='700 25px monospace';ctx.fillText('CASE FILE / '+n,1032,44);ctx.textAlign='left';
-    const titleY=164;
-    ctx.fillStyle=ink;ctx.font='700 28px monospace';ctx.fillText('SPECIMEN '+n+' / 100',54,titleY-30);
-    textBlock(ctx,name,{x:52,y:titleY+8,width:975,size:76,min:48,maxLines:3,color:ink,weight:900,locale});
-    const artWidth=featured?980:790;
-    const scale=Math.min(artWidth/art.naturalWidth,570/art.naturalHeight);
-    const dw=art.naturalWidth*scale,dh=art.naturalHeight*scale;
-    ctx.drawImage(art,(1080-dw)/2,432+(570-dh)/2,dw,dh);
-    ctx.fillStyle=accent;ctx.fillRect(52,1011,976,4);
-    ctx.save();ctx.translate(938,956);ctx.rotate(-.11);ctx.fillStyle=field;ctx.fillRect(-86,-23,172,46);ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.strokeRect(-86,-23,172,46);ctx.fillStyle=ink;ctx.textAlign='center';ctx.font='900 23px monospace';ctx.fillText('FILED '+n,0,-13);ctx.restore();
-    textBlock(ctx,roast,{x:53,y:1030,width:974,size:39,min:27,maxLines:3,color:ink,weight:700,locale});
-    ctx.fillStyle=ink;ctx.fillRect(0,1215,1080,135);
-    textBlock(ctx,copy[mode]||copy.text,{x:53,y:1233,width:974,size:26,min:22,maxLines:1,color:field,weight:800,locale});
-    textBlock(ctx,copy.cue,{x:53,y:1273,width:974,size:31,min:24,maxLines:1,color:field,weight:800,locale});
+    const art=await loadArt(artUrl, family);
+    if (EDITIONS[edition]) {
+      drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, locale, n });
+    } else {
+      ctx.fillStyle=field;ctx.fillRect(0,0,1080,1350);
+      ctx.fillStyle=ink;ctx.fillRect(0,0,1080,118);
+      ctx.textBaseline='top';ctx.fillStyle=field;ctx.font='900 48px system-ui,sans-serif';ctx.fillText('AuraCheck',48,28);
+      ctx.textAlign='right';ctx.font='700 25px monospace';ctx.fillText('CASE FILE / '+n,1032,44);ctx.textAlign='left';
+      const titleY=164;
+      ctx.fillStyle=ink;ctx.font='700 28px monospace';ctx.fillText('SPECIMEN '+n+' / 100',54,titleY-30);
+      textBlock(ctx,name,{x:52,y:titleY+8,width:975,size:76,min:48,maxLines:3,color:ink,weight:900,locale});
+      const artWidth=featured?980:790;
+      const scale=Math.min(artWidth/art.naturalWidth,570/art.naturalHeight);
+      const dw=art.naturalWidth*scale,dh=art.naturalHeight*scale;
+      ctx.drawImage(art,(1080-dw)/2,432+(570-dh)/2,dw,dh);
+      ctx.fillStyle=accent;ctx.fillRect(52,1011,976,4);
+      ctx.save();ctx.translate(938,956);ctx.rotate(-.11);ctx.fillStyle=field;ctx.fillRect(-86,-23,172,46);ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.strokeRect(-86,-23,172,46);ctx.fillStyle=ink;ctx.textAlign='center';ctx.font='900 23px monospace';ctx.fillText('FILED '+n,0,-13);ctx.restore();
+      textBlock(ctx,roast,{x:53,y:1030,width:974,size:39,min:27,maxLines:3,color:ink,weight:700,locale});
+      ctx.fillStyle=ink;ctx.fillRect(0,1215,1080,135);
+      textBlock(ctx,copy[mode]||copy.text,{x:53,y:1233,width:974,size:26,min:22,maxLines:1,color:field,weight:800,locale});
+      textBlock(ctx,copy.cue,{x:53,y:1273,width:974,size:31,min:24,maxLines:1,color:field,weight:800,locale});
+    }
     return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG creation failed')),'image/png'));
   } finally {canvas.width=canvas.height=1;}
 }

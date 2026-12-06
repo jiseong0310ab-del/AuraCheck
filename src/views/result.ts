@@ -4,6 +4,8 @@ import { homePath, resultCopy, type Locale } from '../lib/locale';
 import { adSlot, adsHeadScript, type AdsConfig } from './ads';
 import { layout } from './layout';
 import { zineFamily } from './zine';
+import { cardScriptUrl, typeArtUrls } from '../ui-assets';
+import { fieldLabels, specimens } from '../data/specimens';
 import { archiveNotes } from '../data/archive';
 
 export interface ResultPageProps {
@@ -19,13 +21,17 @@ export function resultPage(p: ResultPageProps) {
   const adsOn = Boolean(p.ads.client && p.ads.slots[slot]);
   const number = String(type.id).padStart(2, '0');
   const family = zineFamily(type.id);
-  const featured = [3, 4, 7, 12, 21, 23].includes(type.id);
+  const specimen = specimens[type.id];
+  const field = specimen?.notes[locale];
+  const fields = fieldLabels[locale];
+  const artUrl = typeArtUrls[type.id];
+  const featured = Boolean(specimen) || [3, 4, 7, 12, 21].includes(type.id);
   const labels = {
     ko: { office: '인터넷 인간 감정소', verdict: '감정 결과', evidence: '참고 기록', warning: '비공인 인터넷 자아 풍자', share: '본인 등판하기' },
     en: { office: 'Department of Online Human Affairs', verdict: 'FIELD VERDICT', evidence: 'FIELD NOTES', warning: 'UNOFFICIAL INTERNET SATIRE', share: 'Expose myself' },
     ja: { office: 'インターネット人間鑑定所', verdict: '鑑定結果', evidence: '参考記録', warning: '非公認・ネット人格ネタ', share: '本人出頭' },
   }[locale];
-  const note = archiveNotes[locale][type.id];
+  const note = field ? undefined : archiveNotes[locale][type.id];
   const archive = {
     ko:{preview:'자료실 예시 열람', note:'공개된 유형 예시입니다. 당신의 글을 분석하거나 닉네임을 뽑은 결과가 아닙니다.', back:'표본 자료실로 돌아가기'},
     en:{preview:'Archive specimen preview', note:'This is a public example, not an analysis of your writing or a nickname draw.', back:'Return to specimen archive'},
@@ -33,16 +39,16 @@ export function resultPage(p: ResultPageProps) {
   }[locale];
   const body = html`
     <div class="case-rail"><span>${labels.office}</span><span>AC / ${number}</span></div><p class="eyebrow label-rail">${labels.warning}</p>
-    <section class="result card" data-family="${family}" data-type="${type.id}" data-featured="${featured ? 'true' : 'false'}" aria-labelledby="type-name">
-      <div class="result__copy"><div class="case-verdict">${labels.verdict}<span>NO.${number}</span></div><div class="result__tags"><p class="badge">${p.preview ? archive.preview : fromText ? t.text : t.nickname}</p><span class="result__no">TYPE ${number} / 100</span></div>
+    <section class="result card" data-family="${family}" data-edition="${specimen?.edition ?? ''}" data-type="${type.id}" data-featured="${featured ? 'true' : 'false'}" aria-labelledby="type-name">
+      <div class="result__copy"><div class="case-verdict">${specimen?.masthead ?? labels.verdict}<span>NO.${number}</span></div><div class="result__tags"><p class="badge">${p.preview ? archive.preview : fromText ? t.text : t.nickname}</p><span class="result__no">TYPE ${number} / 100</span></div>
       <h1 id="type-name">${type.name}</h1>${note ? html`<p class="specimen-line">${note}</p>` : ''}<blockquote class="roast">${type.roast}</blockquote></div>
       <div class="result__media" aria-hidden="true">
-        <img class="result__art" src="/assets/zine/types/${type.id}.svg?v=case1" width="${featured ? 600 : 360}" height="${featured ? 480 : 290}" alt="">
+        <img class="result__art" src="${artUrl}" width="${featured ? 600 : 360}" height="${featured ? 480 : 290}" alt="">
         
-      <span class="specimen-seal" aria-hidden="true">FILED<br>AC-${number}</span></div>
+      ${specimen?.edition !== 'dispatch' ? html`<span class="specimen-seal" aria-hidden="true">${specimen ? '' : html`FILED<br>`}AC-${number}</span>` : ''}</div>
       <div class="case-bottom"><span>${labels.warning}</span><span>✳ AuraCheck</span></div>
     </section>
-    <section class="share card" aria-label="${t.share}" data-share-card data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.preview ? 'preview' : p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
+    <section class="share card" aria-label="${t.share}" data-share-card data-card-script="${cardScriptUrl}" data-card-art="${artUrl}" data-card-edition="${specimen?.edition ?? ''}" data-card-masthead="${specimen?.masthead ?? ''}" data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.preview ? 'preview' : p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
       <div><p class="eyebrow">${labels.share}</p><h2>${t.share}</h2><p class="hint">${t.shareNote}</p></div>
       <div class="share__row">
         <button type="button" class="btn btn--primary" data-copy-url="${p.canonicalUrl}" hidden>${t.copy}</button>
@@ -63,6 +69,12 @@ export function resultPage(p: ResultPageProps) {
       <p class="eyebrow">${labels.evidence}</p><p class="hint">${p.preview ? archive.note : fromText ? t.textNote : t.nickNote}</p>
       ${!p.preview && fromText && p.evidenceLabels.length ? html`<div class="signals"><p>${t.signals}</p><ul>${p.evidenceLabels.map((x) => html`<li>${x}</li>`)}</ul></div>` : ''}
     </div>
+    ${field ? html`<details class="field-notes"><summary>${fields.title}</summary><dl>
+      <div><dt>${fields.alias}</dt><dd>${field.alias}</dd></div>
+      <div><dt>${fields.observation}</dt><dd>${field.observation}</dd></div>
+      <div><dt>${fields.habitat}</dt><dd>${field.habitat}</dd></div>
+      <div><dt>${fields.reaction}</dt><dd>${field.reaction}</dd></div>
+    </dl></details>` : ''}
     <section class="sw" aria-label="${t.text}">
       <article class="card sw__card"><span aria-hidden="true">✦</span><h2>${t.strength}</h2><p>${type.strength}</p></article>
       <article class="card sw__card"><span aria-hidden="true">◇</span><h2>${t.weakness}</h2><p>${type.weakness}</p></article>

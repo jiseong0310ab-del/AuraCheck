@@ -1,5 +1,7 @@
 /** Hand-localized AuraCheck display copy, indexed by stable result IDs. */
 export type AuraLocale = 'ko' | 'en' | 'ja';
+import { specimens } from './specimens';
+
 type AuraCopy = { id: number; name: string; roast: string; strength: string; weakness: string };
 type Fields = readonly [name: string, roast: string, strength: string, weakness: string];
 type Translation = readonly [en: Fields, ja: Fields];
@@ -108,9 +110,10 @@ const translations: Readonly<Partial<Record<number, Translation>>> = {
 
 /** Preserve the original ID and additional properties such as emoji. */
 export function localizeType<T extends AuraCopy>(type: T, locale: AuraLocale): T {
-  if (locale === 'ko') return type;
+  const verdict = specimens[type.id]?.notes[locale].verdict;
+  if (locale === 'ko') return verdict ? { ...type, roast: verdict } : type;
   const fields = translations[type.id]?.[locale === 'en' ? 0 : 1];
   if (!fields) return type;
   const [name, roast, strength, weakness] = fields;
-  return { ...type, name, roast, strength, weakness };
+  return { ...type, name, roast: verdict ?? roast, strength, weakness };
 }

@@ -1,7 +1,10 @@
 // Node-only asset checks run in Vitest, outside the Worker TypeScript type environment.
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { ZINE_FAMILIES, zineFamily } from '../src/views/zine';
 import { existsSync, readFileSync } from 'node:fs';
+import { specimens } from '../src/data/specimens';
+import { cardScriptUrl, typeArtUrls } from '../src/ui-assets';
 describe('zine art direction',()=>{
   it('assigns all 100 types exactly once and every family has art',()=>{
     const ids=Object.values(ZINE_FAMILIES).flat().sort((a,b)=>a-b);
@@ -38,8 +41,12 @@ it('keeps result-card text readable in the combat family on web and in saved PNG
   expect(colors(css, '\\[data-type="23"\\] \\.result__copy\\{background:HEX;color:HEX')).toEqual(palette);
   expect(colors(png, '"combat":\\["HEX","HEX"')).toEqual(palette);
   expect(colors(png, "23:\\['HEX','HEX'")).toEqual(palette);
-  const [a, b] = palette.map(luminance);
-  expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  for (const edition of new Set(Object.values(specimens).map(specimen => specimen.edition))) {
+    const canvas = colors(png, edition + ": \\{ paper:'HEX', ink:'HEX'");
+    expect(canvas).toHaveLength(2);
+    const [a, b] = canvas.map(luminance);
+    expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 it('ships bureau cover and notification specimen',()=>{expect(readFileSync('public/assets/zine/internet-subject.svg','utf8')).toContain('STILL ONLINE');expect(readFileSync('public/assets/zine/types/12.svg','utf8')).toContain('DO NOT UNPLUG');for(const path of ['public/index.html','public/en/index.html','public/ja/index.html']){const html=readFileSync(path,'utf8');expect(html).toContain('href="#entry-title"');expect(html).toContain('internet-subject.svg');expect(html).toContain('types/12.svg');}});
@@ -66,4 +73,24 @@ it('includes an absolute bureau share image on all generated home pages', () => 
   const card = readFileSync('public/og/bureau.png');
   expect(card.subarray(1, 4).toString()).toBe('PNG');
   expect([card.readUInt32BE(16), card.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
+it('publishes independent, content-versioned specimen art and the versioned PNG renderer', () => {
+  const assetHash = path => createHash('sha256').update(readFileSync('public' + path)).digest('hex').slice(0, 16);
+  const hashes = new Set();
+  for (const [id, specimen] of Object.entries(specimens)) {
+    const [path, version] = typeArtUrls[id].split('?v=');
+    expect(path).toBe('/assets/zine/types/' + id + '.webp');
+    expect(version).toBe(assetHash(path));
+    expect(readFileSync('public' + path).subarray(8, 12).toString()).toBe('WEBP');
+    expect(hashes.has(version)).toBe(false);
+    hashes.add(version);
+    for (const locale of ['ko', 'en', 'ja']) {
+      expect(archiveRows(locale).find(row => row.id === Number(id))).toMatchObject({
+        roast: specimen.notes[locale].verdict,
+        note: specimen.notes[locale].observation,
+      });
+    }
+  }
+  expect(cardScriptUrl).toBe('/assets/aura-card.js?v=' + assetHash('/assets/aura-card.js'));
 });
