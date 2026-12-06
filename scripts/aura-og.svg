@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-<rect width="1200" height="630" fill="#f6f4ed"/>
-<rect x="46" y="52" width="1120" height="546" rx="30" fill="#19172b"/>
-<rect x="34" y="40" width="1120" height="546" rx="30" fill="#dedcff" stroke="#19172b" stroke-width="3"/>
-<circle cx="98" cy="116" r="8" fill="#e9ff65" stroke="#19172b" stroke-width="2"/>
-<text x="124" y="125" font-family="DejaVu Sans Mono,monospace" font-size="22" font-weight="700" letter-spacing="5" fill="#19172b">THE POSTING STYLE LAB</text>
-<text x="84" y="294" font-family="DejaVu Sans,sans-serif" font-size="103" font-weight="700" letter-spacing="-7" fill="#19172b">Aura<tspan fill="#3138eb">Check</tspan></text>
-<text x="93" y="366" font-family="DejaVu Sans,sans-serif" font-size="30" fill="#514d66">What’s your posting aura?</text>
-<rect x="91" y="425" width="218" height="63" rx="10" fill="#e9ff65" stroke="#19172b" stroke-width="3"/>
-<text x="115" y="465" font-family="DejaVu Sans Mono,monospace" font-size="25" font-weight="700" letter-spacing="2" fill="#19172b">100 AURAS</text>
-<g transform="translate(913 315)" stroke="#19172b" stroke-width="3" fill="none">
- <path d="M-205 0h410M0-198v396" stroke-dasharray="4 7" opacity=".45"/>
- <circle r="146" fill="#3138eb"/><ellipse rx="194" ry="66" transform="rotate(-28)" stroke="#19172b" stroke-width="9"/>
- <ellipse rx="194" ry="66" transform="rotate(-28)" stroke="#e9ff65" stroke-width="5"/>
- <path d="M0-126l26 85 76-37-49 78 59 41-80-4L0 124l-32-87-80 4 59-41-49-78 76 37Z" fill="#ffb4de"/>
- <circle r="36" fill="#19172b"/><circle r="8" fill="#e9ff65"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><pattern id="d" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#f4f0e6" opacity=".2"/></pattern></defs><rect width="1200" height="630" fill="#161616"/><rect x="29" y="30" width="1142" height="570" fill="#f4f0e6"/><path d="M29 30h1142v13H29zm0 557h1142v13H29z" fill="#ef4935"/><rect x="58" y="61" width="1084" height="508" fill="#161616"/><rect x="58" y="61" width="1084" height="508" fill="url(#d)"/><g font-family="DejaVu Sans Mono,monospace" font-weight="bold"><text x="85" y="109" font-size="22" fill="#c4f43e">INTERNET PERSONA ARCHIVE</text><text x="80" y="282" font-size="150" fill="#f4f0e6">AURA</text><text x="80" y="432" font-size="150" fill="#c4f43e">CHECK</text><text x="88" y="501" font-size="27" fill="#f4f0e6">YOUR TIMELINE CALLED.</text><rect x="88" y="521" width="370" height="30" fill="#ef4935"/><text x="96" y="543" font-size="20" fill="#161616">100 TYPES / NO FILTER</text><g transform="translate(748 151) rotate(-13 140 145)"><rect width="267" height="300" fill="#ef4935"/><rect x="13" y="13" width="241" height="274" fill="#161616"/><path d="M28 100h64l111-64v153l-111-52H28zm43 38 20 70h32l-14-70" fill="#f4f0e6"/><text x="37" y="258" fill="#f4f0e6" font-size="28">REPLY</text></g><g transform="translate(890 247) rotate(10 115 140)"><rect width="230" height="278" fill="#c4f43e"/><rect x="15" y="15" width="200" height="139" fill="#161616"/><path d="m117 30-45 61h39l-17 49 66-72h-41z" fill="#c4f43e"/><text x="20" y="230" font-size="34" fill="#161616">ONLINE</text></g></g></svg>

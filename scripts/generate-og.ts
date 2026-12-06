@@ -14,6 +14,7 @@
  *                             만든 뒤 src/config.ts 의 USE_TYPE_OG_IMAGES = true 로 바꾸면 결과 공유 카드가 유형별로 나온다.
  */
 import { mkdir } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { AURA_TYPES, getTypeById, type AuraType } from '../src/data/types';
 import { characterSvg } from '../src/views/character';
@@ -48,19 +49,7 @@ const BASE_CSS = `
 `;
 
 function defaultCard(): string {
-  // 대표 캐릭터: 12번(관심병 초기 증상) — 바꾸고 싶으면 번호만 수정
-  const mascot = getTypeById(12)!;
-  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>${BASE_CSS}
-    h1 { font-size: 78px; line-height: 1.16; letter-spacing: -0.035em; font-weight: 900; margin: 26px 0 26px; }
-    p { font-size: 30px; margin: 0; }
-  </style></head><body>
-    <div class="left">
-      <div class="logo">Aura<span>Check</span> 🌶️</div>
-      <h1>트위터 프로필,<br><span class="spicy">매운맛</span>으로<br>털어드림</h1>
-      <p class="muted">100개 유형 · AI 없음 · 자비 없음</p>
-    </div>
-    <div class="right">${characterSvg(mascot)}</div>
-  </body></html>`;
+  return '<!doctype html><html><body style="margin:0">'+readFileSync('scripts/aura-og.svg','utf8')+'</body></html>';
 }
 
 function typeCard(type: AuraType): string {
