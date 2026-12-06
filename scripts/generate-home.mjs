@@ -4,7 +4,7 @@ const content = {
   ko: {
     title: '내 글에서는 어떤 아우라가 날까?', accent: '어떤 아우라가', intro: '올린 글에서 자주 보이는 표현으로 100가지 말투 카드 중 하나를 골라줘. 맞으면 웃고, 억울하면 재심.',
     description: '프로필 소개나 게시물 스크린샷에서 내 말투의 아우라를 발견해 보세요. 가입 없는 재미용 테스트.',
-    start: '글로 아우라 확인', primaryHint: '공개해도 괜찮은 내 글을 넣어줘.', screenshot: '스크린샷 고르기', screenshotHelp: '한국어·영어 캡처 1–5장. 사진은 올리지 않고 이 기기에서 글자만 읽어.',
+    start: '글로 아우라 확인', primaryHint: '공개해도 괜찮은 내 글을 넣어줘.', screenshot: '스크린샷 고르기', shotLanguage: '사진 속 글 언어', uploadPartial: '일부 사진은 읽지 못했어. 읽은 글만 아래에 채웠어.', uploadRefused: '사진은 최대 5장까지 고를 수 있어.', screenshotHelp: '캡처 1–5장. 사진은 전송하지 않고 이 기기에서 글자만 읽어.',
     paste: '직접 입력하거나 읽은 글 확인', bio: '프로필 소개', posts: '게시물', bioPlaceholder: '예: 좋아하는 걸 기록합니다. 가끔 긴 글을 써요.', postPlaceholder: '게시물 사이에 빈 줄을 넣어줘.',
     submit: '내 아우라 확인하기', example: '예시 결과 보기', draw: '글 없이 닉네임으로만 뽑기', drawHelp: '계정 조회나 실제 글 분석은 아니야. 같은 닉네임이면 같은 카드가 나와.', nick: '닉네임', drawButton: '재미로 한 장 뽑기',
     private: '사진은 기기 안에서 읽고, 제출한 글만 서버로 보내 분석해. 공유 카드에 닉네임·원문은 들어가지 않아.', footer: '말투를 소재로 한 오락용 테스트입니다. 성격을 진단하지 않습니다.',
@@ -13,7 +13,7 @@ const content = {
   en: {
     title: 'What aura do your posts give off?', accent: 'aura', intro: 'Drop in a few posts and get one of 100 playful cards based on the way you write. Laugh at the result or appeal with more evidence.',
     description: 'Find the aura of your online writing from a bio, pasted posts or screenshots. A free, playful quiz with no account.',
-    start: 'Check the way you post', primaryHint: 'Use your own writing that you are comfortable sharing.', screenshot: 'Choose screenshots', screenshotHelp: '1–5 Korean or English screenshots. Your device reads the images locally.',
+    start: 'Check the way you post', primaryHint: 'Use your own writing that you are comfortable sharing.', screenshot: 'Choose screenshots', shotLanguage: 'Screenshot language', uploadPartial: 'Some images couldn’t be read. Check the text from the images that worked.', uploadRefused: 'Choose up to five images at a time.', screenshotHelp: '1–5 screenshots. Your device reads the images locally.',
     paste: 'Paste text or review extracted writing', bio: 'Profile bio', posts: 'Posts', bioPlaceholder: 'Example: Sharing what I learn. Longer posts on weekends.', postPlaceholder: 'Leave a blank line between posts.',
     submit: 'Reveal my aura', example: 'See an example', draw: 'Draw a card from a nickname', drawHelp: 'No account or posts are checked. The same nickname draws the same card.', nick: 'Nickname', drawButton: 'Draw a card for fun',
     private: 'Images stay on this device. Submitted text is sent for analysis. Shared cards never include your nickname or original writing.', footer: 'A playful reading of writing style, not a personality assessment.',
@@ -22,7 +22,7 @@ const content = {
   ja: {
     title: 'あなたの投稿、どんなオーラ？', accent: 'どんなオーラ', intro: '投稿の書き方から、100種類のカードのうち1枚を表示。納得できなければ、別の投稿で再判定。',
     description: 'プロフィールや投稿から、自分の投稿オーラをチェック。登録不要のお遊び診断。',
-    start: '投稿オーラをチェック', primaryHint: '見られても困らない、ご自身の文章を使ってください。', screenshot: 'スクリーンショットを選ぶ', screenshotHelp: '韓国語・英語の画像を1〜5枚。画像は端末内で読み取ります。日本語の投稿は下に貼り付けてください。',
+    start: '投稿オーラをチェック', primaryHint: '見られても困らない、ご自身の文章を使ってください。', screenshot: 'スクリーンショットを選ぶ', shotLanguage: '画像内の言語', uploadPartial: '一部の画像を読み取れませんでした。読み取れた文章を下で確認してください。', uploadRefused: '画像は一度に5枚まで選べます。', screenshotHelp: '画像は1〜5枚。アップロードせず、端末内で文字を読み取ります。',
     paste: '文章を入力・読み取った内容を確認', bio: 'プロフィール', posts: '投稿', bioPlaceholder: '例：好きなものを記録しています。たまに長文も。', postPlaceholder: '投稿の間には空行を入れてください。',
     submit: '自分のオーラを見る', example: '結果の例を見る', draw: 'ニックネームだけでカードを引く', drawHelp: 'アカウントや投稿は読み取りません。同じ名前なら同じカードが出ます。', nick: 'ニックネーム', drawButton: 'お遊びで引いてみる',
     private: '画像は端末内で処理し、送信した文章だけを分析します。共有カードには名前や元の文章は含まれません。', footer: '投稿の書き方を楽しむコンテンツです。性格を診断するものではありません。',
@@ -35,6 +35,7 @@ const arrows = {
   upload: '<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M3 12v1h10v-1"/></svg>',
 };
 const langLabel = {ko:'한국어',en:'EN',ja:'日本語'};
+const ocrLanguages = {ko:'한국어 + English',en:'English',ja:'日本語 + English'};
 const e = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
 function publicOrigin(input) {
   if (!input) return '';
@@ -77,6 +78,7 @@ ${absolute}
 <input type="hidden" name="mode" value="text"><input type="hidden" name="lang" value="${l}">
 <div id="shot" class="shot" data-shot hidden><input type="file" accept="image/*" multiple data-file hidden>
 <button type="button" class="btn btn--ghost" data-pick>${arrows.upload} ${e(t.screenshot)}</button>
+<label class="shot-language">${e(t.shotLanguage)}<select data-ocr-language>${Object.entries(ocrLanguages).map(([code,label])=>`<option value="${code}"${code === l ? ' selected' : ''}>${e(label)}</option>`).join('')}</select></label>
 <p class="hint">${e(t.screenshotHelp)}</p><p class="hint" data-status role="status" hidden></p></div>
 <details class="manual" data-manual open><summary>${e(t.paste)}</summary>
 <div class="field-stack"><label for="bio">${e(t.bio)}</label><textarea id="bio" name="bio" maxlength="1000" rows="2" placeholder="${e(t.bioPlaceholder)}"></textarea>
@@ -96,7 +98,7 @@ ${absolute}
 </details></aside></div>
 </main>
 <footer class="site-footer shell"><span>© AuraCheck</span><span>${e(t.footer)}</span></footer>
-<script type="application/json" id="aura-ui">${JSON.stringify(Object.fromEntries(['uploadError','uploadBusy','uploadDone','emptyText','emptyNickname','submitting'].map(k=>[k,t[k]]))).replace(/</g,'\\u003c')}</script>
+<script type="application/json" id="aura-ui">${JSON.stringify(Object.fromEntries(['uploadError','uploadBusy','uploadDone','uploadPartial','uploadRefused','emptyText','emptyNickname','submitting'].map(k=>[k,t[k]]))).replace(/</g,'\\u003c')}</script>
 <script src="/assets/aura.js" defer></script></body></html>
 `);
 }

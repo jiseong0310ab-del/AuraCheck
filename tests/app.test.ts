@@ -58,6 +58,18 @@ describe('GET result cards', () => {
     expect(html).toContain('https://auracheck.test/og/default.png');
     expect(html).not.toContain('data-ad-key=');
   });
+  it('exposes only public result data to the downloadable card', async () => {
+    const response = await app.request(BASE+'/result/card?t=12&lang=ja&e=attention.exclaim');
+    const html = await response.text();
+    const start = html.indexOf('data-share-card');
+    const end = html.indexOf('>',start);
+    const cardAttrs = html.slice(start,end);
+    expect(cardAttrs).toContain('data-card-type="12"');
+    expect(cardAttrs).toContain('data-card-mode="text"');
+    expect(cardAttrs).not.toContain('attention');
+    expect(html).toContain('download="auracheck-12.png"');
+    expect(html).toContain('PNGを保存');
+  });
   it('clearly marks nickname results and links back to the actual analysis',async () => {
     const res = await app.request(BASE+'/result/card?t=1&m=draw&lang=en&e=attention');
     const html = await res.text();

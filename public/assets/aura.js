@@ -12,6 +12,7 @@
     original.set(submit, submit.innerHTML);
     const showError = value => { err.textContent = value || ''; err.hidden = !value; };
     const draw = f.dataset.form === 'draw';
+    const manual = f.querySelector('[data-manual]');
     const error = q.get('error');
     if (error && (draw ? error === 'empty_nickname' : ['empty_text','empty','invalid_username'].includes(error))) {
       if (draw) f.closest('details').open = true;
@@ -20,7 +21,13 @@
     f.addEventListener('submit', event => {
       if (f.dataset.busy) { event.preventDefault(); return; }
       const empty = draw ? !f.elements.nickname.value.trim() : !f.elements.bio.value.trim() && !f.elements.tweets.value.trim();
-      if (empty) { event.preventDefault(); showError(draw ? copy.emptyNickname : copy.emptyText); return; }
+      if (empty) {
+        event.preventDefault();
+        if (manual) manual.open = true;
+        showError(draw ? copy.emptyNickname : copy.emptyText);
+        (draw ? f.elements.nickname : f.elements.tweets).focus();
+        return;
+      }
       showError('');
       f.dataset.busy = 'submit';
       submit.disabled = true;
@@ -37,44 +44,51 @@
     const picker = area.querySelector('[data-file]');
     const pick = area.querySelector('[data-pick]');
     const status = area.querySelector('[data-status]');
-    const manual = f.querySelector('[data-manual]');
+    const language = area.querySelector('[data-ocr-language]');
     if (typeof createImageBitmap !== 'function' || typeof Worker !== 'function' || typeof WebAssembly !== 'object') continue;
     area.hidden = false;
     manual.open = Boolean(error);
     async function read(files) {
       if (f.dataset.busy) return;
-      const chosen = Array.from(files).filter(file => file.type.startsWith('image/')).slice(0, 5);
-      if (!chosen.length) return;
+      const chosen = Array.from(files).filter(file => file.type.startsWith('image/') || (!file.type && /\.(?:png|jpe?g|webp|gif|avif|heic|heif)$/i.test(file.name)));
+      if (!chosen.length || chosen.length > 5) {
+        status.hidden = false;
+        status.textContent = chosen.length > 5 ? copy.uploadRefused : copy.uploadError;
+        picker.value = '';
+        return;
+      }
       f.dataset.busy = 'ocr';
-      pick.disabled = submit.disabled = true;
+      pick.disabled = language.disabled = submit.disabled = true;
       status.hidden = false;
       status.textContent = copy.uploadBusy;
       try {
         const ocr = await import('/assets/ocr.js');
         const result = await ocr.readScreenshots(chosen, ({progress}) => {
           status.textContent = copy.uploadBusy + ' · ' + Math.round(progress * 100) + '%';
-        });
+        }, language.value);
         manual.open = true;
-        if ((result.bio + result.tweets).replace(/\s/g, '').length < 10) throw new Error('insufficient OCR text');
+        if ((result.bio + result.tweets).replace(/\s/g, '').length < 2) throw new Error('insufficient OCR text');
         const bio = f.elements.bio;
         const posts = f.elements.tweets;
-        if (result.bio.trim() && !bio.value.trim()) bio.value = result.bio.slice(0, bio.maxLength);
+        const extracted = result.bio.trim();
+        const supplied = bio.value.trim();
+        if (extracted && !supplied) bio.value = extracted.slice(0, bio.maxLength);
         const key = value => value.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
         const existing = posts.value.trim();
         const seen = new Set(existing.split(/\n\s*\n/).map(key));
-        const next = result.tweets.split(/\n\s*\n/).filter(line => {
+        const next = [supplied && key(supplied) !== key(extracted) ? extracted : '', ...result.tweets.split(/\n\s*\n/)].filter(line => {
           const k = key(line);
           if (!k || seen.has(k)) return false;
           seen.add(k); return true;
         });
         if (next.length) posts.value = [existing, ...next].filter(Boolean).join('\n\n').slice(0, posts.maxLength);
-        status.textContent = copy.uploadDone;
+        status.textContent = result.failed ? copy.uploadPartial : copy.uploadDone;
       } catch {
         manual.open = true;
         status.textContent = copy.uploadError;
       } finally {
         delete f.dataset.busy;
-        pick.disabled = submit.disabled = false;
+        pick.disabled = language.disabled = submit.disabled = false;
         picker.value = '';
       }
     }
@@ -94,18 +108,80 @@
     en: ['Copied', 'Copy this link'],
     ja: ['コピーしました', 'リンクをコピーしてください'],
   }[locale] || ['Copied', 'Copy this link'];
+  function shareFeedback(node, message) {
+    const feedback = node.closest('[data-share-card]')?.querySelector('[data-share-feedback]');
+    if (feedback) {
+      feedback.hidden = !message;
+      feedback.textContent = message;
+    }
+  }
   for (const button of document.querySelectorAll('[data-copy-url]')) {
-    const label = button.textContent;
-    let reset;
+    button.hidden = false;
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(button.dataset.copyUrl);
-        button.textContent = shared[0];
-        clearTimeout(reset);
-        reset = setTimeout(() => { button.textContent = label; }, 1500);
-      } catch { window.prompt(shared[1], button.dataset.copyUrl); }
+        shareFeedback(button, shared[0]);
+      } catch {
+        let fallback = button.closest('[data-share-card]').querySelector('[data-copy-fallback]');
+        if (!fallback) {
+          fallback = document.createElement('input');
+          fallback.type = 'url';
+          fallback.readOnly = true;
+          fallback.dataset.copyFallback = '';
+          fallback.setAttribute('aria-label', shared[1]);
+          fallback.value = button.dataset.copyUrl;
+          button.closest('.share__row').after(fallback);
+        }
+        shareFeedback(button, shared[1]);
+        fallback.focus();
+        fallback.select();
+      }
     });
   }
+  for (const button of document.querySelectorAll('[data-make-card]')) {
+    if (typeof HTMLCanvasElement.prototype.toBlob !== 'function') continue;
+    button.hidden = false;
+    const section = button.closest('[data-share-card]');
+    const preview = section.querySelector('#image-card');
+    const image = preview.querySelector('[data-card-preview]');
+    const download = preview.querySelector('[data-card-download]');
+    let url;
+    button.addEventListener('click', async () => {
+      if (button.disabled) return;
+      if (!preview.hidden) {
+        preview.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        shareFeedback(button, '');
+        return;
+      }
+      button.disabled = true;
+      try {
+        if (!url) {
+          const { makeAuraCard } = await import('/assets/aura-card.js');
+          const card = await makeAuraCard({
+            name: section.dataset.cardName,
+            roast: section.dataset.cardRoast,
+            type: Number(section.dataset.cardType),
+            mode: section.dataset.cardMode,
+            locale,
+          });
+          url = URL.createObjectURL(card);
+          image.src = download.href = url;
+        }
+        preview.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        shareFeedback(button, section.dataset.cardReady);
+      } catch {
+        shareFeedback(button, section.dataset.cardError);
+      } finally {
+        button.disabled = false;
+      }
+    });
+    window.addEventListener('pagehide', event => {
+      if (!event.persisted && url) URL.revokeObjectURL(url);
+    });
+  }
+
   if (typeof navigator.share === 'function') for (const button of document.querySelectorAll('[data-native-share]')) {
     button.hidden = false;
     button.addEventListener('click', () => navigator.share({title: button.dataset.shareTitle, url: button.dataset.shareUrl}).catch(() => {}));

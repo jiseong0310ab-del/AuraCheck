@@ -101,3 +101,26 @@ describe('여러 장 합치기', () => {
     expect(parseOcrPages([page]).bio).toBe('');
   });
 });
+
+describe('Japanese and English OCR regression coverage', () => {
+  it('keeps Japanese writing, not Japanese app chrome', () => {
+    const parsed = parseOcrPages([`9:41 5G
+山田
+@sample_jpn
+今日もゲームを作っています。
+2023年4月からXを利用しています
+500 フォロー中 700 フォロワー
+ポスト 返信 ハイライト メディア
+固定済み
+山田 @sample_jpn · 3時間
+今 日 は 宇 宙 を 見 ま し た 。
+返信先: @friendさん
+これ、2026年に発売されたゲー ムです！
+12 3 Q 45`]);
+    expect(parsed.bio).toBe('今日もゲームを作っています。');
+    expect(parsed.tweets).toBe('@friend 今日は宇宙を見ました。\nこれ、2026年に発売されたゲームです！');
+  });
+  it.each(['I’ve posted 3 updates today.', 'I reposted this yesterday.', 'Pinned this 2 years ago.', 'Followers are people, not numbers.', 'Posts and Replies look different.'])('keeps ordinary English sentences: %s', (line) => {
+    expect(classifyLine(line)).toEqual({kind:'text',value:line});
+  });
+});

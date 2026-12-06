@@ -1,12 +1,12 @@
 # AuraCheck
 
-A mobile-first microsite for playful posting-style cards. Paste your own writing or read a Korean/English screenshot on-device to get a card from 100 archetypes. The separate nickname draw is deterministic entertainment and does not look up X accounts.
+A mobile-first microsite for playful posting-style cards. Paste your own writing or read a Korean, English or Japanese screenshot on-device to get a card from 100 archetypes. The separate nickname draw is deterministic entertainment and does not look up X accounts.
 
 ## Run
 - Node 22+; `npm ci`, then `npm run dev` (Cloudflare Pages on localhost).
 - `npm run build` generates the three static homes, copies the pinned OCR assets, checks TypeScript, and runs Vitest.
 - Mobile-friendly static homes: `/` (Korean), `/en/` (English), `/ja/` (Japanese). The result language can be switched without starting over.
-- Japanese text can be pasted. Screenshot text recognition currently loads Korean and English data only.
+- Choose Korean, English or Japanese in the screenshot language control. Only the selected language data (plus English for Korean or Japanese) is loaded. A result card can also be saved as a PNG made locally from public result copy.
 
 ## Deploy to a new Cloudflare Pages project
 - Connect GitHub, select the repository's intended production branch, set build command `npm run build`, output `public`; keep the root directory at the repository root and Framework preset None.
