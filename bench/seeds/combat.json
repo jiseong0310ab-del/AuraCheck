@@ -1,0 +1,36 @@
+{
+  "family": "combat",
+  "ko": {
+    "2": ["인용으로 시비 걸 거면 각오하고 오셈. 나 이런 걸로 밤새도 안 지침\n\n벌써 세 명째 계폭함ㅋㅋ 다음", "타임라인에서 나랑 붙어서 이긴 사람 아직 없음. 반박할 거면 근거 들고 와", "조용히 넘어가려 했는데 그렇게 나오면 끝까지 간다. 말로는 안 짐"],
+    "8": ["인기 없는 의견: 생일 축하 멘션 일일이 다는 거 다 보여주기용임. 긁혔으면 본인 얘기\n\n반응 빠르네ㅋㅋ 생각해볼 거리 던진 것뿐인데", "이거 알티 타면 또 욕먹겠지만 말함. 혼자 사는 게 연애보다 무조건 이득임. 반박 받음", "MBTI 얘기 맨날 하는 사람들 자기소개 못 해서 그러는 거 아님? 화내면 인정하는 걸로 앎"],
+    "23": ["@user_a 그거 출처 어디예요? 원문 링크 주세요\n\n@user_b 앞 트윗 다시 읽어보세요 제가 그렇게 말한 적 없음\n\n@user_c 그 논리면 반대 경우도 설명해보세요", "@sample_k 그건 아니죠 이 얘기만 세 번째\n\n@sample_m 답글 달기 전에 본문부터 끝까지 보고 오세요", "@acct_1 말 돌리지 마시고요\n\n@acct_2 님도 아까 똑같은 말 하셨잖아요"],
+    "36": ["그때 단톡에서 나만 빼고 웃던 거 아직 기억함. 잊은 척만 잘하는 거임", "언팔한 사람들 목록 메모장에 따로 있음ㅎㅎ 언젠가 쓸 데가 있겠지", "웃으면서 넘겼다고 끝난 거 아님. 두고 봐 잘되면 그 사람 제일 먼저 생각날 듯"],
+    "42": ["남들 다 하는 그 챌린지 끝까지 안 함. 유행 지나면 다들 민망해할 듯", "요즘 다들 같은 카페 같은 굿즈 같은 말투… 난 필름카메라랑 MP3면 충분함", "실트에 뭐 떠도 안 봄. 추천 탭에 뜨는 건 일부러 안 누르는 주의"],
+    "47": ["요즘 사람들은 책 한 권을 끝까지 못 읽음. 이해할 사람만 이해하면 됨", "이 영화 평점 낮은 거 보고 오히려 안심함. 대중 취향이랑 겹치면 불안하거든", "수준 맞는 사람이랑만 대화하고 싶다. 설명해야 하는 순간 이미 피곤해짐"],
+    "49": ["내 판단은 틀린 적이 거의 없음. 이번에도 내 말대로 될 거니까 저장해두셈", "이건 무조건 이렇게 하는 게 맞음. 다른 방법은 고려할 가치도 없다", "다들 몇 주씩 고민하는 거 나는 5초면 답 나옴. 확신 없는 사람들 보면 신기함"],
+    "76": ["감정 빼고 데이터로 얘기합시다. 표본이 30도 안 되는데 그걸 일반화하는 건 오류예요", "님 주장은 전제부터 틀렸어요. 1) 근거 없음 2) 인과 혼동 3) 반례 존재", "팩트만 정리함. 기분 상하는 건 이해하는데 그거랑 사실관계는 별개임"],
+    "83": ["그거 원래 일본에서 시작된 거임. 이 업계 조금만 알아도 다 아는 얘기\n\n아 그 분야도 내가 좀 앎", "금리 얘기 나왔으니 한마디 하자면 사실 구조가 이럼. 다들 기본을 모르네", "그 게임 메타는 사실 이런 구조임. 해본 건 아닌데 대충 보면 앎"]
+  },
+  "en": {
+    "2": ["quote tweet me if you want but come prepared. i do not get tired of this\n\nthat's three accounts that deleted after arguing with me lmao next", "still undefeated in the replies. if you want to argue bring receipts, not vibes", "i was going to let it go but since you started it we're going all the way. i don't lose these"],
+    "8": ["unpopular opinion: birthday reply chains are pure performance. if this made you mad it's about you\n\nwow that was fast lol i'm just giving you something to think about", "this is going to get me ratioed but living alone beats dating every time. change my mind", "people who post their zodiac every day just can't describe themselves. if you're upset that's a confession"],
+    "23": ["@user_a source? link the original please\n\n@user_b read my tweet again, i never said that\n\n@user_c by that logic explain the opposite case", "@sample_k that's not what happened, third time i'm explaining this today\n\n@sample_m read the whole post before replying", "@acct_1 don't change the subject\n\n@acct_2 you literally said the same thing an hour ago"],
+    "36": ["still remember who laughed when i got left out of the group chat. i just pretend to forget", "i keep a notes app list of everyone who unfollowed me. it'll come in handy one day", "smiling and moving on isn't the same as forgetting. when i make it they'll be the first ones i think of"],
+    "42": ["not doing the challenge everyone is doing. it'll be cringe in two weeks anyway", "everyone has the same cafe, the same merch, the same voice now. i'll stick with my film camera and mp3 player", "i don't look at what's trending. if the algorithm recommends it i skip it on principle"],
+    "47": ["people today can't finish a single book. those who get it, get it\n\nnot everything has to be for everyone", "relieved this movie has a low rating. if the general public liked it i'd be worried", "i only want to talk to people on my level. the moment i have to explain something i'm already tired"],
+    "49": ["i'm basically never wrong about these things. bookmark this, it'll play out exactly how i said", "this is the only way to do it. the other options aren't even worth considering", "people deliberate for weeks over stuff i figure out in five seconds. i don't get how anyone is that unsure"],
+    "76": ["let's leave feelings out and look at the data. your sample size is under 30, you can't generalize from that", "your argument fails at the premise. 1) no evidence 2) confuses correlation with causation 3) obvious counterexamples", "just laying out the facts. i get that it stings but that has nothing to do with whether it's true"],
+    "83": ["that trend actually started in japan. anyone who knows the industry even a little knows this\n\noh i know a bit about that field too", "since we're on interest rates, here's how it actually works. wild how many people don't know the basics", "the meta in that game is actually built like this. haven't played it but you can tell"]
+  },
+  "ja": {
+    "2": ["引リツで喧嘩売るなら覚悟して来てね。こっちは徹夜でもいける\n\nレスバで垢消しした人もう三人目ｗ 次どうぞ", "TLでわたしとレスバして勝った人まだいない。反論するなら根拠持ってきて", "流そうと思ってたけどそっちがその気なら最後までやる。口では負けない"],
+    "8": ["異論は認める：誕生日リプの連鎖って全部見せるためのものだよね。刺さった人は自分のこと\n\n反応はやｗ 考えるきっかけを投げただけなのに", "これ伸びたらまた燃えるだろうけど言う。一人暮らしのほうが恋愛より絶対得", "毎日MBTIの話してる人って自己紹介できないだけじゃない？怒ったら図星ってことで"],
+    "23": ["@user_a それソースどこですか？元ポストのリンクください\n\n@user_b 前のポスト読み直してください、そんなこと言ってません\n\n@user_c その理屈なら逆のケースも説明してください", "@sample_k それは違います、この説明今日三回目\n\n@sample_m リプする前に本文最後まで読んでください", "@acct_1 話そらさないでください\n\n@acct_2 さっき同じこと言ってましたよね"],
+    "36": ["あのときグループで私だけ外して笑ってたの、まだ覚えてる。忘れたふりがうまいだけ", "リムった人のリスト、メモ帳に保存してある。いつか使い道あるでしょ", "笑って流したから終わりってわけじゃない。見てなよ、うまくいったら真っ先にあの人のこと思い出すと思う"],
+    "42": ["みんながやってるあのチャレンジ、最後までやらない。ブーム去ったらみんな気まずくなるやつ", "最近みんな同じカフェ同じグッズ同じ口調…わたしはフィルムカメラとMP3で十分", "トレンドに何が上がっても見ない。おすすめタブに出てくるのはあえて押さない主義"],
+    "47": ["最近の人って本一冊も最後まで読めないよね。分かる人だけ分かればいい", "この映画の評価が低くてむしろ安心した。大衆の好みとかぶると不安になる", "話が通じる人とだけ話したい。説明しなきゃいけない時点でもう疲れる"],
+    "49": ["わたしの判断ってほぼ外れたことない。今回もこの通りになるから保存しといて", "これはこのやり方一択。ほかの方法は検討する価値もない", "みんなが何週間も悩むこと、わたしは5秒で答え出る。自信ない人見ると不思議"],
+    "76": ["感情抜きでデータで話しましょう。サンプル30もないのに一般化するのは誤りです", "その主張は前提から崩れてます。1)根拠なし 2)因果の混同 3)反例あり", "事実だけ整理します。気分を害するのはわかるけど、それと事実関係は別"],
+    "83": ["それもともと日本発祥だよ。業界ちょっと知ってれば常識\n\nあ、その分野もちょっと詳しい", "金利の話が出たから言うと、実際の仕組みはこう。基本知らない人多すぎ", "あのゲームのメタって実はこういう構造。やったことないけど見ればだいたいわかる"]
+  }
+}

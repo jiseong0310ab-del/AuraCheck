@@ -1,0 +1,45 @@
+{
+  "family": "archive",
+  "ko": {
+    "1": ["주말에 심심해서 만든 앱인데 어쩌다 앱스토어 피처드에 올라감. 딱히 알리진 않았음", "사이드 프로젝트 조용히 배포함. 사용자 몇 명 생긴 듯", "별 공지 없이 대회 나갔는데 상 받아버림. 그냥 조용히 받고 옴"],
+    "6": ["이번 주 디자인 업계 소식 모음. 출처는 각 링크 참고\nhttps://example.com/a", "읽어볼 만한 아티클 5개 공유합니다\n1. 원격근무의 미래 https://example.com/b\n2. 좋은 회의의 조건", "오늘 나온 발표 요약 + 원문 링크. 저장해두면 좋을 자료들"],
+    "9": ["기록 312일차. 자기 전에 일기 쓰고 잠\n\n소비 기록: 커피 4500원", "매일 회고 남기는 중. 잘한 것 1, 아쉬운 것 1, 내일 할 것 1", "TIL: 정규식 lookbehind는 일부 브라우저에서 안 됨. 내일도 기록 남김"],
+    "21": ["RT @artist_a: 신작 공개했습니다\n\nRT @news_b: 오후 3시 발표\n\nRT @friend_c: 이거 진짜 웃김", "RT @user_x: 이 글 다들 봤으면\n\nRT @user_y: 다음 주 전시 일정\n\nRT @user_z: 귀여운 고양이 사진", "RT @acct_p: 공유합니다\n\nRT @acct_q: 이 노래 좋아요\n\nRT @acct_r: 행사 안내\n\n점심 먹음"],
+    "24": ["1/ 회사 그만두고 1년 동안 배운 것들 정리해봄\n\n2/ 첫째, 돈보다 루틴이 먼저 무너진다\n\n3/ 둘째, 혼자 일하면 마감은 내가 만든다", "🧵 오늘 본 전시 후기. 길어요\n\n2/ 첫 번째 방이 제일 좋았는데\n\n3/ 마지막으로 굿즈 얘기", "1/8 우리 동네 빵집 순례기 시작합니다\n\n2/8 첫 번째 집은 크루아상이 진짜 맛있음"],
+    "40": ["주말 브런치 먹다가도 서비스 개선 아이디어 떠오름. 메모해둠\n\n휴가 중에도 슬랙 확인은 기본", "여행 가서도 이 동선이면 UX 개선 포인트가 보인다. 직업병인가", "친구 결혼식에서 진행 순서 보고 프로젝트 관리 인사이트 얻음"],
+    "51": ["도움 될까 봐 말하는 건데, 저는 연봉 협상할 때 이렇게 해서 30% 올렸어요", "후배들한테 조언 하나 하자면, 저처럼 스물다섯에 창업해보는 거 추천합니다", "제 경험상 이렇게 하시면 돼요. 저는 이 방법으로 첫 책 계약까지 했거든요"],
+    "52": ["좋은 조언 모음 북마크 300개째… 언젠간 다 해볼 거임\n\n내일부터 진짜 운동 시작", "저장만 해두고 안 읽은 글이 너무 많다. 월요일부터 하나씩 해봐야지", "다들 추천해준 방법 다 메모해둠. 실행은 다음 주부터"],
+    "74": ["그래서 결론이 뭔데. 세 줄 요약 부탁\n\n가성비 제일 좋은 방법만 알려주면 됨", "감성 사진 말고 사양표 보여줘. 쓸모 있는 정보만 원함", "생산성 올리는 법 핵심만: 알림 끄기, 할 일 3개만, 바로 시작"],
+    "82": ["이 분야는 아직 잘 모름. 모르는 게 뭔지는 알겠어서 공부할 목록만 만들어 둠", "내가 이 주제에 대해 아는 건 기초뿐이라는 걸 인정함. 전문가 의견 좀 들어보고 싶다", "아는 척하면 티 날 것 같아서 그냥 모른다고 함. 배워야 할 게 많다"],
+    "86": ["아무한테도 말 안 했는데 6개월째 새벽에 강의 듣는 중", "공부하는 거 티 내기 싫어서 스터디도 비밀로 함", "몰래 준비하던 시험 오늘 봤음. 결과 나올 때까지 아무도 모르게"],
+    "100": ["올해 콘텐츠 캘린더 완성. 요일별 주제, 업로드 시간, 해시태그까지 다 설계함", "트윗 하나에도 의도가 있어야 함. 아침 루틴은 6:00 기상부터 분 단위로 짜둠", "다음 분기 로드맵 공유. 개인 시스템을 노션으로 자동화했다"]
+  },
+  "en": {
+    "1": ["made an app on a boring weekend and it somehow got featured on the app store. didn't really announce it", "quietly shipped my side project. looks like a few people are using it", "entered a competition without telling anyone and won. just picked up the prize and left"],
+    "6": ["this week's design industry news roundup, sources in each link\nhttps://example.com/a", "5 articles worth reading\n1. the future of remote work https://example.com/b\n2. what makes a good meeting", "summary of today's announcement + link to the original. resources worth bookmarking"],
+    "9": ["day 312 of journaling. wrote the entry before bed\n\ndaily spend: coffee $4", "doing a daily retrospective: one win, one miss, one thing for tomorrow", "TIL regex lookbehind doesn't work in some browsers. logging it for tomorrow too"],
+    "21": ["RT @artist_a: new piece is up\n\nRT @news_b: announcement at 3pm\n\nRT @friend_c: this is so funny", "RT @user_x: everyone needs to see this\n\nRT @user_y: exhibition dates next week\n\nRT @user_z: cute cat pic", "RT @acct_p: sharing this\n\nRT @acct_q: love this song\n\nRT @acct_r: event info\n\nhad lunch"],
+    "24": ["1/ what i learned in a year after quitting my job\n\n2/ first, your routine breaks before your savings do\n\n3/ second, when you work alone you set your own deadlines", "🧵 review of the exhibition i saw. it's long\n\n2/ the first room was the best\n\n3/ finally, the merch", "1/8 starting my neighborhood bakery tour\n\n2/8 the first place has a really good croissant"],
+    "40": ["got a product idea in the middle of weekend brunch. wrote it down\n\nchecking slack on vacation is a given", "even on a trip i'm noticing ux issues in the airport layout. occupational hazard", "watched the schedule at my friend's wedding and got project management insights"],
+    "51": ["sharing in case it helps: this is how i negotiated a 30% raise", "my advice to younger folks: start a company at 25 like i did", "from my experience, just do this. it's how i landed my first book deal"],
+    "52": ["300 bookmarks of great advice… i'll try all of it someday\n\nstarting the gym tomorrow for real", "so many saved posts i never read. i'll start going through them monday", "wrote down every method people recommended. i'll start next week"],
+    "74": ["so what's the conclusion? three bullet points please\n\njust tell me the most cost-effective option", "skip the aesthetic photos, show me the spec sheet. only want useful info", "productivity, just the essentials: notifications off, three tasks max, start immediately"],
+    "82": ["i don't know this field well yet. i at least know what i don't know, so i made a list of things to study", "admitting i only know the basics on this topic. would love to hear from people who actually know", "pretending to know would show, so i just said i don't know. lots to learn"],
+    "86": ["haven't told anyone but i've been taking courses at 5am for six months", "keeping my study group a secret, don't want to make a thing of it", "took the exam i've been secretly preparing for. nobody knows until the results are out"],
+    "100": ["finished this year's content calendar. topics per weekday, posting times, hashtags, all planned", "every post should have an intention. my morning routine is scheduled to the minute from 6:00", "sharing next quarter's roadmap. automated my personal system in notion"]
+  },
+  "ja": {
+    "1": ["暇な週末に作ったアプリがなぜかストアで紹介された。特に告知はしてない", "サイドプロジェクトをひっそり公開。何人か使ってくれてるっぽい", "誰にも言わずにコンテスト出たら賞もらった。黙って受け取って帰ってきた"],
+    "6": ["今週のデザイン業界ニュースまとめ。出典は各リンク参照\nhttps://example.com/a", "読む価値ある記事5本\n1. リモートワークの未来 https://example.com/b\n2. いい会議の条件", "発表の要点まとめ＋元記事リンク。保存しておくと便利な資料"],
+    "9": ["日記312日目。寝る前に書いた\n\n出費記録：コーヒー450円", "毎日振り返り中。よかったこと1、反省1、明日やること1", "今日の学び：正規表現の後読みは一部ブラウザで動かない。明日も記録する"],
+    "21": ["RT @artist_a: 新作公開しました\n\nRT @news_b: 15時発表\n\nRT @friend_c: これほんと笑う", "RT @user_x: みんな見てほしい\n\nRT @user_y: 来週の展示日程\n\nRT @user_z: かわいい猫", "RT @acct_p: 共有します\n\nRT @acct_q: この曲好き\n\nRT @acct_r: イベント案内\n\n昼食べた"],
+    "24": ["1/ 会社やめて1年で学んだことまとめ\n\n2/ まず、お金よりルーティンが先に崩れる\n\n3/ 次に、一人で働くと締切は自分で作るしかない", "🧵 見てきた展示の感想。長いです\n\n2/ 最初の部屋が一番よかった\n\n3/ 最後にグッズの話", "1/8 近所のパン屋巡り始めます\n\n2/8 一軒目のクロワッサンがすごい"],
+    "40": ["週末のブランチ中にサービス改善のアイデア浮かんだ。メモした\n\n休暇中もSlack確認は基本", "旅行先でも空港の動線にUXの改善点が見える。職業病か", "友達の結婚式の進行を見てプロジェクト管理の学びを得た"],
+    "51": ["役に立てばと思って言うけど、わたしは年収交渉でこうして30%上げました", "後輩へのアドバイス：わたしみたいに25で起業してみるのおすすめします", "経験から言うと、こうすればいい。わたしはこの方法で初の出版契約までいきました"],
+    "52": ["いいアドバイス集のブクマ300件目…いつか全部やる\n\n明日から本当に運動始める", "保存しただけで読んでない記事が多すぎる。月曜からひとつずつやろう", "みんながすすめてくれた方法、全部メモした。実行は来週から"],
+    "74": ["で、結論は？三行でお願い\n\nコスパが一番いい方法だけ教えて", "エモい写真じゃなくてスペック表見せて。役に立つ情報だけほしい", "生産性を上げる要点だけ：通知オフ、タスクは3つまで、すぐ始める"],
+    "82": ["この分野はまだよくわからない。何がわからないかはわかるから、勉強リストだけ作った", "このテーマについて知ってるのは基礎だけって認める。詳しい人の意見聞きたい", "知ったかぶりしてもバレそうだから素直にわからないって言った。学ぶことが多い"],
+    "86": ["誰にも言ってないけど半年前から朝5時に講座受けてる", "勉強してるのアピールしたくなくて勉強会も秘密にしてる", "こっそり準備してた試験、受けてきた。結果が出るまで誰にも内緒"],
+    "100": ["今年のコンテンツカレンダー完成。曜日別テーマ、投稿時間、ハッシュタグまで全部設計", "ポスト一つにも意図がないとだめ。朝のルーティンは6時起床から分単位で組んである", "来期のロードマップ共有。個人の仕組みをNotionで自動化した"]
+  }
+}

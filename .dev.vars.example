@@ -3,3 +3,14 @@
 ADSENSE_CLIENT=
 ADSENSE_SLOT_RESULT_MIDDLE=
 ADSENSE_SLOT_RESULT_BOTTOM=
+
+# Gemini Assist (기본 꺼짐). 실제 사용자 요청에 켜기 전 docs/upgrade/03-gemini-assist.md 의 약관 검토를 먼저 볼 것.
+# 운영 키는 .dev.vars 가 아니라 `wrangler secret put GEMINI_API_KEY` 로 넣는다.
+GEMINI_ENABLED=false
+GEMINI_MODE=OFF
+GEMINI_MODEL=
+GEMINI_API_KEY=
+GEMINI_TIMEOUT_MS=2500
+GEMINI_DAILY_BUDGET=0
+GEMINI_MAX_RPM=0
+GEMINI_USER_TRAFFIC_TERMS_OK=

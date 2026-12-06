@@ -15,7 +15,8 @@
     "build": "npm run home && npm run vendor && npm run typecheck && npm run test",
     "og": "esbuild scripts/generate-og.ts --bundle --platform=node --format=esm --external:playwright --outfile=node_modules/.cache/auracheck/generate-og.mjs --log-level=warning && node node_modules/.cache/auracheck/generate-og.mjs",
     "home": "node scripts/generate-home.mjs",
-    "test:browser": "node scripts/browser-smoke.mjs"
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "bench": "npx --yes tsx@4 bench/run.ts"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",

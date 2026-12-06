@@ -12,7 +12,6 @@ export const resultCopy = {
     share: '이 판정서를 타임라인에 뿌리기', shareNote: '공유에는 유형만 들어가. 닉네임·원문·감지 특징은 보내지 않아.',
     copy: '링크 복사', native: '기기로 공유', x: 'X에 공유', again: '나도 감정받기', retry: '글로 재심 청구',
     safety: '재미로 보는 말투 카드예요. 실제 성격이나 심리 상태를 진단하지 않아요.',
-    shareCue: '글에선 어떤 아우라가 나와?',
   },
   en: {
     image: 'Save or share result image', download: 'Save PNG', shareImage: 'Share image', imageShareError: 'Could not open image sharing. Save the PNG to share it instead.', imageAlt: 'Aura result card for sharing', imageError: 'Could not create the image. You can still copy the link.', imageReady: 'Your image card is ready.',
@@ -23,7 +22,6 @@ export const resultCopy = {
     share: 'Release the paperwork', shareNote: 'The shared card contains the type only, not the nickname, original writing or detected patterns.',
     copy: 'Copy link', native: 'Share', x: 'Post on X', again: 'Open my own case', retry: 'Appeal with actual posts',
     safety: 'A playful reading of writing style, not a personality or mental-health assessment.',
-    shareCue: 'What’s your posting aura?',
   },
   ja: {
     image: '結果画像を保存・シェア', download: 'PNGを保存', shareImage: '画像をシェア', imageShareError: '画像の共有を開けませんでした。PNGを保存して共有できます。', imageAlt: 'シェア用のオーラ結果カード', imageError: '画像を作れませんでした。リンクはコピーできます。', imageReady: '画像カードができました。',
@@ -34,6 +32,5 @@ export const resultCopy = {
     share: '鑑定書をタイムラインに放流', shareNote: '共有するのはタイプだけ。名前、入力した文章、検出した特徴は含まれません。',
     copy: 'リンクをコピー', native: '共有する', x: 'Xでシェア', again: '自分も鑑定を受ける', retry: '投稿で再判定する',
     safety: '書き方を楽しむカードです。性格や心理状態を診断するものではありません。',
-    shareCue: 'あなたの投稿オーラは？',
   },
 } satisfies Record<Locale, Record<string, string>>;

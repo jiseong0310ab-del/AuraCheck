@@ -4,7 +4,7 @@ import { homePath, resultCopy, type Locale } from '../lib/locale';
 import { adSlot, adsHeadScript, type AdsConfig } from './ads';
 import { layout } from './layout';
 import { zineFamily } from './zine';
-import { cardScriptUrl, typeArtUrls } from '../ui-assets';
+import { cardScriptUrl, typeArtSizes, typeArtUrls } from '../ui-assets';
 import { fieldLabels, specimens } from '../data/specimens';
 import { archiveNotes } from '../data/archive';
 
@@ -26,6 +26,9 @@ export function resultPage(p: ResultPageProps) {
   const fields = fieldLabels[locale];
   const artUrl = typeArtUrls[type.id];
   const featured = Boolean(specimen);
+  // 5:4 가 아닌 그림(세로형·파노라마)은 잘라내지 않고 통째로 보여준다
+  const [artW, artH] = typeArtSizes[type.id] ?? [600, 480];
+  const whole = featured && Math.abs(artW / artH - 1.25) > 0.1;
   const labels = {
     ko: { office: '인터넷 인간 감정소', verdict: '감정 결과', evidence: '참고 기록', warning: '비공인 인터넷 자아 풍자', share: '본인 등판하기' },
     en: { office: 'Department of Online Human Affairs', verdict: 'FIELD VERDICT', evidence: 'FIELD NOTES', warning: 'UNOFFICIAL INTERNET SATIRE', share: 'Expose myself' },
@@ -43,7 +46,7 @@ export function resultPage(p: ResultPageProps) {
       <div class="result__copy"><div class="case-verdict">${specimen?.masthead ?? labels.verdict}<span>NO.${number}</span></div><div class="result__tags"><p class="badge">${p.preview ? archive.preview : fromText ? t.text : t.nickname}</p><span class="result__no">TYPE ${number} / 100</span></div>
       <h1 id="type-name">${type.name}</h1>${note ? html`<p class="specimen-line">${note}</p>` : ''}<blockquote class="roast">${type.roast}</blockquote></div>
       <div class="result__media" aria-hidden="true">
-        <img class="result__art" src="${artUrl}" width="${featured ? 600 : 360}" height="${featured ? 480 : 290}" alt="">
+        <img class="result__art${whole ? ' result__art--whole' : ''}" src="${artUrl}" width="${featured ? artW : 360}" height="${featured ? artH : 290}" alt="">
         
       ${specimen?.edition !== 'dispatch' ? html`<span class="specimen-seal" aria-hidden="true">${specimen ? '' : html`FILED<br>`}AC-${number}</span>` : ''}</div>
       <div class="case-bottom"><span>${labels.warning}</span><span>✳ AuraCheck</span></div>
@@ -84,5 +87,7 @@ export function resultPage(p: ResultPageProps) {
     ${adsOn ? adSlot(slot, p.ads) : ''}
   `;
   return layout({ title, ogTitle: title, description, canonicalUrl: p.canonicalUrl, ogImage: p.ogImage,
-    locale, alternates: p.alternates, headExtra: adsOn ? adsHeadScript(p.ads) : undefined }, body);
+    locale, alternates: p.alternates, headExtra: adsOn ? adsHeadScript(p.ads) : undefined,
+    // 자료실 예시만 검색에 노출한다. 개인 결과(근거 칩 포함)·닉네임 뽑기 결과는 색인하지 않는다.
+    indexable: Boolean(p.preview) && p.evidenceLabels.length === 0 }, body);
 }

@@ -813,3 +813,9 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 .result[data-edition="timelinegrade"] .case-verdict { border-color: #a34e42; }
 .result[data-edition="timelinegrade"] .result__media { margin:4px 10px; border:2px solid #a34e42; }
 .result[data-edition="timelinegrade"] h1 { font-family:var(--mono); }
+
+/* Specimen art that is not 5:4 is shown whole (letterboxed in the family colour) instead of being cropped. */
+.result .result__media .result__art.result__art--whole{aspect-ratio:auto;object-fit:contain;max-height:560px;background:var(--family-bg)}
+@media(max-width:720px){.result .result__media .result__art.result__art--whole{max-height:420px}}
+/* Japanese headings: break at phrase boundaries where supported (Chromium), instead of mid-word. */
+:lang(ja) .result h1,:lang(ja) .hero h1{word-break:auto-phrase}
