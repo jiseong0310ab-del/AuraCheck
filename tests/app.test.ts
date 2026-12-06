@@ -69,6 +69,8 @@ describe('GET result cards', () => {
     expect(cardAttrs).not.toContain('attention');
     expect(html).toContain('download="auracheck-12.png"');
     expect(html).toContain('PNGを保存');
+    expect(html).toContain('data-card-share class="btn btn--ghost" hidden');
+    expect(html).toContain('画像をシェア');
   });
   it('clearly marks nickname results and links back to the actual analysis',async () => {
     const res = await app.request(BASE+'/result/card?t=1&m=draw&lang=en&e=attention');

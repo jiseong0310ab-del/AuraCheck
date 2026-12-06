@@ -151,3 +151,5 @@ button[data-pick]{text-align:left}
 .sample-fill:disabled{opacity:.65;cursor:wait}
 
 [data-cancel-scan].sample-fill{margin:0;display:block}
+
+.share-image-actions{display:flex;flex-wrap:wrap;gap:8px}
