@@ -56,56 +56,71 @@ export async function makeAuraCard({ name, roast, type, mode, locale }) {
   canvas.width = 1080; canvas.height = 1350;
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) throw new Error('Canvas unavailable');
-  const hue = Math.round(type * 137.508) % 360;
-  const aura = `hsl(${hue} 90% 72%)`;
-  const glow = ctx.createRadialGradient(820, 215, 10, 820, 215, 980);
-  glow.addColorStop(0, `hsl(${hue} 35% 25%)`);
-  glow.addColorStop(1, '#151013');
-  ctx.fillStyle = glow;
+  const ink = '#19172b', paper = '#fffcf5';
+  const [field, spark] = [
+    ['#e9ff65','#ffb4de'], ['#dedcff','#e9ff65'], ['#ffb4de','#fff3a9'], ['#bdeef2','#dedcff'],
+  ][type % 4] || ['#dedcff','#e9ff65'];
+  const n = String(type).padStart(2, '0');
+  const panel = (x, y, w, h, r) => {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(x, y, w, h, r);
+    else ctx.rect(x, y, w, h);
+  };
+  ctx.fillStyle = '#f6f4ed';
   ctx.fillRect(0, 0, 1080, 1350);
-  ctx.strokeStyle = '#fff3ed50';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(48, 48, 984, 1254);
+  ctx.lineWidth = 4;
+  ctx.fillStyle = ink;
+  panel(71, 78, 940, 1192, 42); ctx.fill();
+  ctx.fillStyle = field;
+  ctx.strokeStyle = ink;
+  panel(57, 62, 940, 1192, 42); ctx.fill(); ctx.stroke();
 
   ctx.textBaseline = 'top';
-  ctx.fillStyle = '#ff936e';
-  ctx.font = '800 46px system-ui, sans-serif';
-  ctx.fillText('AuraCheck', 88, 89);
+  ctx.fillStyle = ink;
+  ctx.font = '900 63px system-ui, sans-serif';
+  ctx.fillText('AuraCheck', 105, 106);
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#fff3ed';
-  ctx.font = '700 26px monospace';
-  ctx.fillText(`TYPE ${String(type).padStart(2, '0')} / 100`, 992, 104);
+  ctx.font = '800 25px monospace';
+  ctx.fillText('POSTING STYLE LAB', 949, 119);
   ctx.textAlign = 'left';
 
-  // A geometric emblem drawn in place; unlike a copied page screenshot it cannot show private evidence.
   ctx.save();
-  ctx.translate(540, 359);
-  ctx.rotate(type * Math.PI / 180);
-  ctx.strokeStyle = aura;
-  ctx.lineWidth = 4;
-  for (let i = 0; i < 3; i++) {
-    ctx.rotate(Math.PI / 3);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 199, 108, 0, 0, 2 * Math.PI);
-    ctx.stroke();
-  }
-  ctx.fillStyle = aura;
+  ctx.translate(528, 386);
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
-  for (let i = 0; i < 16; i++) {
-    const angle = i * Math.PI / 8;
-    const r = i % 2 ? 58 : 142;
+  ctx.arc(0, 0, 154, 0, Math.PI*2);
+  ctx.stroke();
+  for (const angle of [-.47,.47]) {
+    ctx.beginPath(); ctx.ellipse(0, 0, 208, 78, angle, 0, Math.PI*2); ctx.stroke();
+  }
+  ctx.fillStyle = spark;
+  ctx.beginPath();
+  for (let i = 0; i < 20; i++) {
+    const angle = i * Math.PI / 10 - Math.PI / 2;
+    const r = i % 2 ? 77 : 143;
     ctx.lineTo(r * Math.cos(angle), r * Math.sin(angle));
   }
   ctx.closePath();
-  ctx.fill();
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ink;
+  ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI*2); ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = paper;
+  ctx.font = '900 52px monospace';
+  ctx.fillText(n, 0, 3);
   ctx.restore();
 
-  textBlock(ctx, copy[mode] || copy.text, {x:88,y:574,width:904,size:30,min:30,maxLines:1,color:aura,weight:750,locale});
-  textBlock(ctx, name, {x:88,y:638,width:904,size:100,min:67,maxLines:2,color:'#fff3ed',weight:850,locale});
-  textBlock(ctx, roast, {x:88,y:911,width:904,size:43,min:34,maxLines:4,color:'#f1dbe4',weight:500,locale});
-  ctx.strokeStyle = '#fff3ed50';
-  ctx.beginPath(); ctx.moveTo(88, 1174); ctx.lineTo(992, 1174); ctx.stroke();
-  textBlock(ctx, copy.cue, {x:88,y:1212,width:904,size:32,min:32,maxLines:1,color:'#ff936e',weight:730,locale});
+  ctx.fillStyle = paper;
+  panel(105, 565, 348, 53, 25); ctx.fill(); ctx.stroke();
+  textBlock(ctx, copy[mode] || copy.text, {x:130,y:575,width:300,size:28,min:22,maxLines:1,color:ink,weight:830,locale});
+  textBlock(ctx, name, {x:104,y:655,width:840,size:100,min:65,maxLines:2,color:ink,weight:890,locale});
+  textBlock(ctx, roast, {x:107,y:927,width:838,size:42,min:32,maxLines:3,color:ink,weight:550,locale});
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(107, 1135); ctx.lineTo(946, 1135); ctx.stroke();
+  textBlock(ctx, copy.cue, {x:107,y:1168,width:840,size:32,min:28,maxLines:1,color:ink,weight:780,locale});
 
   try {
     return await new Promise((resolve, reject) => {
