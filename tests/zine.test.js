@@ -20,3 +20,24 @@ describe('zine art direction',()=>{
     expect(zineFamily(23)).toBe('combat');expect(zineFamily(21)).toBe('archive');expect(zineFamily(4)).toBe('spotlight');
   });
 });
+
+it('keeps result-card text readable in the combat family on web and in saved PNGs', () => {
+  const luminance = (hex) => {
+    const rgb = hex.slice(1).match(/../g).map(value => {
+      const s = parseInt(value, 16) / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  };
+  const css = readFileSync('public/assets/aura.css', 'utf8');
+  const png = readFileSync('public/assets/aura-card.js', 'utf8');
+  const hex = '(#[0-9a-f]{6})';
+  const colors = (source, pattern) => source.match(new RegExp(pattern.replaceAll('HEX', hex)))?.slice(1, 3);
+  const palette = colors(css, '\\[data-family=combat\\]\\{--family-bg:HEX;--family-ink:HEX');
+  expect(palette).toHaveLength(2);
+  expect(colors(css, '\\[data-type="23"\\] \\.result__copy\\{background:HEX;color:HEX')).toEqual(palette);
+  expect(colors(png, '"combat":\\["HEX","HEX"')).toEqual(palette);
+  expect(colors(png, "23:\\['HEX','HEX'")).toEqual(palette);
+  const [a, b] = palette.map(luminance);
+  expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
+});
