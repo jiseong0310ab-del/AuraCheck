@@ -14,7 +14,8 @@
     "test": "vitest run",
     "build": "npm run home && npm run vendor && npm run typecheck && npm run test",
     "og": "esbuild scripts/generate-og.ts --bundle --platform=node --format=esm --external:playwright --outfile=node_modules/.cache/auracheck/generate-og.mjs --log-level=warning && node node_modules/.cache/auracheck/generate-og.mjs",
-    "home": "node scripts/generate-home.mjs"
+    "home": "node scripts/generate-home.mjs",
+    "test:browser": "node scripts/browser-smoke.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
     "esbuild": "^0.28.2",
+    "playwright": "1.62.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.171.0"
