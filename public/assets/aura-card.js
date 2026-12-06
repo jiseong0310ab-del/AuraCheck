@@ -53,6 +53,13 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 const EDITIONS = {
+  blueprint: { paper:'#12417d', ink:'#f1f6f8', accent:'#9ecdeb', x:0, y:314, w:1080, h:645, composition: [[67, 133, 947, 69, 2], [70, 1030, 942, 36, 2], [70, 55, 940], [[34, 41, 1012, 1150]]] },
+  graphite: { paper:'#23252c', ink:'#eee6d0', accent:'#b0a6a1', x:120, y:78, w:829, h:947, composition: [[74, 945, 917, 65, 2], [78, 1090, 920, 35, 2], [75, 59, 901], []] },
+  uncharted: { paper:'#efe9d7', ink:'#202d50', accent:'#a53337', x:387, y:115, w:660, h:1050, composition: [[54, 260, 305, 60, 5], [56, 700, 301, 33, 6], [55, 150, 300], [[34, 122, 340, 963]]] },
+  cutline: { paper:'#f4f1e8', ink:'#252724', accent:'#aa2d24', x:0, y:489, w:1080, h:600, composition: [[54, 155, 972, 86, 2], [57, 376, 970, 38, 2], [55, 64, 970], []] },
+  museum: { paper:'#ece7da', ink:'#242e36', accent:'#425b60', x:45, y:135, w:990, h:692, composition: [[85, 913, 440, 54, 3], [580, 937, 414, 34, 5], [54, 59, 971], [[44, 878, 992, 298]]] },
+  giftbox: { paper:'#f8d3e4', ink:'#311a3e', accent:'#9b2074', x:176, y:200, w:728, h:705, composition: [[100, 923, 880, 68, 2], [100, 1100, 880, 35, 2], [100, 94, 880], [[42, 48, 996, 1142]]] },
+  brunch: { paper:'#fff3e1', ink:'#351f1b', accent:'#a93223', x:45, y:118, w:624, h:1070, composition: [[684, 248, 347, 54, 5], [684, 715, 347, 32, 6], [690, 132, 338], [[674, 105, 385, 1005]]] },
   threadroll: { paper:'#ebe6d3', ink:'#303c34', accent:'#8a6248', x:30, y:128, w:1020, h:757, artFirst:true },
   repostmill: { paper:'#d7e6dc', ink:'#21342f', accent:'#466960', x:10, y:333, w:1060, h:750 },
   ledger: { paper:'#f3e9cf', ink:'#343c32', accent:'#61735b', x:64, y:129, w:952, h:752, artFirst:true },
@@ -94,6 +101,31 @@ const EDITIONS = {
   bluff: { paper:'#ede0d2', ink:'#282322', accent:'#962c24', x:48, y:305, w:984, h:775 },
   proof: { paper:'#eee9d8', ink:'#231f1d', accent:'#a12d25', x:48, y:278, w:984, h:620, artFirst:true },
 };
+
+function drawComposition(ctx, art, edition, { masthead, name, roast, copy, mode, locale, n }) {
+  const { paper, ink, accent, x, y, w, h, composition } = edition;
+  const [title, verdict, header, frames] = composition;
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.textBaseline = 'top';
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 5;
+  for (const frame of frames) ctx.strokeRect(...frame);
+  const scale = Math.min(w / art.naturalWidth, h / art.naturalHeight);
+  const dw = art.naturalWidth * scale;
+  const dh = art.naturalHeight * scale;
+  ctx.drawImage(art, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  ctx.fillStyle = accent;
+  ctx.font = '800 26px monospace';
+  ctx.fillText(masthead, ...header);
+  for (const [value, [left, top, width, size, maxLines]] of [[name, title], [roast, verdict]]) {
+    textBlock(ctx, value, { x:left, y:top, width, size, min:Math.max(24, size - 20), maxLines, color:ink, weight:800, locale });
+  }
+  ctx.fillStyle = accent;
+  ctx.fillRect(48, 1220, 984, 3);
+  textBlock(ctx, 'AuraCheck  /  AC-' + n.padStart(3, '0'), { x:48, y:1240, width:984, size:28, min:24, maxLines:1, color:ink, weight:850, locale });
+  textBlock(ctx, copy[mode] || copy.text, { x:48, y:1283, width:984, size:25, min:21, maxLines:1, color:ink, weight:700, locale });
+}
 
 function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, locale, n }) {
   const { paper, ink, accent, x, y, w, h, artFirst } = EDITIONS[edition];
@@ -157,7 +189,10 @@ export async function makeAuraCard({ name, roast, type, family, mode, locale, ar
   try {
     const art=await loadArt(artUrl, family);
     if (Object.hasOwn(EDITIONS, edition)) {
-      drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, locale, n });
+      const content = { edition, masthead, name, roast, copy, mode, locale, n };
+      const style = EDITIONS[edition];
+      if (style.composition) drawComposition(ctx, art, style, content);
+      else drawEdition(ctx, art, content);
     } else {
       ctx.fillStyle=field;ctx.fillRect(0,0,1080,1350);
       ctx.fillStyle=ink;ctx.fillRect(0,0,1080,118);
