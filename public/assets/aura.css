@@ -331,3 +331,52 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 .result[data-edition="offers"] .result__media { background: #e5e9dd; padding: 0 3% 3%; }
 .result[data-edition="vault"] .result__copy { border-top: 4px solid #9ab6d9; }
 .result[data-edition="vault"] .case-verdict { font-family: var(--mono); }
+
+.result[data-edition="credit"] .result__copy {
+  background: #e7eccf;
+  color: #283b36;
+}
+.result[data-edition="credit"] .case-verdict { border-color: #587056; }
+
+.result[data-edition="catalog"] .result__copy {
+  background: #dae9d9;
+  color: #223c34;
+}
+.result[data-edition="catalog"] .case-verdict { border-color: #497969; }
+.result[data-edition="catalog"] { display: flex; flex-direction: column; }
+.result[data-edition="catalog"] .result__media { order: -1; }
+
+.result[data-edition="ledger"] .result__copy {
+  background: #f3e9cf;
+  color: #343c32;
+}
+.result[data-edition="ledger"] .case-verdict { border-color: #61735b; }
+.result[data-edition="ledger"] { display: flex; flex-direction: column; }
+.result[data-edition="ledger"] .result__media { order: -1; }
+
+.result[data-edition="repostmill"] .result__copy {
+  background: #d7e6dc;
+  color: #21342f;
+}
+.result[data-edition="repostmill"] .case-verdict { border-color: #466960; }
+
+.result[data-edition="threadroll"] .result__copy {
+  background: #ebe6d3;
+  color: #303c34;
+}
+.result[data-edition="threadroll"] .case-verdict { border-color: #8a6248; }
+.result[data-edition="threadroll"] { display: flex; flex-direction: column; }
+.result[data-edition="threadroll"] .result__media { order: -1; }
+
+.result[data-family="archive"]:not([data-edition=""]) h1 { text-wrap: balance; }
+.result[data-family="archive"]:not([data-edition=""]) h1:lang(ja) { word-break: normal; }
+.result[data-edition="credit"] .result__copy { border: 4px double #587056; }
+.result[data-edition="credit"] .result__media { background: #e7eccf; padding: 0 3% 3%; }
+.result[data-edition="catalog"] .result__copy { border-top: 6px solid #497969; }
+.result[data-edition="catalog"] .case-verdict,
+.result[data-edition="repostmill"] .case-verdict { font-family: var(--mono); }
+.result[data-edition="ledger"] .result__media { background: #f3e9cf; padding: 3% 3% 0; }
+.result[data-edition="ledger"] .result__copy h1 { font-family: Georgia, "Batang", "Yu Mincho", serif; }
+.result[data-edition="repostmill"] .case-verdict { border-bottom: 4px double #466960; }
+.result[data-edition="repostmill"] .result__media { background: #d7e6dc; padding: 0 2% 2%; }
+.result[data-edition="threadroll"] .result__copy { border-top: 3px dashed #8a6248; }

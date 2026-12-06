@@ -11,9 +11,9 @@ export const archiveFamilies = {
 } as const;
 
 export const archiveNotes: Record<Locale, Partial<Record<number, string>>> = {
-  ko:{7:'오늘도 일기장이 공공재가 됨.',21:'원본 작성자 실종 신고 접수.'},
-  en:{7:'Diary accidentally set to public.',21:'Original author reported missing.'},
-  ja:{7:'日記帳、本日も全世界公開。',21:'原作者の捜索願を受理。'},
+  ko:{7:'오늘도 일기장이 공공재가 됨.'},
+  en:{7:'Diary accidentally set to public.'},
+  ja:{7:'日記帳、本日も全世界公開。'},
 };
 export function archiveRows(locale: Locale) {
   return AURA_TYPES.map(original => {
