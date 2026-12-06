@@ -3,6 +3,7 @@ import type { AuraType } from '../data/types';
 import { homePath, resultCopy, type Locale } from '../lib/locale';
 import { adSlot, adsHeadScript, type AdsConfig } from './ads';
 import { layout } from './layout';
+import { zineFamily } from './zine';
 
 export interface ResultPageProps {
   type: AuraType; locale: Locale; mode: 'text' | 'username'; evidenceLabels: string[];
@@ -16,17 +17,18 @@ export function resultPage(p: ResultPageProps) {
   const slot = p.ads.slots['result-bottom'] ? 'result-bottom' : 'result-middle';
   const adsOn = Boolean(p.ads.client && p.ads.slots[slot]);
   const number = String(type.id).padStart(2, '0');
+  const family = zineFamily(type.id);
   const body = html`
     <p class="eyebrow label-rail"><i class="signal-dot" aria-hidden="true"></i> ${t.eyebrow}</p>
-    <section class="result card" data-swatch="${type.id % 4}" aria-labelledby="type-name">
+    <section class="result card" data-family="${family}" aria-labelledby="type-name">
       <div class="result__copy"><div class="result__tags"><p class="badge">${fromText ? t.text : t.nickname}</p><span class="result__no">TYPE ${number} / 100</span></div>
       <h1 id="type-name">${type.name}</h1><blockquote class="roast">${type.roast}</blockquote></div>
       <div class="result__media" aria-hidden="true">
-        <svg class="result__orbit" viewBox="0 0 240 208" fill="none"><path d="M28 104h184M120 14v180" stroke="currentColor" stroke-dasharray="3 5" opacity=".43"/><circle cx="120" cy="104" r="77" stroke="currentColor" stroke-width="2"/><ellipse cx="120" cy="104" rx="102" ry="39" stroke="currentColor" stroke-width="2" transform="rotate(-27 120 104)"/><ellipse cx="120" cy="104" rx="102" ry="39" stroke="currentColor" stroke-width="2" transform="rotate(27 120 104)"/><path d="M120 24l16 58 53-22-34 44 42 33-53-7-24 54-24-54-53 7 42-33-34-44 53 22Z" fill="var(--spark)" stroke="currentColor" stroke-width="2"/><circle cx="120" cy="105" r="34" fill="currentColor"/></svg>
+        <img class="result__art" src="/assets/zine/${family}.svg" width="360" height="290" alt="">
         <span class="result__stamp">${number}</span>
       </div>
     </section>
-    <section class="share card" aria-label="${t.share}" data-share-card data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-mode="${p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
+    <section class="share card" aria-label="${t.share}" data-share-card data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
       <div><h2>${t.share}</h2><p class="hint">${t.shareNote}</p></div>
       <div class="share__row">
         <button type="button" class="btn btn--primary" data-copy-url="${p.canonicalUrl}" hidden>${t.copy}</button>

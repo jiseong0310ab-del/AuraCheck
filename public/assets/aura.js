@@ -243,11 +243,12 @@
       button.disabled = true;
       try {
         if (!url) {
-          const { makeAuraCard } = await import('/assets/aura-card.js');
+          const { makeAuraCard } = await import('/assets/aura-card.js?v=zine1');
           const card = await makeAuraCard({
             name: section.dataset.cardName,
             roast: section.dataset.cardRoast,
             type: Number(section.dataset.cardType),
+            family: section.dataset.cardFamily,
             mode: section.dataset.cardMode,
             locale,
           });
