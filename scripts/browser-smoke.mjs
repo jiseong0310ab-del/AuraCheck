@@ -62,7 +62,7 @@ try {
       entries.map(entry => ({ href: entry.querySelector('a').href, art: entry.querySelector('img').src }))
         .filter(entry => new URL(entry.art).pathname.endsWith('.webp'))
     );
-    assert.equal(remade.length, 4);
+    assert.equal(remade.length, 9);
     const homeArt = await page.locator('.sample-list a[href*="t=23&"] img').getAttribute('src');
     assert.equal(new URL(homeArt, origin).href, remade.find(entry => new URL(entry.href).searchParams.get('t') === '23').art);
     for (const { href, art } of remade) {
@@ -115,6 +115,20 @@ try {
     assert.equal(await posts.inputValue(), draft);
     assert(await posts.isVisible());
     assert(await submit.isEnabled());
+
+    await page.goto(url(path));
+    await page.locator('.draw-card summary').click();
+    const nickname = 'PrivateSmokeTestNickname';
+    await page.locator('#nickname').fill(nickname);
+    await page.locator('[data-form="draw"] [type=submit]').click();
+    await page.waitForURL('**/result/card?*');
+    const drawCard = page.locator('[data-share-card]');
+    assert.equal(await drawCard.getAttribute('data-card-mode'), 'username');
+    const intent = new URL(await drawCard.locator('a[href*="/intent/tweet"]').getAttribute('href'));
+    assert.equal(intent.hostname, 'twitter.com');
+    assert.equal(new URL(intent.searchParams.get('url')).pathname, '/result/card');
+    assert(!intent.href.includes(nickname));
+    assert(!(await drawCard.getAttribute('data-card-roast')).includes(nickname));
     console.log(locale + ': mobile layout, sample isolation, navigation, result, public link and PNG passed.');
   }
 

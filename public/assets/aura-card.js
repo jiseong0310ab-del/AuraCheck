@@ -56,6 +56,11 @@ const EDITIONS = {
   verdict: { paper:'#f3e5ce', ink:'#241815', accent:'#9d2523', x:86, y:338, w:908, h:744 },
   quotes: { paper:'#eac972', ink:'#231711', accent:'#992a24', x:28, y:147, w:1024, h:690, artFirst:true },
   dispatch: { paper:'#a62321', ink:'#fff0d8', accent:'#211612', x:0, y:333, w:1080, h:759 },
+  receipts: { paper:'#e8d4b8', ink:'#281c16', accent:'#842922', x:64, y:120, w:952, h:774, artFirst:true },
+  boycott: { paper:'#191715', ink:'#fff2d9', accent:'#db5a4b', x:0, y:314, w:1080, h:770 },
+  admissions: { paper:'#e9d8bd', ink:'#301919', accent:'#81262d', x:90, y:315, w:900, h:765 },
+  broadcast: { paper:'#f3e8cd', ink:'#25201c', accent:'#a52921', x:36, y:125, w:1008, h:763, artFirst:true },
+  bluff: { paper:'#ede0d2', ink:'#282322', accent:'#962c24', x:48, y:305, w:984, h:775 },
   proof: { paper:'#eee9d8', ink:'#231f1d', accent:'#a12d25', x:48, y:278, w:984, h:620, artFirst:true },
 };
 
@@ -72,7 +77,7 @@ function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, loc
   ctx.fillText('AC-' + n.padStart(3, '0'), 1026, 55);
   ctx.textAlign = 'left';
   ctx.fillStyle = accent;
-  ctx.fillRect(54, 109, 972, edition === 'dispatch' ? 10 : 4);
+  ctx.fillRect(54, 109, 972, edition === 'dispatch' || edition === 'broadcast' ? 10 : 4);
   if (edition === 'proof') {
     ctx.font = '800 25px monospace';
     ctx.fillText('01  INPUT', 55, 176);
@@ -88,10 +93,14 @@ function drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, loc
   const top = y + (h - dh) / 2;
   if (edition === 'quotes') ctx.fillRect(left + 14, top + 14, dw, dh);
   ctx.drawImage(art, left, top, dw, dh);
-  if (edition === 'verdict') {
+  if (edition === 'verdict' || edition === 'admissions') {
     ctx.strokeStyle = accent;
     ctx.lineWidth = 4;
-    ctx.strokeRect(x - 12, y, w + 24, h);
+    ctx.strokeRect(left - 12, top - 8, dw + 24, dh + 16);
+  }
+  if (edition === 'receipts' || edition === 'broadcast') {
+    ctx.fillStyle = accent;
+    ctx.fillRect(54, 896, 972, edition === 'receipts' ? 3 : 8);
   }
   textBlock(ctx, name, { x:54, y:artFirst ? 914 : 164, width:972, size:artFirst ? 63 : 78, min:44, maxLines:2, color:ink, weight:900, locale });
   textBlock(ctx, roast, { x:54, y:artFirst ? 1080 : 1111, width:972, size:35, min:27, maxLines:2, color:ink, weight:750, locale });
@@ -109,14 +118,14 @@ async function loadArt(artUrl, family) {
 export async function makeAuraCard({ name, roast, type, family, mode, locale, artUrl, edition, masthead }) {
   const copy = LABELS[locale] || LABELS.en;
   family = Object.hasOwn(PALETTES, family) ? family : 'ghost';
-  const featured = {3:['#152538','#e1edff','#8195a8'],4:['#f2ce80','#47251c','#d44930'],7:['#f7d7cb','#792945','#b95072'],12:['#f0d5b9','#442520','#a03439'],21:['#d4e1d2','#243b37','#6e8a76'],23:['#ef5145','#171717','#f7e9d3']}[type];
+  const featured = {3:['#152538','#e1edff','#8195a8'],4:['#f2ce80','#47251c','#d44930'],7:['#f7d7cb','#792945','#b95072'],12:['#f0d5b9','#442520','#a03439'],21:['#d4e1d2','#243b37','#6e8a76']}[type];
   const [field,ink,accent] = featured || PALETTES[family];
   const canvas = document.createElement('canvas'); canvas.width=1080; canvas.height=1350;
   const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx) throw new Error('Canvas unavailable');
   const n=String(type).padStart(2,'0');
   try {
     const art=await loadArt(artUrl, family);
-    if (EDITIONS[edition]) {
+    if (Object.hasOwn(EDITIONS, edition)) {
       drawEdition(ctx, art, { edition, masthead, name, roast, copy, mode, locale, n });
     } else {
       ctx.fillStyle=field;ctx.fillRect(0,0,1080,1350);

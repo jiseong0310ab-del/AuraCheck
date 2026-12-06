@@ -38,12 +38,12 @@ it('keeps result-card text readable in the combat family on web and in saved PNG
   const colors = (source, pattern) => source.match(new RegExp(pattern.replaceAll('HEX', hex)))?.slice(1, 3);
   const palette = colors(css, '\\[data-family=combat\\]\\{--family-bg:HEX;--family-ink:HEX');
   expect(palette).toHaveLength(2);
-  expect(colors(css, '\\[data-type="23"\\] \\.result__copy\\{background:HEX;color:HEX')).toEqual(palette);
   expect(colors(png, '"combat":\\["HEX","HEX"')).toEqual(palette);
-  expect(colors(png, "23:\\['HEX','HEX'")).toEqual(palette);
   for (const edition of new Set(Object.values(specimens).map(specimen => specimen.edition))) {
     const canvas = colors(png, edition + ": \\{ paper:'HEX', ink:'HEX'");
     expect(canvas).toHaveLength(2);
+    const web = colors(css, '\\[data-edition="' + edition + '"\\] \\.result__copy \\{\\s*background: HEX;\\s*color: HEX;');
+    expect(web).toEqual(canvas);
     const [a, b] = canvas.map(luminance);
     expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
   }
