@@ -6,8 +6,14 @@
  *  - 배포: Cloudflare 대시보드 → Pages 프로젝트 → Settings → Variables and Secrets
  *
  * 전부 선택값이다. 비워두면 광고 자리에 placeholder 박스가 나온다.
+ *
+ * Gemini Assist(GEMINI_*)는 기본 꺼짐이다. 키는 반드시 Worker Secret 으로 넣는다:
+ *   npx wrangler secret put GEMINI_API_KEY --config wrangler.worker.toml
+ * 나머지 설정과 켜는 조건은 src/lib/assist/config.ts, docs/upgrade/03-gemini-assist.md 참고.
  */
-export interface Env {
+import type { AssistEnv } from './lib/assist/config';
+
+export interface Env extends AssistEnv {
   /** Google AdSense 게시자 ID. 예: 'ca-pub-1234567890123456' */
   ADSENSE_CLIENT?: string;
   /** 결과 페이지 중간 광고 슬롯 ID. 예: '1234567890' */

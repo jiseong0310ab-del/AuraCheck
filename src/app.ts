@@ -4,7 +4,8 @@ import { localizedSignalLabel } from './data/global-signals';
 import { getTypeById } from './data/types';
 import { localizeType } from './data/type-locales';
 import type { Env } from './env';
-import { analyze, evidenceLabels, typeIdFromUsername, MAX_BIO_LENGTH, MAX_TWEETS_LENGTH } from './lib/analyzer';
+import { evidenceLabels, typeIdFromUsername, MAX_BIO_LENGTH, MAX_TWEETS_LENGTH } from './lib/analyzer';
+import { resolveAnalysis } from './lib/assist/router';
 import { asLocale, homePath, LOCALES, type Locale } from './lib/locale';
 import { cardPath, parseResultParams } from './lib/result-url';
 import { buildTweetIntentUrl } from './lib/share';
@@ -47,7 +48,8 @@ function readInput(raw: Raw) {
 app.post('/analyze', async (c) => {
   const input = readInput(await c.req.parseBody());
   if ('error' in input) return c.redirect(homePath(input.locale) + '?error=' + input.error, 303);
-  const r = analyze(input);
+  // 자체 엔진이 항상 먼저 판정한다. Gemini Assist 는 기본 OFF 이며 어떤 실패도 엔진 결과로 이어진다.
+  const { result: r } = await resolveAnalysis(input, c.env);
   return c.redirect(cardPath(r.typeId, r.mode, input.locale, r.evidence), 303);
 });
 
@@ -57,7 +59,7 @@ app.post('/api/analyze', async (c) => {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return c.json({ ok: false, error: 'invalid_json' }, 400);
   const input = readInput(data);
   if ('error' in input) return c.json({ ok: false, error: input.error }, 400);
-  const r = analyze(input);
+  const { result: r } = await resolveAnalysis(input, c.env);
   const type = localizeType(getTypeById(r.typeId)!, input.locale);
   return c.json({ ok: true, mode: r.mode, type, evidence: labelsFor(r.evidence, input.locale),
     url: new URL(cardPath(r.typeId, r.mode, input.locale), c.req.url).href, ranking: r.ranking });

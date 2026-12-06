@@ -163,16 +163,28 @@ function describe(features: FeatureVector, meta: FeatureMeta, ranking: { typeId:
 }
 
 export function analyze(input: AnalyzeInput): AnalyzeResult {
+  return analyzeDetailed(input).result;
+}
+
+/** 다른 유형으로 바뀌었을 때(보조 분석) 같은 특징으로 근거를 다시 고르는 데 쓴다 */
+export function evidenceFor(typeId: number, features: FeatureVector): FeatureKey[] {
+  return pickEvidence(typeId, features);
+}
+
+/** 결과 + 특징 벡터. 특징 벡터는 서버 안에서만 쓰고 응답·로그에 싣지 않는다. */
+export function analyzeDetailed(input: AnalyzeInput): { result: AnalyzeResult; features?: FeatureVector } {
   const bio = (input.bio ?? '').slice(0, MAX_BIO_LENGTH);
   const tweets = (input.tweets ?? '').slice(0, MAX_TWEETS_LENGTH);
 
   // 텍스트가 하나도 없으면 아이디 모드
   if (!bio.trim() && !tweets.trim()) {
     return {
-      typeId: typeIdFromUsername(input.username),
-      mode: 'username',
-      evidence: [],
-      ranking: [],
+      result: {
+        typeId: typeIdFromUsername(input.username),
+        mode: 'username',
+        evidence: [],
+        ranking: [],
+      },
     };
   }
 
@@ -183,11 +195,14 @@ export function analyze(input: AnalyzeInput): AnalyzeResult {
   const winner = ranking[0]!;
 
   return {
-    typeId: winner.typeId,
-    mode: 'text',
-    evidence: pickEvidence(winner.typeId, features),
-    ranking: ranking.slice(0, 5).map((r) => ({ typeId: r.typeId, score: Math.round(r.score * 1000) / 1000 })),
-    detail: describe(features, meta, ranking),
+    result: {
+      typeId: winner.typeId,
+      mode: 'text',
+      evidence: pickEvidence(winner.typeId, features),
+      ranking: ranking.slice(0, 5).map((r) => ({ typeId: r.typeId, score: Math.round(r.score * 1000) / 1000 })),
+      detail: describe(features, meta, ranking),
+    },
+    features,
   };
 }
 
