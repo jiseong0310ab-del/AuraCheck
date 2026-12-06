@@ -26,7 +26,7 @@ export function resultPage(p: ResultPageProps) {
       ${fromText && p.evidenceLabels.length ? html`<div class="signals"><p>${t.signals}</p><ul>${p.evidenceLabels.map((x) => html`<li>${x}</li>`)}</ul></div>` : ''}
       </div>
     </section>
-    <section class="share card" aria-label="${t.share}" data-share-card data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-mode="${p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}">
+    <section class="share card" aria-label="${t.share}" data-share-card data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-mode="${p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
       <div><h2>${t.share}</h2><p class="hint">${t.shareNote}</p></div>
       <div class="share__row">
         <button type="button" class="btn btn--primary" data-copy-url="${p.canonicalUrl}" hidden>${t.copy}</button>
@@ -36,7 +36,10 @@ export function resultPage(p: ResultPageProps) {
       </div>
       <div class="share-card-preview" id="image-card" hidden>
         <img data-card-preview width="1080" height="1350" alt="${t.imageAlt}">
-        <a data-card-download class="btn btn--primary" download="auracheck-${type.id}.png">${t.download}</a>
+        <div class="share-image-actions">
+          <a data-card-download class="btn btn--primary" download="auracheck-${type.id}.png">${t.download}</a>
+          <button type="button" data-card-share class="btn btn--ghost" hidden>${t.shareImage}</button>
+        </div>
       </div>
       <p class="hint" role="status" data-share-feedback hidden></p>
     </section>

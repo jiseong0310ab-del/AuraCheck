@@ -37,27 +37,34 @@
       ? Boolean(f.elements.nickname.value.trim())
       : Boolean(f.elements.bio.value.trim() || f.elements.tweets.value.trim());
     const sample = f.querySelector('[data-fill-sample]');
+    const hasExample = () => !draw && f.elements.tweets.value === copy.samplePosts;
+    const refreshSample = () => {
+      if (!sample) return;
+      sample.hidden = hasDraft() && !hasExample();
+      sample.textContent = hasExample() ? copy.clearSample : copy.sample;
+    };
     const syncForm = () => {
       if (f.dataset.busy === 'ocr') return;
       delete f.dataset.busy;
       submit.disabled = false;
       submit.innerHTML = original.get(submit);
       if (hasDraft()) (manual ?? f.closest('details')).open = true;
-      if (sample) sample.hidden = hasDraft();
+      refreshSample();
     };
     window.addEventListener('pageshow', syncForm);
     f.addEventListener('input', () => {
+      if (!draw && hasExample() && f.elements.bio.value.trim()) f.elements.tweets.value = '';
       if (hasDraft()) showError('');
-      if (sample) sample.hidden = hasDraft();
+      refreshSample();
     });
     if (sample) {
-      sample.hidden = hasDraft();
+      refreshSample();
       sample.addEventListener('click', () => {
-        if (hasDraft() || f.dataset.busy) return;
+        if (f.dataset.busy || (hasDraft() && !hasExample())) return;
         const posts = f.elements.tweets;
-        posts.value = copy.samplePosts;
+        posts.value = hasExample() ? '' : copy.samplePosts;
         manual.open = true;
-        sample.hidden = true;
+        refreshSample();
         showError('');
         posts.focus();
       });
@@ -104,6 +111,7 @@
         if ((result.bio + result.tweets).replace(/\s/g, '').length < 2) throw new Error('insufficient OCR text');
         const bio = f.elements.bio;
         const posts = f.elements.tweets;
+        if (hasExample()) posts.value = '';
         const extracted = result.bio.trim();
         const supplied = bio.value.trim();
         if (extracted && !supplied) bio.value = extracted.slice(0, bio.maxLength);
@@ -117,7 +125,7 @@
         });
         if (next.length) posts.value = [existing, ...next].filter(Boolean).join('\n\n').slice(0, posts.maxLength);
         status.textContent = result.failed ? copy.uploadPartial : copy.uploadDone;
-        if (sample) sample.hidden = hasDraft();
+        refreshSample();
         showError('');
       } catch {
         manual.open = true;
@@ -210,7 +218,20 @@
     const preview = section.querySelector('#image-card');
     const image = preview.querySelector('[data-card-preview]');
     const download = preview.querySelector('[data-card-download]');
+    const shareImage = preview.querySelector('[data-card-share]');
+    let fileSharePayload;
     let url;
+    shareImage.addEventListener('click', async () => {
+      if (!fileSharePayload || shareImage.disabled) return;
+      shareImage.disabled = true;
+      try {
+        await navigator.share(fileSharePayload);
+      } catch (error) {
+        if (error.name !== 'AbortError') shareFeedback(button, section.dataset.cardShareError);
+      } finally {
+        shareImage.disabled = false;
+      }
+    });
     button.addEventListener('click', async () => {
       if (button.disabled) return;
       if (!preview.hidden) {
@@ -232,6 +253,15 @@
           });
           url = URL.createObjectURL(card);
           image.src = download.href = url;
+          if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && typeof File === 'function') {
+            const payload = { files:[new File([card], download.download, {type:'image/png'})] };
+            try {
+              if (navigator.canShare(payload)) {
+                fileSharePayload = payload;
+                shareImage.hidden = false;
+              }
+            } catch { /* Keep the ordinary PNG download available. */ }
+          }
         }
         preview.hidden = false;
         button.setAttribute('aria-expanded', 'true');
