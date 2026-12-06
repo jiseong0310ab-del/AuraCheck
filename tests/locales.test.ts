@@ -4,6 +4,7 @@ import enHome from '../public/en/index.html?raw';
 import jaHome from '../public/ja/index.html?raw';
 import { describe, it, expect } from 'vitest';
 import { AURA_TYPES } from '../src/data/types';
+import { specimens } from '../src/data/specimens';
 import { localizeType } from '../src/data/type-locales';
 import { KEYWORD_FEATURES, FEATURE_LABELS, type FeatureKey, type KeywordFeatureKey } from '../src/data/keywords';
 import { localeSignalPatterns, localizedSignalLabel } from '../src/data/global-signals';
@@ -14,7 +15,12 @@ describe('global versions', () => {
     const items = AURA_TYPES.map(item => localizeType(item, locale));
     expect(new Set(items.map(item => item.name)).size).toBe(100);
     for (const item of AURA_TYPES) {
-      expect(localizeType(item,'ko')).toBe(item);
+      const verdict = specimens[item.id]?.notes.ko.verdict;
+      if (verdict) {
+        expect(localizeType(item, 'ko')).toEqual({ ...item, roast: verdict });
+      } else {
+        expect(localizeType(item, 'ko')).toBe(item);
+      }
       const t = localizeType(item,locale);
       expect(t).toMatchObject({id:item.id});
       Object.values({name:t.name,roast:t.roast,strength:t.strength,weakness:t.weakness}).forEach(value => expect(value.trim()).not.toBe(''));

@@ -58,7 +58,33 @@ try {
     await page.waitForFunction(() => document.querySelector('[data-archive]').open);
     await archive.locator('[data-archive-reset]').click();
     assert.equal(await count.textContent(), '100');
-    await archive.locator('summary').click();
+    const remade = await archive.locator('[data-archive-item][data-family="combat"]').evaluateAll(entries =>
+      entries.map(entry => ({ href: entry.querySelector('a').href, art: entry.querySelector('img').src }))
+        .filter(entry => new URL(entry.art).pathname.endsWith('.webp'))
+    );
+    assert.equal(remade.length, 9);
+    const homeArt = await page.locator('.sample-list a[href*="t=23&"] img').getAttribute('src');
+    assert.equal(new URL(homeArt, origin).href, remade.find(entry => new URL(entry.href).searchParams.get('t') === '23').art);
+    for (const { href, art } of remade) {
+      await page.goto(href);
+      const image = page.locator('.result__art');
+      await page.waitForFunction(() => document.querySelector('.result__art').naturalWidth > 0);
+      assert.equal(new URL(await image.getAttribute('src'), origin).href, art);
+      assert.equal(new URL(await page.locator('[data-share-card]').getAttribute('data-card-art'), origin).href, art);
+      for (const width of [320, 390, 1024]) {
+        await page.setViewportSize({ width, height: 844 });
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), href + ': overflow at ' + width);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('[data-make-card]').click();
+      await page.waitForFunction(() => document.querySelector('[data-card-preview]').naturalWidth === 1080);
+      const download = page.waitForEvent('download');
+      await page.locator('[data-card-download]').click();
+      const png = await readFile(await (await download).path());
+      assert.equal(png.readUInt32BE(16), 1080);
+      assert.equal(png.readUInt32BE(20), 1350);
+    }
+    await page.goto(url(path));
     await sample.click();
     assert.match(await posts.inputValue(), /RT @example_/);
     await sample.click();
@@ -89,6 +115,20 @@ try {
     assert.equal(await posts.inputValue(), draft);
     assert(await posts.isVisible());
     assert(await submit.isEnabled());
+
+    await page.goto(url(path));
+    await page.locator('.draw-card summary').click();
+    const nickname = 'PrivateSmokeTestNickname';
+    await page.locator('#nickname').fill(nickname);
+    await page.locator('[data-form="draw"] [type=submit]').click();
+    await page.waitForURL('**/result/card?*');
+    const drawCard = page.locator('[data-share-card]');
+    assert.equal(await drawCard.getAttribute('data-card-mode'), 'username');
+    const intent = new URL(await drawCard.locator('a[href*="/intent/tweet"]').getAttribute('href'));
+    assert.equal(intent.hostname, 'twitter.com');
+    assert.equal(new URL(intent.searchParams.get('url')).pathname, '/result/card');
+    assert(!intent.href.includes(nickname));
+    assert(!(await drawCard.getAttribute('data-card-roast')).includes(nickname));
     console.log(locale + ': mobile layout, sample isolation, navigation, result, public link and PNG passed.');
   }
 

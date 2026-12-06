@@ -280,8 +280,11 @@
       button.disabled = true;
       try {
         if (!url) {
-          const { makeAuraCard } = await import('/assets/aura-card.js?v=archive1');
+          const { makeAuraCard } = await import(section.dataset.cardScript);
           const card = await makeAuraCard({
+            artUrl: section.dataset.cardArt,
+            edition: section.dataset.cardEdition,
+            masthead: section.dataset.cardMasthead,
             name: section.dataset.cardName,
             roast: section.dataset.cardRoast,
             type: Number(section.dataset.cardType),
