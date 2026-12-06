@@ -204,3 +204,25 @@ it('places the configured Adsterra formats on eligible pages', async () => {
   const disabled = await app.request(BASE + '/api/ad-social', {}, { ADSTERRA_SOCIAL_BAR_URL: 'https://example.com/anything' });
   expect(disabled.status).toBe(204);
 });
+
+it('isolates production ad frames while rendering them on an analysis result with evidence', async () => {
+  const production = 'https://auracheck.dark-smoke-6a9b.workers.dev';
+  const frameOrigin = production + ':8443';
+  const env = {
+    ADSTERRA_BANNER_KEY: 'a'.repeat(32),
+    ADSTERRA_SOCIAL_BAR_URL: 'https://bicea.org/14/' + 'b'.repeat(32),
+    ADSTERRA_POPUNDER_URL: 'https://afders.org/1/' + 'c'.repeat(32),
+  };
+  const result = await (await app.request(production + '/result/card?t=99&e=attention', {}, env)).text();
+  expect(result).toContain('src="' + frameOrigin + '/api/ad-banner"');
+  expect(result).toContain('data-ad-origin="' + frameOrigin + '"');
+  expect(result).not.toContain('data-popunder');
+  for (const path of ['/api/ad-banner', '/api/ad-social']) {
+    const isolated = await app.request(frameOrigin + path, {}, env);
+    expect(isolated.headers.get('x-frame-options')).toBeNull();
+    expect(isolated.headers.get('content-security-policy')).toContain('allow-same-origin; frame-ancestors ' + production);
+    const normal = await app.request(production + path, {}, env);
+    expect(normal.headers.get('x-frame-options')).toBe('SAMEORIGIN');
+    expect(normal.headers.get('content-security-policy')).not.toContain('allow-same-origin');
+  }
+});

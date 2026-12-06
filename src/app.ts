@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { adDocument, adsterraUnits, socialBarObserver } from './lib/adsterra';
+import { AD_FRAME_ORIGIN, AD_PARENT_ORIGIN, adDocument, adFramePolicy, adsterraUnits, socialBarObserver } from './lib/adsterra';
 import { localizedSignalLabel } from './data/global-signals';
 import { getTypeById } from './data/types';
 import { localizeType } from './data/type-locales';
@@ -23,7 +23,9 @@ app.use('*', async (c, next) => {
   c.header('X-Content-Type-Options', 'nosniff');
   const banner = c.req.path === '/api/ad-banner' || c.req.path === '/api/ad-social';
   c.header('Referrer-Policy', banner ? 'strict-origin' : 'no-referrer');
-  c.header('X-Frame-Options', banner ? 'SAMEORIGIN' : 'DENY');
+  if (!banner || new URL(c.req.url).origin !== AD_FRAME_ORIGIN) {
+    c.header('X-Frame-Options', banner ? 'SAMEORIGIN' : 'DENY');
+  }
   c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
 });
 type Raw = { username?: unknown; nickname?: unknown; bio?: unknown; tweets?: unknown; mode?: unknown; lang?: unknown };
@@ -81,7 +83,7 @@ app.get('/api/ad-banner', c => {
   c.header('Cache-Control', 'no-store');
   if (!code) return c.notFound();
   c.header('X-Robots-Tag', 'noindex');
-  c.header('Content-Security-Policy', "sandbox allow-scripts allow-popups; frame-ancestors 'self'; base-uri 'none'; object-src 'none'");
+  c.header('Content-Security-Policy', adFramePolicy(new URL(c.req.url).origin));
   return c.html(adDocument(code));
 });
 
@@ -90,7 +92,7 @@ app.get('/api/ad-social', c => {
   c.header('Cache-Control', 'no-store');
   if (!socialBar) return c.body(null, 204);
   c.header('X-Robots-Tag', 'noindex');
-  c.header('Content-Security-Policy', "sandbox allow-scripts allow-popups; frame-ancestors 'self'; base-uri 'none'; object-src 'none'");
+  c.header('Content-Security-Policy', adFramePolicy(new URL(c.req.url).origin));
   return c.html(adDocument(socialBarObserver + `<script data-cfasync="false" src="${socialBar}"></script>`));
 });
 
@@ -136,6 +138,8 @@ app.get('/result/card', (c) => {
   const alternates = Object.fromEntries(LOCALES.map(l => [l, link(l, true)])) as Record<Locale, string>;
   const ogImage = url.origin + `/og/types/${typeId}.jpg`;
   const publicResult = !c.req.query('e') && (preview || mode === 'text');
+  const frameOrigin = url.origin === AD_PARENT_ORIGIN ? AD_FRAME_ORIGIN : '';
+  const frameEligible = publicResult || Boolean(frameOrigin);
   const units = adsterraUnits(c.env);
   const popunderEligible = publicResult && !preview &&
     [...url.searchParams].every(([key, value]) =>
@@ -144,8 +148,9 @@ app.get('/result/card', (c) => {
   c.header('Cache-Control', evidence.length ? 'private, no-store' : 'no-cache');
   return c.html(resultPage({ type, locale, mode, preview, evidenceLabels: labels,
     canonicalUrl, alternates, ogImage, tweetIntentUrl: buildTweetIntentUrl(type, canonicalUrl, locale), ads: getAdsConfig(c.env),
-    adsterra: Boolean(publicResult && (units.bannerKey || units.bannerHtml)),
-    socialBar: Boolean(publicResult && units.socialBar),
+    adsterra: Boolean(frameEligible && (units.bannerKey || units.bannerHtml)),
+    adFrameOrigin: frameOrigin,
+    socialBar: Boolean(frameEligible && units.socialBar),
     popunder: popunderEligible ? units.popunder : '',
     metrics: c.env?.AURA_METRICS === 'log' }));
 });
