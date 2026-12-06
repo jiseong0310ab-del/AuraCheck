@@ -118,3 +118,15 @@ describe('JSON API', () => {
   });
   it.each(['{nope','null','[]','123','"text"'])('rejects invalid body %s',async (body) => expect((await json(body)).status).toBe(400));
 });
+
+ it('labels archive examples as examples, strips evidence, and preserves language and preview links', async () => {
+  const res = await app.request(BASE + '/result/card?t=12&lang=en&sample=1&e=attention');
+  expect(res.status).toBe(200);
+  const markup=await res.text();
+  expect(markup).toContain('Archive specimen preview');
+  expect(markup).toContain('This is a public example');
+  expect(markup).toContain('data-card-mode="preview"');
+  expect(markup).not.toContain('Patterns that tipped');
+  expect(markup).toContain('sample=1');
+  expect(markup).toContain('href="/en/#archive"');
+ });

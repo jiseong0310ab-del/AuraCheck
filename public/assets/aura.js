@@ -4,6 +4,43 @@
   const copy = txt ? JSON.parse(txt.textContent) : {};
   const locale = document.documentElement.lang;
   const forms = document.querySelectorAll('[data-form]');
+  const archive = document.querySelector('[data-archive]');
+  if (archive) {
+    const search = archive.querySelector('[data-archive-search]');
+    const filter = archive.querySelector('[data-archive-filter]');
+    const count = archive.querySelector('[data-archive-count]');
+    const empty = archive.querySelector('[data-archive-empty]');
+    const random = archive.querySelector('[data-archive-random]');
+    const items = Array.from(archive.querySelectorAll('[data-archive-item]'));
+    const normalize = value => value.normalize('NFKC').toLocaleLowerCase().trim();
+    const entries = items.map(item=>({item, text:normalize(item.textContent), id:item.dataset.id, family:item.dataset.family}));
+    let matches = entries;
+    const refresh = () => {
+      const term = normalize(search.value);
+      const numeric = /^(?:ac[- ]?)?0*(\d{1,3})$/i.exec(term);
+      matches = entries.filter(entry => {
+        const match = (!filter.value || entry.family === filter.value) && (!term || (numeric ? Number(entry.id) === Number(numeric[1]) : entry.text.includes(term)));
+        entry.item.hidden = !match;
+        return match;
+      });
+      count.textContent = String(matches.length);
+      empty.hidden = matches.length !== 0;
+      random.disabled = matches.length === 0;
+    };
+    search.addEventListener('input', refresh);
+    filter.addEventListener('change', refresh);
+    archive.querySelector('[data-archive-reset]').addEventListener('click', () => {search.value='';filter.value='';refresh();search.focus();});
+    random.addEventListener('click', () => {
+      const entry=matches[Math.floor(Math.random()*matches.length)];
+      if (entry) entry.item.querySelector('a').click();
+    });
+    archive.querySelector('[data-archive-controls]').hidden = false;
+    const openArchive = () => {if (location.hash === '#archive') {archive.open = true; requestAnimationFrame(()=>archive.scrollIntoView({block:'start'}));}};
+    window.addEventListener('hashchange', openArchive);
+    window.addEventListener('pageshow', openArchive);
+    openArchive();
+    refresh();
+  }
   const original = new Map();
   const q = new URLSearchParams(location.search);
   for (const f of forms) {
@@ -243,7 +280,7 @@
       button.disabled = true;
       try {
         if (!url) {
-          const { makeAuraCard } = await import('/assets/aura-card.js?v=case1');
+          const { makeAuraCard } = await import('/assets/aura-card.js?v=archive1');
           const card = await makeAuraCard({
             name: section.dataset.cardName,
             roast: section.dataset.cardRoast,

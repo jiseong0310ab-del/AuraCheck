@@ -67,16 +67,21 @@ app.get('/result/card', (c) => {
   const locale = asLocale(c.req.query('lang'));
   const { typeId, evidence } = parseResultParams(c.req.query('t'), c.req.query('e'));
   if (!typeId) return c.redirect(homePath(locale), 302);
-  const mode = c.req.query('m') === 'draw' ? 'username' : 'text';
+  const preview = c.req.query('sample') === '1';
+  const mode = !preview && c.req.query('m') === 'draw' ? 'username' : 'text';
   const type = localizeType(getTypeById(typeId)!, locale);
   const url = new URL(c.req.url);
-  const link = (lang: Locale) => new URL(cardPath(typeId, mode, lang), url.origin).href;
+  const link = (lang: Locale, withEvidence = false) => {
+    const target = new URL(cardPath(typeId, mode, lang, withEvidence && !preview ? evidence : []), url.origin);
+    if (preview) target.searchParams.set('sample', '1');
+    return target.href;
+  };
   const canonicalUrl = link(locale);
-  const alternates = Object.fromEntries(LOCALES.map(l => [l, new URL(cardPath(typeId, mode, l, evidence), url.origin).href])) as Record<Locale, string>;
+  const alternates = Object.fromEntries(LOCALES.map(l => [l, link(l, true)])) as Record<Locale, string>;
   const ogImage = url.origin + (USE_TYPE_OG_IMAGES ? `/og/types/${typeId}.png` : SITE.defaultOgImage);
-  const labels = mode === 'text' ? labelsFor(evidence, locale) : [];
+  const labels = !preview && mode === 'text' ? labelsFor(evidence, locale) : [];
   c.header('Cache-Control', evidence.length ? 'private, no-store' : 'no-cache');
-  return c.html(resultPage({ type, locale, mode, evidenceLabels: labels,
+  return c.html(resultPage({ type, locale, mode, preview, evidenceLabels: labels,
     canonicalUrl, alternates, ogImage, tweetIntentUrl: buildTweetIntentUrl(type, canonicalUrl, locale), ads: getAdsConfig(c.env) }));
 });
 

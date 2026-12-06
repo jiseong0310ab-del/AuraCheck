@@ -1,5 +1,10 @@
+import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+
+// Compile the actual TypeScript catalog at build time. No runtime network or duplicated translations.
+const archiveBundle = await build({entryPoints:['src/data/archive.ts'],bundle:true,write:false,platform:'node',format:'esm'});
+const { archiveRows, archiveFamilies, archiveFamilyKeys } = await import('data:text/javascript;base64,' + Buffer.from(archiveBundle.outputFiles[0].text).toString('base64'));
 
 // Cache keys depend on the actual bytes, not on deployment timing.
 function assetUrl(path) {
@@ -19,27 +24,27 @@ const content = {
     description: '프로필 소개나 게시물 스크린샷에서 내 말투의 아우라를 발견해 보세요. 가입 없는 재미용 테스트.',
     start: '증거물 제출', sample: '예시 글로 해보기', clearSample: '예시 글 지우기', discard: '아직 분석하지 않은 글이 있어. 이 화면을 나갈까?', samplePosts: 'RT @example_a: 주말에 동네 책방에서 만나요.\n\nRT @example_b: 오늘 작업은 여기까지!\n\nRT @example_c: 지금 듣는 노래를 모아봤어요.', primaryHint: '본인이 쓴 글만 제출하세요. 타인의 흑역사는 받지 않습니다.', screenshot: '스크린샷 제출 (1–5장)', shotLanguage: '사진 속 글 언어', uploadPartial: '일부 사진은 읽지 못했어. 읽은 글만 아래에 채웠어.', uploadRefused: '사진은 최대 5장까지 고를 수 있어.', uploadCancel: '읽기 취소', uploadCanceled: '읽기를 취소했어. 기존 글은 그대로야.', screenshotHelp: '캡처 1–5장. 사진은 전송하지 않고 이 기기에서 글자만 읽어.',
     paste: '직접 입력 / 증거물 확인', bio: '프로필 소개', posts: '게시물', bioPlaceholder: '예: 좋아하는 걸 기록합니다. 가끔 긴 글을 써요.', postPlaceholder: '게시물 사이에 빈 줄을 넣어줘.',
-    submit: '내 인터넷 자아 부검하기', example: '예시 내 인터넷 자아 부검하기', draw: '증거 불충분? 닉네임으로 운명 뽑기', drawHelp: '계정 조회나 실제 글 분석은 아니야. 같은 닉네임이면 같은 카드가 나와.', nick: '닉네임', drawButton: '근거 없이 판정받기',
+    submit: '내 인터넷 자아 부검하기', example: '예시 내 인터넷 자아 부검하기', draw: '증거 없음 / 감으로 판정', drawHelp: '계정 조회나 실제 글 분석은 아니야. 같은 닉네임이면 같은 카드가 나와.', nick: '닉네임', drawButton: '근거 없이 판정받기',
     private: '사진은 기기 안에서 읽고, 제출한 글만 서버로 보내 분석해. 공유 카드에 닉네임·원문은 들어가지 않아.', footer: '말투를 소재로 한 오락용 테스트입니다. 성격을 진단하지 않습니다.',
-    gallery: '인터넷에서 발견된 인간들', cards: ['댓글 전사', '관심병 초기 증상', '자기어필 장인', '정체불명', '리트윗 전문', '감정 호소형'], uploadError: '사진을 읽지 못했어. 텍스트를 직접 붙여넣어도 돼.', uploadBusy: '사진에서 글 읽는 중', uploadDone: '읽은 글을 아래에 채웠어. 틀린 글자를 고친 뒤 분석해줘.', emptyText: '소개나 게시물을 하나 이상 넣어줘.', emptyNickname: '닉네임을 적어줘.', submitting: '타임라인 뒤지는 중…',
+    gallery: '현재까지 확보된 표본', cards: ['댓글 전사', '관심병 초기 증상', '자기어필 장인', '정체불명', '리트윗 전문', '감정 호소형'], uploadError: '사진을 읽지 못했어. 텍스트를 직접 붙여넣어도 돼.', uploadBusy: '사진에서 글 읽는 중', uploadDone: '읽은 글을 아래에 채웠어. 틀린 글자를 고친 뒤 분석해줘.', emptyText: '소개나 게시물을 하나 이상 넣어줘.', emptyNickname: '닉네임을 적어줘.', submitting: '타임라인 뒤지는 중…',
   },
   en: {
     title: 'You’re very normal online. Right?', accent: 'Right?', intro: 'Your mutuals might disagree. Submit a few posts and meet the creature behind your timeline.',
     description: 'Find the aura of your online writing from a bio, pasted posts or screenshots. A free, playful quiz with no account.',
     start: 'Submit the evidence', sample: 'Try sample posts', clearSample: 'Clear sample posts', discard: 'You have unsubmitted writing. Leave this page anyway?', samplePosts: 'RT @example_a: See you at the bookshop this weekend.\n\nRT @example_b: Calling it a day on this project.\n\nRT @example_c: Here’s what I’ve been listening to.', primaryHint: 'Your own posts only. We are not accepting someone else’s cringe.', screenshot: 'Submit screenshots (1–5)', shotLanguage: 'Screenshot language', uploadPartial: 'Some images couldn’t be read. Check the text from the images that worked.', uploadRefused: 'Choose up to five images at a time.', uploadCancel: 'Cancel scan', uploadCanceled: 'Scan canceled. Your previous text is unchanged.', screenshotHelp: '1–5 screenshots. Your device reads the images locally.',
     paste: 'Paste / inspect the evidence', bio: 'Profile bio', posts: 'Posts', bioPlaceholder: 'Example: Sharing what I learn. Longer posts on weekends.', postPlaceholder: 'Leave a blank line between posts.',
-    submit: 'Autopsy my internet persona', example: 'See an example', draw: 'No evidence? Roll the nickname dice', drawHelp: 'No account or posts are checked. The same nickname draws the same card.', nick: 'Nickname', drawButton: 'Give me an unjustified verdict',
+    submit: 'Autopsy my internet persona', example: 'See an example', draw: 'No evidence / verdict by vibes', drawHelp: 'No account or posts are checked. The same nickname draws the same card.', nick: 'Nickname', drawButton: 'Give me an unjustified verdict',
     private: 'Images stay on this device. Submitted text is sent for analysis. Shared cards never include your nickname or original writing.', footer: 'A playful reading of writing style, not a personality assessment.',
-    gallery: 'Previously sighted specimens', cards: ['Reply-Section Warrior', 'Notification Addict', 'Walking Press Release', 'Unidentified', 'Repost Department', 'Emotional Appeal'], uploadError: 'Couldn’t read the images. You can paste text instead.', uploadBusy: 'Reading your screenshots', uploadDone: 'Text added below. Check for mistakes before submitting.', emptyText: 'Add a bio or at least one post.', emptyNickname: 'Enter a nickname.', submitting: 'Investigating the timeline…',
+    gallery: 'Specimens currently in custody', cards: ['Reply-Section Warrior', 'Notification Addict', 'Walking Press Release', 'Unidentified', 'Repost Department', 'Emotional Appeal'], uploadError: 'Couldn’t read the images. You can paste text instead.', uploadBusy: 'Reading your screenshots', uploadDone: 'Text added below. Check for mistakes before submitting.', emptyText: 'Add a bio or at least one post.', emptyNickname: 'Enter a nickname.', submitting: 'Investigating the timeline…',
   },
   ja: {
     title: 'ネットでまともなフリ、してませんか？', accent: 'してませんか？', intro: '相互さんはもう気づいてるかも。投稿数行で、ネット上のもう一人の自分を発掘。',
     description: 'プロフィールや投稿から、自分の証拠品を提出。登録不要のお遊び診断。',
     start: '証拠品を提出', sample: '例文を使ってみる', clearSample: '例文を消す', discard: 'まだ送信していない文章があります。このページを離れますか？', samplePosts: 'RT @example_a: 週末は近所の本屋で会いましょう。\n\nRT @example_b: 今日の作業はここまで！\n\nRT @example_c: 最近よく聴く曲をまとめました。', primaryHint: '自分の投稿だけを提出してください。他人の黒歴史は受付対象外。', screenshot: 'スクショ提出（1〜5枚）', shotLanguage: '画像内の言語', uploadPartial: '一部の画像を読み取れませんでした。読み取れた文章を下で確認してください。', uploadRefused: '画像は一度に5枚まで選べます。', uploadCancel: '読み取りを中止', uploadCanceled: '読み取りを中止しました。元の文章はそのままです。', screenshotHelp: '画像は1〜5枚。アップロードせず、端末内で文字を読み取ります。',
     paste: '直接入力・証拠品の確認', bio: 'プロフィール', posts: '投稿', bioPlaceholder: '例：好きなものを記録しています。たまに長文も。', postPlaceholder: '投稿の間には空行を入れてください。',
-    submit: 'ネット人格を解剖する', example: '結果の例を見る', draw: '証拠なし？名前だけで運試し', drawHelp: 'アカウントや投稿は読み取りません。同じ名前なら同じカードが出ます。', nick: 'ニックネーム', drawButton: '根拠ゼロで判定',
+    submit: 'ネット人格を解剖する', example: '結果の例を見る', draw: '証拠なし / 勘で判定', drawHelp: 'アカウントや投稿は読み取りません。同じ名前なら同じカードが出ます。', nick: 'ニックネーム', drawButton: '根拠ゼロで判定',
     private: '画像は端末内で処理し、送信した文章だけを分析します。共有カードには名前や元の文章は含まれません。', footer: '投稿の書き方を楽しむコンテンツです。性格を診断するものではありません。',
-    gallery: 'タイムラインの目撃情報', cards: ['リプ欄の前線兵', '通知依存予備軍', '歩くプレスリリース', '正体不明', 'リポスト部門', '感情アピール型'], uploadError: '画像を読み取れませんでした。文章を貼り付けることもできます。', uploadBusy: '画像から文字を読み取り中', uploadDone: '下に文章を入力しました。誤字を直してから診断できます。', emptyText: '自己紹介か投稿を入力してください。', emptyNickname: 'ニックネームを入力してください。', submitting: 'タイムラインを捜索中…',
+    gallery: '現在までに確保した標本', cards: ['リプ欄の前線兵', '通知依存予備軍', '歩くプレスリリース', '正体不明', 'リポスト部門', '感情アピール型'], uploadError: '画像を読み取れませんでした。文章を貼り付けることもできます。', uploadBusy: '画像から文字を読み取り中', uploadDone: '下に文章を入力しました。誤字を直してから診断できます。', emptyText: '自己紹介か投稿を入力してください。', emptyNickname: 'ニックネームを入力してください。', submitting: 'タイムラインを捜索中…',
   },
 };
 const path = (l) => l === 'ko' ? '/' : `/${l}/`;
@@ -64,8 +69,20 @@ const dossier = {
  en:{office:'Department of Online Human Affairs',notice:'Unofficial. Entirely unserious.',cta:'Open my case',warning:'Not a real diagnosis. Take the joke, not the verdict.',file:'EVIDENCE FILE',gallery:'SIGHTINGS',draw:'UNVERIFIED DRAW',stamp:'SELF-REPORT'},
  ja:{office:'インターネット人間鑑定所',notice:'非公認・ネット人格専門',cta:'鑑定を受ける',warning:'実際の心理診断ではありません。ネタとしてどうぞ。',file:'証拠ファイル',gallery:'目撃記録',draw:'証拠なしのくじ',stamp:'本人出頭可'}
 };
+const archiveUI = {
+ ko:{open:'압수된 표본 100종 전체 열람',closed:'자료실 개방',intro:'감정소 내부 자료. 열람은 자유지만 본인 발견 시 책임지지 않습니다.',search:'표본 이름·번호 검색',filter:'분류',all:'전체',random:'아무 인간이나 한 명 꺼내기',reset:'초기화',empty:'수색 실패. 그런 인간은 아직 접수되지 않았습니다.',count:'건 열람 가능',preview:'예시 열람 · 실제 분석 아님',stamp:'열람주의',back:'자료실로 돌아가기'},
+ en:{open:'Open all 100 confiscated files',closed:'ARCHIVE ACCESS',intro:'Internal files. Read freely. We accept no responsibility if you recognize yourself.',search:'Search name or specimen number',filter:'Classification',all:'All files',random:'Pull a random human',reset:'Reset',empty:'Search failed. No such specimen in custody.',count:'files available',preview:'Example file · not a personal result',stamp:'READ AT OWN RISK',back:'Back to archive'},
+ ja:{open:'押収標本100種をすべて閲覧',closed:'資料室開放',intro:'鑑定所の内部資料。閲覧自由。自分を発見しても責任は取りません。',search:'名前・標本番号で検索',filter:'分類',all:'すべて',random:'適当な人間を一人取り出す',reset:'リセット',empty:'捜索失敗。該当する人間は未収容です。',count:'件閲覧可能',preview:'サンプル閲覧・個人の判定ではありません',stamp:'閲覧注意',back:'資料室へ戻る'}
+};
 for (const [l, t] of Object.entries(content)) {
   const d = dossier[l];
+  const ui = archiveUI[l];
+  const rows = archiveRows(l);
+  const featured = [23,12,4,3,21,7].map(id=>rows.find(row=>row.id===id));
+  const specimenLink = id => '/result/card?t='+id+'&amp;sample=1'+(l==='ko'?'':'&amp;lang='+l);
+  const featuredHTML = featured.map((row,i)=>'<li data-swatch="'+i+'"><a href="'+specimenLink(row.id)+'"><div class="sample-photo"><img src="/assets/zine/types/'+row.id+'.svg?v=case1" width="600" height="480" alt="" loading="lazy"><span class="file-stamp" aria-hidden="true">'+e(ui.stamp)+'</span></div><div class="sample-caption"><small>AC-'+String(row.id).padStart(3,'0')+' / '+e(row.label)+'</small><strong>'+e(row.name)+'</strong><p>'+e(row.note)+'</p></div>'+arrows.launch+'</a></li>').join('');
+  const archiveHTML = rows.map(row=>'<li data-archive-item data-id="'+row.id+'" data-family="'+row.family+'"><a href="'+specimenLink(row.id)+'"><img src="/assets/zine/types/'+row.id+'.svg?v=case1" width="120" height="96" alt="" loading="lazy" decoding="async"><div><small>AC-'+String(row.id).padStart(3,'0')+' / '+e(row.label)+'</small><strong>'+e(row.name)+'</strong><p>'+e(row.note||row.roast)+'</p></div><span aria-hidden="true">↗</span></a></li>').join('');
+
   const heading = e(t.title).replace(e(t.accent), `<em>${e(t.accent)}</em>`);
   const lh = l === 'ko' ? '' : `&amp;lang=${l}`;
   const nav = Object.keys(content).map(k=>`<a href="${path(k)}" lang="${k}" aria-current="${k===l?'page':'false'}">${langLabel[k]}</a>`).join('');
@@ -112,7 +129,17 @@ ${absolute}
 <p class="hint privacy">${e(t.private)}</p>
 </form></section>
 <aside class="side-stack"><section class="card sampler"><p class="eyebrow step">${e(d.gallery)} / 100</p><h2>${e(t.gallery)}</h2>
-<ul>${t.cards.map((v,i)=>`<li data-swatch="${i}"><a href="/result/card?t=${[23,12,4,3,21,7][i]}${lh}"><img src="/assets/zine/types/${[23,12,4,3,21,7][i]}.svg?v=case1" width="600" height="480" alt="" loading="lazy"><div><small>TYPE ${String([23,12,4,3,21,7][i]).padStart(2,'0')}</small><strong>${e(v)}</strong></div>${arrows.launch}</a></li>`).join('')}</ul>
+<ul class="sample-list">${featuredHTML}</ul>
+<details class="archive" id="archive" data-archive>
+<summary class="archive-toggle"><span><small>${e(ui.closed)} / AC-001–100</small><strong>${e(ui.open)}</strong></span></summary>
+<div class="archive-interior"><p class="archive-warning">${e(ui.intro)}</p>
+<div class="archive-controls" data-archive-controls hidden><label for="archive-search">${e(ui.search)}</label><input type="search" id="archive-search" data-archive-search autocomplete="off" placeholder="${e(ui.search)}">
+<label for="archive-filter">${e(ui.filter)}</label><select id="archive-filter" data-archive-filter><option value="">${e(ui.all)}</option>${archiveFamilyKeys.map(key=>'<option value="'+key+'">'+e(archiveFamilies[l][key])+'</option>').join('')}</select>
+<div class="archive-actions"><button type="button" class="btn btn--ghost" data-archive-random>${e(ui.random)}</button><button type="button" class="archive-reset" data-archive-reset>${e(ui.reset)}</button></div>
+<p class="archive-count" role="status"><span data-archive-count>100</span> ${e(ui.count)}</p></div>
+<p class="hint archive-preview">${e(ui.preview)}</p><p class="archive-empty" data-archive-empty hidden>${e(ui.empty)}</p>
+<ol class="archive-list" data-archive-list>${archiveHTML}</ol>
+</div></details>
 </section><details class="card draw-card"><summary><span class="eyebrow step">02 / ${e(d.draw)}</span><strong>${e(t.draw)}</strong></summary>
 <p class="hint">${e(t.drawHelp)}</p>
 <form action="/analyze" method="post" data-form="draw"><input type="hidden" name="mode" value="draw"><input type="hidden" name="lang" value="${l}">

@@ -43,3 +43,17 @@ it('keeps result-card text readable in the combat family on web and in saved PNG
 });
 
 it('ships bureau cover and notification specimen',()=>{expect(readFileSync('public/assets/zine/internet-subject.svg','utf8')).toContain('STILL ONLINE');expect(readFileSync('public/assets/zine/types/12.svg','utf8')).toContain('DO NOT UNPLUG');for(const path of ['public/index.html','public/en/index.html','public/ja/index.html']){const html=readFileSync(path,'utf8');expect(html).toContain('href="#entry-title"');expect(html).toContain('internet-subject.svg');expect(html).toContain('types/12.svg');}});
+
+import { archiveRows, archiveFamilyKeys } from '../src/data/archive';
+it('generates 100 unique localized archive records and searchable real category keys',()=>{
+ for(const locale of ['ko','en','ja']){
+  const rows=archiveRows(locale);
+  expect(rows.map(x=>x.id)).toEqual(Array.from({length:100},(_,i)=>i+1));
+  expect(new Set(rows.map(x=>x.name)).size).toBe(100);
+  expect(rows.every(x=>archiveFamilyKeys.includes(x.family)&&x.roast&&x.label)).toBe(true);
+  const markup=readFileSync(locale==='ko'?'public/index.html':'public/'+locale+'/index.html','utf8');
+  expect((markup.match(/data-archive-item /g)||[]).length).toBe(100);
+  expect(markup).toContain('data-archive-random');expect(markup).toContain('data-archive-search');
+  expect(markup).toContain('sample=1');
+ }
+});

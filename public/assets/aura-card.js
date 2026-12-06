@@ -1,8 +1,8 @@
 // A saveable image, generated only on request. It receives public result copy, never analysis input.
 const LABELS = {
-  ko: { text: '인터넷 자아 감정서 · 풍자용', username: '닉네임 뽑기 · 재미용', cue: '내 글에서는 어떤 아우라가 날까?' },
-  en: { text: 'UNOFFICIAL INTERNET VERDICT', username: 'NICKNAME DRAW · FOR FUN', cue: 'What aura do your posts give off?' },
-  ja: { text: '非公認ネット人格鑑定書', username: 'ニックネームくじ · お遊び', cue: 'あなたの投稿、どんなオーラ？' },
+  ko: { preview:'자료실 예시 · 실제 분석 아님', text: '인터넷 자아 감정서 · 풍자용', username: '닉네임 뽑기 · 재미용', cue: '내 글에서는 어떤 아우라가 날까?' },
+  en: { preview:'ARCHIVE EXAMPLE · NOT YOUR RESULT', text: 'UNOFFICIAL INTERNET VERDICT', username: 'NICKNAME DRAW · FOR FUN', cue: 'What aura do your posts give off?' },
+  ja: { preview:'資料室の例・個人の判定ではありません', text: '非公認ネット人格鑑定書', username: 'ニックネームくじ · お遊び', cue: 'あなたの投稿、どんなオーラ？' },
 };
 
 function textSegments(text, locale) {

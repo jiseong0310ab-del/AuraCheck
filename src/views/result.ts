@@ -4,9 +4,10 @@ import { homePath, resultCopy, type Locale } from '../lib/locale';
 import { adSlot, adsHeadScript, type AdsConfig } from './ads';
 import { layout } from './layout';
 import { zineFamily } from './zine';
+import { archiveNotes } from '../data/archive';
 
 export interface ResultPageProps {
-  type: AuraType; locale: Locale; mode: 'text' | 'username'; evidenceLabels: string[];
+  type: AuraType; locale: Locale; mode: 'text' | 'username'; preview?: boolean; evidenceLabels: string[];
   canonicalUrl: string; alternates: Record<Locale, string>; ogImage: string; tweetIntentUrl: string; ads: AdsConfig;
 }
 export function resultPage(p: ResultPageProps) {
@@ -24,16 +25,16 @@ export function resultPage(p: ResultPageProps) {
     en: { office: 'Department of Online Human Affairs', verdict: 'FIELD VERDICT', evidence: 'FIELD NOTES', warning: 'UNOFFICIAL INTERNET SATIRE', share: 'Expose myself' },
     ja: { office: 'インターネット人間鑑定所', verdict: '鑑定結果', evidence: '参考記録', warning: '非公認・ネット人格ネタ', share: '本人出頭' },
   }[locale];
-  const notes = {
-    ko: {3:'목격자는 많지만 정체를 아는 사람은 없음.',4:'본인 인생의 홍보팀장.',7:'오늘도 일기장이 공공재가 되었습니다.',12:'알림이 없으면 자아도 없음.',21:'원본 작성자를 찾는 중입니다.',23:'본진은 없지만 전쟁터는 많음.'},
-    en: {3:'Mutuals exist. Witnesses do not.',4:'Head of PR for their own existence.',7:'Dear diary, now available to the public.',12:'No notifications. No identity.',21:'Original author not located.',23:'No home base. Infinite battlefields.'},
-    ja: {3:'相互はいる。正体を知る者はいない。',4:'自分株式会社の広報部長。',7:'日記帳、本日も全世界公開。',12:'通知がないと自我もない。',21:'原作者を捜索中。',23:'本拠地なし。戦場は無限。'},
-  }[locale] as Partial<Record<number, string>>;
-  const note = notes[type.id];
+  const note = archiveNotes[locale][type.id];
+  const archive = {
+    ko:{preview:'자료실 예시 열람', note:'공개된 유형 예시입니다. 당신의 글을 분석하거나 닉네임을 뽑은 결과가 아닙니다.', back:'표본 자료실로 돌아가기'},
+    en:{preview:'Archive specimen preview', note:'This is a public example, not an analysis of your writing or a nickname draw.', back:'Return to specimen archive'},
+    ja:{preview:'資料室のサンプル閲覧', note:'公開されているタイプの例です。あなたの投稿の分析や名前くじの結果ではありません。', back:'標本資料室に戻る'},
+  }[locale];
   const body = html`
     <div class="case-rail"><span>${labels.office}</span><span>AC / ${number}</span></div><p class="eyebrow label-rail">${labels.warning}</p>
     <section class="result card" data-family="${family}" data-type="${type.id}" data-featured="${featured ? 'true' : 'false'}" aria-labelledby="type-name">
-      <div class="result__copy"><div class="case-verdict">${labels.verdict}<span>NO.${number}</span></div><div class="result__tags"><p class="badge">${fromText ? t.text : t.nickname}</p><span class="result__no">TYPE ${number} / 100</span></div>
+      <div class="result__copy"><div class="case-verdict">${labels.verdict}<span>NO.${number}</span></div><div class="result__tags"><p class="badge">${p.preview ? archive.preview : fromText ? t.text : t.nickname}</p><span class="result__no">TYPE ${number} / 100</span></div>
       <h1 id="type-name">${type.name}</h1>${note ? html`<p class="specimen-line">${note}</p>` : ''}<blockquote class="roast">${type.roast}</blockquote></div>
       <div class="result__media" aria-hidden="true">
         <img class="result__art" src="/assets/zine/types/${type.id}.svg?v=case1" width="${featured ? 600 : 360}" height="${featured ? 480 : 290}" alt="">
@@ -41,7 +42,7 @@ export function resultPage(p: ResultPageProps) {
       <span class="specimen-seal" aria-hidden="true">FILED<br>AC-${number}</span></div>
       <div class="case-bottom"><span>${labels.warning}</span><span>✳ AuraCheck</span></div>
     </section>
-    <section class="share card" aria-label="${t.share}" data-share-card data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
+    <section class="share card" aria-label="${t.share}" data-share-card data-card-name="${type.name}" data-card-roast="${type.roast}" data-card-type="${type.id}" data-card-family="${family}" data-card-mode="${p.preview ? 'preview' : p.mode}" data-card-error="${t.imageError}" data-card-ready="${t.imageReady}" data-card-share-error="${t.imageShareError}">
       <div><p class="eyebrow">${labels.share}</p><h2>${t.share}</h2><p class="hint">${t.shareNote}</p></div>
       <div class="share__row">
         <button type="button" class="btn btn--primary" data-copy-url="${p.canonicalUrl}" hidden>${t.copy}</button>
@@ -59,14 +60,15 @@ export function resultPage(p: ResultPageProps) {
       <p class="hint" role="status" data-share-feedback hidden></p>
     </section>
     <div class="result-context">
-      <p class="eyebrow">${labels.evidence}</p><p class="hint">${fromText ? t.textNote : t.nickNote}</p>
-      ${fromText && p.evidenceLabels.length ? html`<div class="signals"><p>${t.signals}</p><ul>${p.evidenceLabels.map((x) => html`<li>${x}</li>`)}</ul></div>` : ''}
+      <p class="eyebrow">${labels.evidence}</p><p class="hint">${p.preview ? archive.note : fromText ? t.textNote : t.nickNote}</p>
+      ${!p.preview && fromText && p.evidenceLabels.length ? html`<div class="signals"><p>${t.signals}</p><ul>${p.evidenceLabels.map((x) => html`<li>${x}</li>`)}</ul></div>` : ''}
     </div>
     <section class="sw" aria-label="${t.text}">
       <article class="card sw__card"><span aria-hidden="true">✦</span><h2>${t.strength}</h2><p>${type.strength}</p></article>
       <article class="card sw__card"><span aria-hidden="true">◇</span><h2>${t.weakness}</h2><p>${type.weakness}</p></article>
     </section>
     <a class="btn btn--ghost again" href="${fromText ? home : home + '#shot'}">${fromText ? t.again : t.retry} <svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12L12 4M5 4h7v7"/></svg></a>
+    <a class="archive-back" href="${home}#archive">↳ ${archive.back}</a>
     ${adsOn ? adSlot(slot, p.ads) : ''}
   `;
   return layout({ title, ogTitle: title, description, canonicalUrl: p.canonicalUrl, ogImage: p.ogImage,
