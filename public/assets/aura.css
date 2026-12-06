@@ -51,7 +51,7 @@ details[open]>summary::after{content:'−'}
 .field-stack{display:grid;gap:7px;padding:4px 0 7px}
 label{font-weight:680;font-size:.9rem}
 label:not(:first-child){margin-top:4px}
-textarea,input[type=text]{color:var(--white);background:var(--panel-2);width:100%;border:1px solid var(--line);border-radius:13px;padding:12px;font-size:16px;min-height:48px}
+textarea,input:is([type=text],[type=url]){color:var(--white);background:var(--panel-2);width:100%;border:1px solid var(--line);border-radius:13px;padding:12px;font-size:16px;min-height:48px}
 textarea{resize:vertical;line-height:1.5;min-height:59px}
 textarea::placeholder{color:#b098a3}
 .btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:1px solid transparent;border-radius:13px;font-size:.95rem;font-weight:750;line-height:1.24;text-align:center;cursor:pointer}
@@ -127,3 +127,23 @@ textarea::placeholder{color:#b098a3}
 
 .ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .sampler li .ico{color:var(--orange);width:14px;height:14px}
+.shot-language{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px;color:var(--muted);font-size:.88rem}
+.shot-language select{color:var(--white);background:var(--panel-2);font:inherit;font-size:1rem;border:1px solid var(--line);border-radius:10px;min-height:44px;max-width:100%;padding:4px 9px}
+.share-card-preview{display:grid;justify-items:start;gap:12px}
+.share-card-preview img{display:block;width:min(100%,320px);height:auto;border:1px solid var(--line);border-radius:12px}
+[data-copy-fallback]{margin:0}
+@media(max-width:680px){
+  .result__media{min-height:70px;padding-block:6px}
+  .result__media .character{width:70px}
+  .result__copy{padding:17px 19px}
+  .result h1{margin:9px 0}
+  .share__row>*{flex-basis:94px}
+}
+
+button[data-pick]{text-align:left}
+:lang(ko) :is(.lede,.hint,.roast,.sw__card p,.share__row .btn){word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:420px){
+  .share__row .btn{padding-inline:9px}
+  .share__row [data-native-share]{order:2}
+  .share__row a{order:3}
+}

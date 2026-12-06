@@ -12,18 +12,18 @@
  *   4) '님이 재게시함' → 다음 트윗 앞에 'RT', '님에게 보내는 답글' → '@상대' 를 붙여
  *      분석기가 RT/답글 비율을 계산할 수 있게 만든다.
  *
- * 한국어/영어 X 앱·웹 화면 기준. OCR 오타는 어쩔 수 없으니 사용자가 확인·수정할 수 있게 화면에 보여준다.
+ * 한국어·영어·일본어 X 앱·웹 화면 기준. OCR 오타는 어쩔 수 없으니 사용자가 확인·수정할 수 있게 화면에 보여준다.
  */
 
 /** 프로필 통계·가입일 줄. OCR 이 '가입일'을 깨뜨려도 '2019년 3월' 같은 날짜로 잡는다. */
-const META_RE = /(가입일|Joined|팔로우\s?중|팔로잉|팔로워|Following|Followers|\d{4}\s?년\s?\d{1,2}\s?월$)/i;
+const META_RE = /(?:^(?:가입일|Joined)\b|가입일|^\d{4}\s*年\s*\d{1,2}\s*月(?:からXを利用しています)?$|\d{4}\s?년\s?\d{1,2}\s?월$|^[\d.,]+[KMB만천万千]?\s*(?:팔로우\s?중|팔로잉|팔로워|Following|Followers|フォロー中|フォロワー)(?=\s|$))/i;
 /** 탭 메뉴 단어: 한 줄에 2개 이상이면 탭 줄 */
-const TAB_WORDS = ['게시물', '답글', '하이라이트', '미디어', '마음에 들어요', '아티클', 'Posts', 'Replies', 'Highlights', 'Media', 'Likes', 'Articles'];
+const TAB_WORDS = ['게시물', '답글', '하이라이트', '미디어', '마음에 들어요', '아티클', 'Posts', 'Replies', 'Highlights', 'Media', 'Likes', 'Articles', 'ポスト', '返信', 'ハイライト', 'メディア', 'いいね', '記事'];
 /** 버튼/라벨만 있는 줄 */
-const BUTTON_RE = /^(프로필 수정|Edit profile|팔로우|Follow|팔로우하기|구독|Subscribe|더 보기|Show more|번역하기|게시물 번역하기|Translate post|게시하기|메시지|Message)$/i;
-const PINNED_RE = /(고정됨|고정된 게시물|Pinned)/i;
-const REPOST_RE = /(님이\s?재게시|재게시했습니다|재게시함|reposted)/i;
-const REPLY_RE = /(?:@?([A-Za-z0-9_]{1,15})\s*님에게 보내는 답글|Replying to\s*@?([A-Za-z0-9_]{1,15}))/i;
+const BUTTON_RE = /^(프로필 수정|Edit profile|팔로우|Follow|팔로우하기|구독|Subscribe|더 보기|Show more|번역하기|게시물 번역하기|Translate post|게시하기|메시지|Message|プロフィールを編集|フォロー|フォローする|さらに表示|もっと見る|ポストを翻訳|ポストする|メッセージ)$/i;
+const PINNED_RE = /^(?:고정됨|고정된 게시물|Pinned|固定済み|固定されたポスト)$/i;
+const REPOST_RE = /(?:님이\s?재게시(?:했습니다|함)?|再投稿しました|さんがリポストしました|がリポスト|reposted)$/i;
+const REPLY_RE = /^(?:@?([A-Za-z0-9_]{1,15})\s*님에게 보내는 답글|Replying to\s*@?([A-Za-z0-9_]{1,15})|返信先[：:]?\s*@?([A-Za-z0-9_]{1,15})(?:さん)?)/i;
 /** 상태바: 줄이 시각(9:41)으로 시작 */
 const STATUS_BAR_RE = /^\d{1,2}:\d{2}(\s|$)/;
 /** 트윗 머리줄: '@아이디' 뒤에 구분점(·, -, •)과 시간이 붙는다 */
@@ -33,9 +33,16 @@ const TWEET_HEADER_RE = /@([A-Za-z0-9_]{1,15})[A-Za-z0-9_ *.'"`]{0,6}\s*[·ㆍ�
 const HANDLE_LINE_RE = /^@([A-Za-z0-9_]{1,15})$/;
 
 const countMatches = (s, re) => (s.match(re) || []).length;
-const hangulCount = (s) => countMatches(s, /[가-힣]/g);
-const letterCount = (s) => countMatches(s, /[가-힣A-Za-z]/g);
-const digitCount = (s) => countMatches(s, /\d/g);
+const letterCount = (s) => countMatches(s, /\p{L}/gu);
+const METRIC_RE = /^(?=[\s\S]*\d)(?:[\d.,%]+(?:[KMB만천万千])?|[A-Za-z]{1,2})(?:\s+(?:[\d.,%]+(?:[KMB만천万千])?|[A-Za-z]{1,2}))*$/i;
+const JAPANESE_CHAR = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+
+function cleanJapaneseSpacing(line) {
+  // Tesseract often inserts spaces between Japanese glyphs, but English words and handles must stay intact.
+  return line
+    .replace(/([\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー]) +(?=[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー。、！？])/gu, '$1')
+    .replace(/ +(?=[。、！？])/gu, '');
+}
 
 /** 줄 앞에 붙은 아이콘 찌꺼기(※, ®, 📌 등) 제거 */
 function stripLeadingNoise(line) {
@@ -47,7 +54,7 @@ function stripLeadingNoise(line) {
  * @returns {{kind: 'drop'|'meta'|'tabs'|'repost'|'reply'|'header'|'handle'|'text', value?: string}}
  */
 export function classifyLine(rawLine) {
-  const line = stripLeadingNoise(rawLine.replace(/ㆍ/g, '·').replace(/\s+/g, ' ').trim());
+  const line = cleanJapaneseSpacing(stripLeadingNoise(rawLine.replace(/ㆍ/g, '·').replace(/\s+/g, ' ').trim()));
   if (!line) return { kind: 'drop' };
   if (STATUS_BAR_RE.test(line)) return { kind: 'drop' };
 
@@ -56,18 +63,20 @@ export function classifyLine(rawLine) {
 
   if (REPOST_RE.test(line)) return { kind: 'repost' };
   const reply = line.match(REPLY_RE);
-  if (reply) return { kind: 'reply', value: reply[1] || reply[2] };
+  if (reply) return { kind: 'reply', value: reply[1] || reply[2] || reply[3] };
   if (META_RE.test(line)) return { kind: 'meta' };
-  if (TAB_WORDS.filter((w) => line.includes(w)).length >= 2) return { kind: 'tabs' };
+  const tokens = line.split(' ');
+  if (tokens.length >= 2 && tokens.every((w) => TAB_WORDS.includes(w) || /^[|/·]+$/.test(w)) && TAB_WORDS.includes(tokens[0])) return { kind: 'tabs' };
+  if (/^ポスト返信(?:ハイライト)?メディア(?:記事|いいね)*$/.test(line)) return { kind: 'tabs' };
   if (BUTTON_RE.test(line) || PINNED_RE.test(line)) return { kind: 'drop' };
 
   const header = line.match(TWEET_HEADER_RE);
   if (header) return { kind: 'header', value: header[1] };
 
   // 좋아요/RT/조회수 줄: 숫자는 있는데 한글이 거의 없다 ('12 3 Q 45 ul 1.2천')
-  if (hangulCount(line) < 2 && digitCount(line) >= 1) return { kind: 'drop' };
+  if (METRIC_RE.test(line)) return { kind: 'drop' };
   // 아이콘 찌꺼기만 남은 줄 ('@', 'oO', '(=)')
-  if (letterCount(line) < 2) return { kind: 'drop' };
+  if (letterCount(line) < 2 && !JAPANESE_CHAR.test(line)) return { kind: 'drop' };
 
   return { kind: 'text', value: line };
 }
@@ -81,8 +90,9 @@ export function joinWrappedLines(lines, maxLen) {
   const out = [];
   for (const line of lines) {
     const prev = out[out.length - 1];
-    if (prev !== undefined && prev.length >= maxLen * 0.8 && !/[.!?。…]$/.test(prev)) {
-      const glue = /[가-힣]$/.test(prev) && /^[가-힣]/.test(line) ? '' : ' ';
+    if (prev !== undefined && prev.length >= maxLen * 0.8 && !/[.!?。！？…]$/.test(prev)) {
+      const glue = (/^[가-힣]/.test(line) && /[가-힣]$/.test(prev)) ||
+        (JAPANESE_CHAR.test(prev.slice(-1)) && JAPANESE_CHAR.test(line[0] || '')) ? '' : ' ';
       out[out.length - 1] = prev + glue + line;
     } else {
       out.push(line);

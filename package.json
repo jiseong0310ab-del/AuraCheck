@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/jpn": "1.0.0",
     "@tesseract.js-data/kor": "^1.0.0",
     "hono": "^4.13.23",
     "tesseract.js": "^7.0.0",
