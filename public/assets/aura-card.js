@@ -53,6 +53,10 @@ function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight,
 const PALETTES = {"spotlight":["#ffce35","#201807","#f54d31"],"combat":["#ef5145","#171717","#fff4e5"],"ghost":["#172940","#e1edff","#8cace8"],"archive":["#dce9d4","#172b21","#427758"],"heart":["#f4a8c5","#44132e","#a6285c"],"glitch":["#b8ee40","#192416","#4740f5"],"mirror":["#e9d5ff","#32214b","#8054aa"]};
 
 const EDITIONS = {
+  crackcast: { paper:'#293748', ink:'#edf6f5', accent:'#afd6e0', x:294,y:114,w:748,h:996, composition: [[44, 390, 253, 60, 5], [48, 804, 245, 32, 7], [42, 142, 250], []] },
+  hotmic: { paper:'#d5ecf0', ink:'#18344a', accent:'#ba3633', x:48,y:367,w:984,h:614, composition: [[52, 124, 978, 87, 2], [59, 1051, 961, 36, 2], [52, 54, 963], []] },
+  evidenceheat: { paper:'#f2e3d4', ink:'#362029', accent:'#a42b32', x:38,y:210,w:1002,h:831, composition: [[62, 117, 947, 72, 2], [61, 1078, 952, 34, 3], [63, 54, 943], [[41, 1042, 997, 155]]] },
+  sunsetstall: { paper:'#f4d6be', ink:'#36263d', accent:'#b44662', x:0,y:115,w:1080,h:789, composition: [[61, 924, 943, 69, 2], [65, 1090, 947, 34, 2], [58, 56, 956], []] },
   reactionmask: { paper:'#fde0d0', ink:'#391f38', accent:'#a74069', x:159,y:165,w:765,h:812, composition: [[58, 1010, 960, 63, 2], [62, 1137, 952, 32, 2], [64, 68, 950], []] },
   rapidreply: { paper:'#edf4db', ink:'#193330', accent:'#498c63', x:0,y:361,w:1080,h:613, composition: [[76, 133, 955, 73, 2], [67, 1041, 961, 37, 2], [67, 51, 950], [[55, 975, 970, 201]]] },
   switchboard: { paper:'#2a1830', ink:'#ffedd6', accent:'#f6a77c', x:300,y:135,w:733,h:927, composition: [[66, 120, 221, 56, 5], [62, 1035, 939, 38, 2], [55, 59, 952], []] },

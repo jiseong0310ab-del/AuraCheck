@@ -586,6 +586,46 @@ export const specimens: Partial<Record<number, Specimen>> = {
       ja: { verdict: "リアクションを保存。会話の内容は未保存。", observation: "驚きも共感も完璧。翌日また同じことを聞く。", habitat: "「え、ほんと？」が連続再生される会話", reaction: "昨日説明したのがこの話だよ。", alias: "共感リアクション再生機" },
     },
   },
+  75: {
+    edition: 'sunsetstall',
+    composed: true,
+    masthead: 'MIDNIGHT FEELINGS FOR SALE',
+    notes: {
+      ko: { verdict: "노을은 방금 졌고, 감성은 진열대에 방금 들어왔다.", observation: "진짜로 감동하고 그 순간을 포장해서 타임라인에 진열한다.", habitat: "새벽 한 줄 옆 노을 사진 매대", reaction: "그 감성, 오늘만 파나요?", alias: "노을 소매점" },
+      en: { verdict: "The sun just set. The feelings are now on the shelf.", observation: "Genuinely feels it and then packages it for the timeline.", habitat: "The sunset photo display beside a midnight one-liner", reaction: "Is that feeling a limited release?", alias: "Retailer of Sunsets" },
+      ja: { verdict: "夕日が沈んだ。その感情はただいま入荷。", observation: "本気で感動して、その瞬間を包装してTLに並べる。", habitat: "深夜の一文の隣にある夕焼け売り場", reaction: "そのエモさは今日限定ですか？", alias: "夕焼け小売店" },
+    },
+  },
+  77: {
+    edition: 'evidenceheat',
+    composed: true,
+    masthead: 'ARGUMENT AT BOILING POINT',
+    notes: {
+      ko: { verdict: "전제 하나: 화가 났다. 근거는 이 전제에서 모두 파생됐다.", observation: "감정적으로 답하기 싫다고 말한 뒤 반박을 다섯 개 올린다.", habitat: "번호 매겨진 인용 속 마지막 문단", reaction: "요점은 화났다는 거 맞지?", alias: "감정 근거 제출인" },
+      en: { verdict: "Premise one: I’m mad. All evidence follows from premise one.", observation: "Says they won’t answer emotionally, then posts five rebuttals.", habitat: "The last numbered paragraph of the quote post", reaction: "So the main point is that you’re mad, right?", alias: "Submitter of Emotional Evidence" },
+      ja: { verdict: "前提一：腹が立った。根拠はすべてこの前提から派生。", observation: "感情的には返さないと言って反論を五つ並べる。", habitat: "番号付き引リツの最後の段落", reaction: "要するに怒ってるんだよね？", alias: "感情の根拠提出人" },
+    },
+  },
+  80: {
+    edition: 'hotmic',
+    composed: true,
+    masthead: 'THE MIC WAS LIVE',
+    notes: {
+      ko: { verdict: "전송 확인창이 뜨기도 전에 이미 솔직했다.", observation: "생각과 게시 사이 거리가 짧아서 친구들이 후속 공지를 써준다.", habitat: "“이거 지워야 하나” 직전의 게시물", reaction: "정정문은 이번에도 우리가 쓰면 돼?", alias: "전송 전 검토 생략 생방송" },
+      en: { verdict: "The confirmation dialog hadn’t loaded. They’d already been honest.", observation: "Posts straight from the thought and leaves the follow-up to friends.", habitat: "The moment before “should I delete this?”", reaction: "Are we writing the correction again?", alias: "Live Without a Review Button" },
+      ja: { verdict: "確認画面より先に本音が出た。", observation: "思いつきから投稿までが短く、後始末は友だちが担当。", habitat: "「これ消したほうがいいかな」の直前", reaction: "今回も訂正文は私たちが書くの？", alias: "送信前チェックなしの生配信" },
+    },
+  },
+  98: {
+    edition: 'crackcast',
+    composed: true,
+    masthead: 'LIVE CRACK REPORT',
+    notes: {
+      ko: { verdict: "댓글 하나로 금이 갔다. 균열 경과는 실시간 공개 중.", observation: "한 줄에 마음이 상하면 그 상태를 다시 여러 줄로 올린다.", habitat: "타임라인에 계속 올라오는 마음 상태 속보", reaction: "읽었어. 이제 잠깐 화면 내려놓자.", alias: "실시간 균열 중계자" },
+      en: { verdict: "One reply left a crack. Updates are live.", observation: "A one-line reply hurts, and the recovery gets multiple posts.", habitat: "The timeline’s ongoing condition updates", reaction: "I saw it. Can we put down the phone for a second?", alias: "Live Crack Broadcaster" },
+      ja: { verdict: "リプ一件でひび。経過はリアルタイム公開中。", observation: "一行で傷ついて、その状態をまた何行も投稿する。", habitat: "TLに続く気持ちの速報欄", reaction: "読んだよ。ちょっと画面置こう。", alias: "ひび割れ実況係" },
+    },
+  },
 };
 
 export const fieldLabels = {

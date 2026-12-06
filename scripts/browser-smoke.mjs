@@ -74,7 +74,7 @@ try {
     assert.equal(remade.filter(entry => entry.family === 'spotlight').length, 11);
     assert.equal(remade.filter(entry => entry.family === 'ghost').length, 15);
     assert.equal(remade.filter(entry => entry.family === 'archive').length, 12);
-    assert.equal(remade.filter(entry => entry.family === 'heart').length, 14);
+    assert.equal(remade.filter(entry => entry.family === 'heart').length, 18);
     for (const id of [3, 4, 7, 12, 21, 23]) {
       const homeArt = await page.locator('.sample-list a[href*="t=' + id + '&"] img').getAttribute('src');
       assert.equal(new URL(homeArt, origin).href, remade.find(entry => new URL(entry.href).searchParams.get('t') === String(id)).art);
@@ -84,6 +84,16 @@ try {
       const image = page.locator('.result__art');
       await page.waitForFunction(() => document.querySelector('.result__art').naturalWidth > 0);
       assert.equal(new URL(await image.getAttribute('src'), origin).href, art);
+      const composition = page.locator('.result--composed');
+      if (await composition.count()) {
+        const typography = await composition.evaluate(card => ({
+          cardColor: getComputedStyle(card).color,
+          titleColor: getComputedStyle(card.querySelector('h1')).color,
+          artworkFit: getComputedStyle(card.querySelector('.result__art')).objectFit,
+        }));
+        assert.equal(typography.titleColor, typography.cardColor, href + ': inherited headline color');
+        assert.equal(typography.artworkFit, 'contain', href + ': cropped illustration');
+      }
       assert.equal(new URL(await page.locator('[data-share-card]').getAttribute('data-card-art'), origin).href, art);
       for (const width of [320, 390, 1024]) {
         await page.setViewportSize({ width, height: 844 });

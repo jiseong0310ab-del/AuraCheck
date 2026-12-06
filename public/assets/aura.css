@@ -599,3 +599,42 @@ body{background-image:radial-gradient(#24211d12 .65px,transparent .65px);backgro
 }
 .result[data-edition="reactionmask"] .result__media { width: 70%; margin: 0 auto; border-radius: 48% 48% 10% 10%; }
 .result[data-edition="reactionmask"] h1 { text-align: right; font-style: italic; }
+
+.result[data-edition="sunsetstall"] .case-verdict { border-color: #b44662; }
+
+.result[data-edition="evidenceheat"] .case-verdict { border-color: #a42b32; }
+
+.result[data-edition="hotmic"] .case-verdict { border-color: #ba3633; }
+
+.result[data-edition="crackcast"] .case-verdict { border-color: #afd6e0; }
+
+.result[data-edition="sunsetstall"].result--composed {
+  grid-template-areas: 'artwork' 'mast' 'name' 'tags' 'verdict' 'foot';
+  background: #f4d6be; color: #36263d;
+}
+.result[data-edition="sunsetstall"] h1 { letter-spacing: -.06em; font-weight: 650; }
+.result[data-edition="sunsetstall"]  .case-verdict { border-top: 7px double #b44662; }
+.result[data-edition="sunsetstall"]  .roast { background: #f8ebdc; margin: 0 13px 13px; }
+
+.result[data-edition="evidenceheat"].result--composed {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'mast mast' 'name name' 'artwork verdict' 'artwork tags' 'foot foot';
+  background: #f2e3d4; color: #362029;
+}
+.result[data-edition="evidenceheat"] .result__media { align-self: center; }
+.result[data-edition="evidenceheat"]  .roast { background: #fff5e8; margin: 5px 8px; border-top: 5px solid #a42b32; }
+
+.result[data-edition="hotmic"].result--composed {
+  grid-template-areas: 'mast' 'name' 'artwork' 'verdict' 'tags' 'foot';
+  background: #d5ecf0; color: #18344a;
+}
+.result[data-edition="hotmic"] h1 { text-transform: uppercase; line-height: .97; font-weight: 950; }
+.result[data-edition="hotmic"]  .case-verdict { color: #881d1d; }
+.result[data-edition="hotmic"]  .result__media { border-top: 6px solid #ba3633; border-bottom: 2px solid #ba3633; }
+
+.result[data-edition="crackcast"].result--composed {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 2.75fr); grid-template-areas: 'mast mast' 'name artwork' 'verdict artwork' 'tags tags' 'foot foot';
+  background: #293748; color: #edf6f5;
+}
+.result[data-edition="crackcast"] h1 { font: 630 clamp(1.1rem,4.9vw,2.2rem)/1.18 Georgia,'Yu Mincho',serif; }
+.result[data-edition="crackcast"]  .result__media { align-self: center; border-left: 1px solid #afd6e0; }
+.result[data-edition="crackcast"]  .roast { font-size: clamp(.8rem,2.6vw,1.1rem); }
