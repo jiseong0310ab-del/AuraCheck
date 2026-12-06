@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ZINE_FAMILIES, zineFamily } from '../src/views/zine';
 import { existsSync, readFileSync } from 'node:fs';
 import { specimens } from '../src/data/specimens';
-import { cardScriptUrl, typeArtUrls } from '../src/ui-assets';
+import { cardScriptUrl, typeArtSizes, typeArtUrls, typeThumbUrls } from '../src/ui-assets';
 describe('zine art direction',()=>{
   it('assigns all 100 types exactly once and every family has art',()=>{
     const ids=Object.values(ZINE_FAMILIES).flat().sort((a,b)=>a-b);
@@ -57,8 +57,11 @@ it('ships the bureau cover and uses the new artwork in featured specimens', () =
     const html = readFileSync(path, 'utf8');
     expect(html).toContain('href="#entry-title"');
     expect(html).toContain('internet-subject.svg');
+    // Lists use small content-hashed thumbnails of the same artwork (originals stay for result pages and PNG cards).
     for (const id of [3, 4, 7, 12, 21]) {
-      expect(html.split(typeArtUrls[id])).toHaveLength(3);
+      expect(html.split(typeThumbUrls[id].medium)).toHaveLength(2);
+      expect(html.split(typeThumbUrls[id].small)).toHaveLength(2);
+      expect(html).not.toContain(typeArtUrls[id]);
     }
   }
 });
@@ -115,3 +118,21 @@ it('publishes independent, content-versioned specimen art and the versioned PNG 
 it('covers every identity-glitch specimen with individual art and field notes',()=>{for(const id of ZINE_FAMILIES.glitch){expect(specimens[id]?.format).toBe('svg');expect(specimens[id]?.composed).toBe(true);}});
 
 it('publishes all 100 independently composed specimens, including the seventeen self-analysis records',()=>{expect(Object.keys(specimens).map(Number).sort((a,b)=>a-b)).toEqual(Array.from({length:100},(_,i)=>i+1));for(const id of ZINE_FAMILIES.mirror){expect(specimens[id]?.format).toBe('svg');expect(specimens[id]?.composed).toBe(true);}});
+
+it('ships small, content-hashed thumbnails for every raster specimen and records real art sizes', () => {
+  const assetHash = path => createHash('sha256').update(readFileSync('public' + path)).digest('hex').slice(0, 16);
+  for (let id = 1; id <= 100; id++) {
+    const original = typeArtUrls[id].split('?v=')[0];
+    const [w, h] = typeArtSizes[id];
+    expect(w).toBeGreaterThan(100);
+    expect(h).toBeGreaterThan(100);
+    for (const url of [typeThumbUrls[id].small, typeThumbUrls[id].medium]) {
+      const [path, version] = url.split('?v=');
+      expect(version).toBe(assetHash(path));
+      if (original.endsWith('.webp')) {
+        expect(path).toMatch(new RegExp('^/assets/zine/thumbs/' + id + '-(240|480)\\.webp$'));
+        expect(readFileSync('public' + path).length).toBeLessThan(readFileSync('public' + original).length / 3);
+      } else expect(path).toBe(original);
+    }
+  }
+});
