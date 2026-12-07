@@ -918,3 +918,26 @@ html[lang="ko"] .product-hero h1 { line-height: 1.16; word-break: keep-all; }
 .related-auras div { border-top: 1px solid var(--line); padding-top: .4rem; }
 .related-auras span { display: block; color: var(--muted); font-size: .77rem; }
 .related-auras a { display: flex; align-items: center; min-height: 44px; font-weight: 800; text-decoration: underline; }
+
+/* CJK headlines use the glyph forms and line breaking rules of the page language. */
+:lang(zh-CN) { --han-font: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+:lang(zh-TW) { --han-font: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; }
+html:lang(zh) body { font-family: var(--han-font); }
+html:lang(zh) :is(.hero h1, .result h1, .contact-panel h2) {
+  font-family: var(--han-font);
+  letter-spacing: -.025em;
+  word-break: normal;
+  line-break: strict;
+  line-height: 1.16;
+}
+html:lang(zh) .btn { letter-spacing: 0; overflow-wrap: anywhere; }
+.languages a { min-width: 34px; white-space: nowrap; }
+@media (max-width: 430px) {
+  .site-header .logo { font-size: clamp(1.12rem, 5vw, 1.45rem); }
+  .languages { gap: 0; }
+  .languages a { padding-inline: 4px; font-size: clamp(.64rem, 2.7vw, .73rem); }
+}
+@media (max-width: 350px) {
+  .site-header { gap: 4px; }
+  .languages a { min-width: 30px; padding-inline: 3px; }
+}

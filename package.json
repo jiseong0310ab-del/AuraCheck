@@ -21,6 +21,8 @@
     "bench": "npx --yes tsx@4 bench/run.ts"
   },
   "dependencies": {
+    "@tesseract.js-data/chi_sim": "^1.0.0",
+    "@tesseract.js-data/chi_tra": "^1.0.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "@tesseract.js-data/jpn": "1.0.0",
     "@tesseract.js-data/kor": "^1.0.0",

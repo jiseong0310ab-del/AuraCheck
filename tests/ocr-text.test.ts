@@ -136,3 +136,35 @@ it('pauses automatic submission when the screenshot contains competing or unassi
 it.each(['24 Views', '좋아요 123', '2.1万件の表示', '2025年12月6日', '오후 10:42 · 2025. 12. 6.'])('excludes interface stats or dates (%s)', line => {
   expect(classifyLine(line).kind).toBe('drop');
 });
+
+describe('Chinese screenshot chrome and author boundaries', () => {
+  it.each([
+    ['302 正在关注 371 粉丝', 'meta'],
+    ['302 追蹤中 371 跟隨者', 'meta'],
+    ['帖子 回复 精选 媒体', 'tabs'],
+    ['貼文 回覆 媒體', 'tabs'],
+    ['47 次瀏覽', 'drop'],
+    ['24 次浏览', 'drop'],
+    ['点赞 24', 'drop'],
+    ['某人已轉貼', 'repost'],
+    ['正在回复 @other', 'reply'],
+    ['Profile @aurasample ， 2h', 'header'],
+    ['Profile @aurasample + 1d', 'header'],
+    ['Profile @another « 2 小时', 'header'],
+    ['Profile other。·。 3h', 'uncertainHeader'],
+    ['@friend, 24 cases so far', 'text'],
+  ])('%s is %s', (line, kind) => expect(classifyLine(line).kind).toBe(kind));
+
+  it('preserves a leading quotation mark for the analysis engine', () => {
+    expect(classifyLine('「我推的新作」很有意思。').value).toBe('「我推的新作」很有意思。');
+  });
+
+  it('keeps local writing and puts a damaged author in review', () => {
+    const page = ['@aura', '喜歡做遊戲', '302 追蹤中', '貼文 回覆 媒體', '作者 @aura · 2小時',
+      '今天把第一關重做了。', '另一人 (other · 3小時', '這句話不是同一個人發的。'].join('\n');
+    const result = parseOcrPages([page]);
+    expect(result.bio).toBe('喜歡做遊戲');
+    expect(result.tweets).toContain('今天把第一關重做了。');
+    expect(result.review).toBe(true);
+  });
+});

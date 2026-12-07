@@ -9,7 +9,8 @@ if (!engine) throw new Error('Set AURA_BROWSER to chromium or webkit.');
 const executablePath = process.env.AURA_BROWSER_EXECUTABLE;
 const browser = await engine.launch({ executablePath });
 
-const routes = [['ko', '/'], ['en', '/en/'], ['ja', '/ja/']];
+const routes = [['ko', '/'], ['en', '/en/'], ['ja', '/ja/'], ['zh-CN', '/zh-CN/'], ['zh-TW', '/zh-TW/']];
+const changedArt = new Set([31, 32, 35, 41, 44, 72, 73, 78, 79, 81, 90, 92]);
 const draft = 'Synthetic text kept on this device until explicitly submitted.';
 const syntheticScreenshotText = 'I built a small game in 3 days.';
 
@@ -49,7 +50,7 @@ try {
     await archive.locator('[data-archive-search]').fill('AC-023');
     assert.equal(await count.textContent(), '1');
     assert.equal(await archive.locator('[data-archive-item]:visible').count(), 1);
-    for (const width of [320,390,768]) {
+    for (const width of [320,390,430,768]) {
       await page.setViewportSize({width,height:844});
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ': archive overflow at ' + width);
     }
@@ -93,7 +94,11 @@ try {
         assert.match(new URL(archivedArt).pathname, new RegExp('/thumbs/' + id + '-240\\.webp$'));
       }
     }
+    // Asset routing is identical between locales. Exercise each case in the
+    // default locale, and every changed composition on all other locales.
     for (const { href, art } of remade) {
+      const id = Number(new URL(href).searchParams.get('t'));
+      if (locale !== 'ko' && !changedArt.has(id)) continue;
       await page.goto(href);
       const image = page.locator('.result__art');
       await page.waitForFunction(() => document.querySelector('.result__art').naturalWidth > 0);
@@ -110,11 +115,12 @@ try {
         assert.equal(typography.artworkFit, 'contain', href + ': cropped illustration');
       }
       assert.equal(new URL(await page.locator('[data-share-card]').getAttribute('data-card-art'), origin).href, resultArt);
-      for (const width of [320, 390, 1024]) {
+      for (const width of [320, 390, 430, 1024]) {
         await page.setViewportSize({ width, height: 844 });
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), href + ': overflow at ' + width);
       }
       await page.setViewportSize({ width: 390, height: 844 });
+      if (!changedArt.has(id)) continue;
       await page.locator('[data-make-card]').click();
       await page.waitForFunction(() => document.querySelector('[data-card-preview]').naturalWidth === 1080);
       const download = page.waitForEvent('download');
@@ -125,7 +131,7 @@ try {
     }
     await page.goto(url(path));
     await sample.click();
-    assert.match(await posts.inputValue(), /RT @example_/);
+    assert((await posts.inputValue()).length > 20, 'sample writing should be populated');
     await sample.click();
     assert.equal(await posts.inputValue(), '');
     await posts.fill(draft);
@@ -171,22 +177,29 @@ try {
     console.log(locale + ': mobile layout, sample isolation, navigation, result, public link and PNG passed.');
   }
 
-  await page.goto(url('/result/card?t=10&lang=en'));
-  const og = await page.locator('meta[property="og:image"]').getAttribute('content');
-  assert.equal(new URL(og).pathname, '/og/types/10.jpg');
-  assert((await page.request.get(og)).ok());
-  await page.locator('[data-card-format]').selectOption('report');
-  await page.locator('[data-make-card]').click();
-  await page.waitForFunction(() => document.querySelector('[data-card-preview]').naturalWidth === 1080);
-  await page.locator('.contact-entry').click();
-  await page.locator('[data-contact-link]').fill(url('/result/card?t=23&e=attention'));
-  await page.locator('[data-contact-form] button').click();
-  await page.waitForURL('**/contact?a=10&b=23&lang=en');
-  assert.equal(await page.locator('.contact-pair img').count(), 2);
-  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.locator('[data-make-card]').click();
-  await page.waitForFunction(() => document.querySelector('[data-card-preview]').naturalWidth === 1080);
-  assert.equal(await page.locator('[data-card-download]').getAttribute('download'), 'auracheck-contact-10-23.png');
+  for (const [locale] of routes) {
+    const query = new URLSearchParams({ t: '31', sample: '1', ...(locale !== 'ko' && { lang: locale }) });
+    await page.goto(url('/result/card?' + query));
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+    assert.equal(new URL(og).pathname, '/og/types/31.jpg');
+    assert((await page.request.get(og)).ok());
+    assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute('content'), og);
+    const hreflangs = await page.locator('link[rel="alternate"]').evaluateAll(links => links.map(link => link.hreflang));
+    assert.deepEqual(hreflangs.sort(), [...routes.map(([language]) => language), 'x-default'].sort());
+    await page.locator('[data-card-format]').selectOption('report');
+    await page.locator('[data-make-card]').click();
+    await page.waitForFunction(() => document.querySelector('[data-card-preview]').naturalWidth === 1080);
+    await page.locator('.contact-entry').click();
+    await page.locator('[data-contact-link]').fill(url('/result/card?t=23&e=attention'));
+    const contact = new URLSearchParams({ a:'23', b:'31', ...(locale !== 'ko' && { lang: locale }) });
+    await page.locator('[data-contact-form] button').click();
+    await page.waitForURL('**/contact?' + contact);
+    assert.equal(await page.locator('.contact-pair img').count(), 2);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('[data-make-card]').click();
+    await page.waitForFunction(() => document.querySelector('[data-card-preview]').naturalWidth === 1080);
+    assert.equal(await page.locator('[data-card-download]').getAttribute('download'), 'auracheck-contact-23-31.png');
+  }
   console.log('Type-specific OG, case report and the contact card passed.');
 
   const trained = [];

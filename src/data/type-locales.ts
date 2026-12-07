@@ -1,5 +1,7 @@
 /** Hand-localized AuraCheck display copy, indexed by stable result IDs. */
-export type AuraLocale = 'ko' | 'en' | 'ja';
+import type { Locale } from '../lib/locale';
+import { chineseCase } from './chinese-cases';
+export type AuraLocale = Locale;
 import { specimens } from './specimens';
 
 type AuraCopy = { id: number; name: string; roast: string; strength: string; weakness: string };
@@ -51,9 +53,9 @@ const translations: Readonly<Partial<Record<number, Translation>>> = {
   43: [["Everything Is a Sign","A coffee isn't enough. It has to be a metaphor for your life.","You see poetry in ordinary moments.","If everything's special, nothing stands out."],["全部に意味がある人","コーヒー一杯で終われない。人生の話までセット。","日常の小さな特別を見つける。","全部が特別だと、何も特別じゃない。"]],
   44: [["The So-What Account","The timeline is crying and you're asking what the point was.","You stay steady under pressure.","People stop sharing their excitement with you."],["「で？」担当","タイムラインが泣いてる横で「で、何が言いたいの？」。","感情に流されにくい。","ワクワクする話を持ち込まれなくなる。"]],
   45: [["Secondhand Feelings","You've cried for three strangers today. Checked in on yourself yet?","People feel safe opening up.","You take on more feelings than you can hold."],["もらい泣きの常連","今日も知らない人の話で三回泣いた。自分の気持ちは見た？","人が本音を話しやすい。","他人の気持ちを抱えて自分が先に疲れる。"]],
-  46: [["Permanent Spectator","You know every player in the drama but never set foot on the field.","You stay out of pointless fights.","Staying out of everything looks like not caring."],["永久観客席","登場人物は全員把握。でもフィールドには一歩も出ない。","ネットの争いに流されない。","関わらなさすぎて無関心に見える。"]],
+  46: [["Read-Only Lurker","You know every player in the drama but never set foot on the field.","You stay out of pointless fights.","Staying out of everything looks like not caring."],["引リツまで追うROM専","登場人物は全員把握。でもフィールドには一歩も出ない。","ネットの争いに流されない。","関わらなさすぎて無関心に見える。"]],
   47: [["Quietly Above It All","When you say “people these days,” you somehow don't count as people.","Your standards are clear.","Everyone sees your ranking system."],["さりげない選民意識","「最近の人は」で始まる話に自分だけ含まれてない。","好みと基準がはっきりしている。","頭の中のランク分けが見える。"]],
-  48: [["Radar Set Too High","A neutral sentence went by and your radar found a personal attack.","You spot unfairness fast.","False alarms bury real ones."],["反応レーダー感度MAX","何気ない一言からも、自分への攻撃を拾ってくる。","不公平に気づくのが速い。","誤報が本当の問題を埋めてしまう。"]],
+  48: [["Radar Set Too High","A neutral sentence went by and your radar found a personal attack.","You spot unfairness fast.","False alarms bury real ones."],["空リプ検知班","何気ない一言からも、自分への攻撃を拾ってくる。","不公平に気づくのが速い。","誤報が本当の問題を埋めてしまう。"]],
   49: [["Wrong With Confidence","You didn't consider being wrong. That's not the same as being right.","You act decisively.","Certainty makes mistakes harder to fix."],["自信は満点、根拠は別","間違う想定をしてないだけ。正しいって意味じゃない。","迷わず決断できる。","間違ったときも自信満々で修正が遅い。"]],
   50: [["Just My Opinion, Maybe","You end every sentence with “I guess.” It's your opinion. Who are you asking?","You listen and reconsider.","Other people end up deciding for you."],["たぶんそう思います係","文末が全部「かも」。あなたの意見なのに誰の許可待ち？","相手の話を聞いて考え直せる。","自分で決める番を他人に渡しがち。"]],
   51: [["Advice-Wrapped Flex","“Hope this helps” starts your three-part success story.","You've got useful experience.","The advice gets buried under the victory lap."],["助言の包装紙で自慢","「参考までに」で成功談が三部作になる。","役立つ経験がある。","助言が自慢に埋もれる。"]],
@@ -67,31 +69,31 @@ const translations: Readonly<Partial<Record<number, Translation>>> = {
   59: [["Flop Story Regular","You tell failure stories in so much detail nobody gasps anymore.","You make mistakes relatable.","People always expect the crash."],["失敗談のレギュラー","失敗を細かく語りすぎて、もう誰も驚かない。","失敗すら話にできる。","次も失敗する役だと思われる。"]],
   60: [["Highlights Only","Your timeline is an awards ceremony with the human moments cut.","You have real results.","Admiration doesn't always become affection."],["成功だけダイジェスト","タイムラインは表彰式。素の場面は全カット。","見せられる成果がある。","すごいとは思われても親しみは湧かない。"]],
   61: [["Public Relationship Diary","One scroll shows who you're close to and who fell out with you.","You take relationships seriously.","Your private life became spectator content."],["人間関係が公開日記","誰と仲がよくて誰と揉めたか、一スクロールでわかる。","人付き合いに真剣。","私生活が観戦コンテンツになる。"]],
-  62: [["Social Life on Lockdown","It's impossible to tell whether you have friends. Security is tight.","You keep private things private.","Nobody knows how to get closer."],["交友関係は厳重ロック","友達がいるかすらわからない。機密レベルが高い。","私生活を守れる。","近づくきっかけを渡さない。"]],
+  62: [["Locked-Account Energy","It's impossible to tell whether you have friends. Security is tight.","You keep private things private.","Nobody knows how to get closer."],["交友関係は厳重ロック","友達がいるかすらわからない。機密レベルが高い。","私生活を守れる。","近づくきっかけを渡さない。"]],
   63: [["Solo, With an Audience","Solo dinner, movie, drink. Sure the audience isn't part of the plan?","You can have fun alone.","Announcing independence undercuts it."],["観客つきソロ活","ひとり飯、ひとり映画、ひとり飲み。観客も計画のうち？","一人でも楽しめる。","一人で平気と連呼すると逆効果。"]],
   64: [["Strategic Name-Dropper","That name did not fall into your sentence by accident.","You connect people well.","Contacts don't prove competence."],["さりげない人脈アピール","今の名前、偶然その会話に落ちてきたわけじゃないよね。","人をつなぐのがうまい。","人脈は実力の証明にならない。"]],
-  65: [["Please Interact","“Let's connect” is on every surface. The pixels look desperate.","You're welcoming and proactive.","Pushing for replies can push people away."],["交流してください担当","「絡んでください」が画面中にある。画素から必死さが出てる。","自分から近づける。","押しすぎて相手が引く。"]],
+  65: [["Please Interact","“Let's connect” is on every surface. The pixels look desperate.","You're welcoming and proactive.","Pushing for replies can push people away."],["相互募集中の常連","「絡んでください」が画面中にある。画素から必死さが出てる。","自分から近づける。","押しすぎて相手が引く。"]],
   66: [["Interaction Avoidance Expert","Mentions? Didn't see them. DMs? Definitely didn't see them.","You protect your pace.","Good people bounce off the wall too."],["交流回避の達人","メンション？見てない。DM？もちろん見てない。","自分のペースを守る。","いい人まで壁にはじかれる。"]],
   67: [["No Reply Is a Brand","You're not slow. You've made not responding a personality.","You protect your time.","People eventually stop trying."],["返信しないのが持ち味","遅いんじゃない。返さないことを個性にしてる。","通知に時間を奪われない。","相手が連絡を諦める。"]],
   68: [["Human Help Desk","Every reply in sixty seconds. Does X pay you for support?","Your energy makes chats lively.","Others can feel pressured to reply as fast."],["人間サポート窓口","全部に一分以内で返事。Xから時給出てる？","反応がよく話が弾む。","即レスすぎて相手にも圧をかける。"]],
   69: [["Performative Interest","The “Wait, seriously?!” was flawless. What were they talking about again?","You make conversations easy.","People eventually hear the canned reaction."],["興味あるふりが上手","「えっ、マジ？」の演技は完璧。で、何の話だった？","相手を気分よく話させる。","自動返信っぽさはいつかバレる。"]],
   70: [["The Unbothered Announcement","You wrote a whole post about how little you care.","You keep your cool.","People are starting to return the favor."],["興味ありません宣言","興味ないことを伝えるために一投稿使ってる。","冷静な印象を作れる。","みんなもあなたに興味をなくす。"]],
   71: [["World Builder","Your inside jokes need a glossary and a visitor's map.","You have an original voice.","Your huge world has one resident."],["自分の世界を建築中","身内ネタに用語集と観光マップが要る。","独自の色を出せる。","世界は広いのに住人は自分だけ。"]],
-  72: [["Guest in Everyone's World","Someone else's memes, stage and universe. Where's yours?","You absorb what works around you.","Without their setup, your voice disappears."],["他人の世界の居候","ネタも舞台も世界観も借りもの。自前はどこ？","周りのいいところを吸収する。","舞台がなくなると自分の声も消える。"]],
+  72: [["Fandom Full-Timer","Someone else's memes, stage and universe. Where's yours?","You absorb what works around you.","Without their setup, your voice disappears."],["推しの界隈に常駐","ネタも舞台も世界観も借りもの。自前はどこ？","周りのいいところを吸収する。","舞台がなくなると自分の声も消える。"]],
   73: [["Philosophy, With Likes","You asked what existence means, then checked the likes.","You ask big questions.","Big words hide thin thoughts."],["哲学、いいね待ち","存在の意味を問うた直後に、いいね数を見てる。","大きな問いを立てる。","難しい言葉で浅い考えを隠す。"]],
   74: [["Utility First, Always","A moving post goes by and you ask for action items.","You get straight to what works.","You miss fun that has no practical use."],["実用性しか勝たん","感動する話が流れてきても、まず「で、結論は？」。","役立つところへすぐ行ける。","何にも役立たない楽しさを逃す。"]],
   75: [["Mood for Sale","Midnight caption, sunset photo, perfect melancholy. The mood has a price tag.","You know how to set a scene.","People doubt a feeling that looks packaged."],["エモさを店頭販売","深夜、夕焼け、意味深な一行。エモさに値札がついてる。","雰囲気を作るのがうまい。","商品っぽいと本気か疑われる。"]],
   76: [["Weaponized Logic","You brought airtight logic to a chat that needed a little kindness.","You support what you say.","Nobody wants to debate every passing thought."],["理性を武器にする人","共感がほしい場に、完璧な論破を持ち込む。","言葉に根拠を添えられる。","雑談まで討論になる。"]],
   77: [["Anger in a Lab Coat","Nice numbered list. It's still a list of reasons you're mad.","You stand up for your beliefs.","Anger shows through the formatting."],["白衣を着た怒り","箇条書きは論理的。でも並んでるのは怒ってる理由。","信念を守れる。","体裁を整えても怒りが透ける。"]],
   78: [["Feelings on Schedule","You get emotional at exactly the most effective moment. Neat timing.","You know what moves people.","Even honesty starts to look staged."],["感情の出番は計算済み","一番効く瞬間に感極まる。タイミングがきれいすぎる。","人の心を動かせる。","作戦が見えたら本音まで疑われる。"]],
-  79: [["Strategic Honesty","“Honestly” wasn't improvised. It was in the brief.","You know how to earn trust.","Planned candor can undermine it."],["台本つきの本音","「正直に言うと」はアドリブじゃない。企画書にある。","信頼される話し方を知ってる。","本音が作戦に見えると信用を削る。"]],
+  79: [["Scheduled Candor","“Honestly” wasn't improvised. It was in the brief.","You know how to earn trust.","Planned candor can undermine it."],["予約投稿の本音","「正直に言うと」はアドリブじゃない。企画書にある。","信頼される話し方を知ってる。","本音が作戦に見えると信用を削る。"]],
   80: [["Unfiltered Honesty","You said exactly what came to mind. Everybody else is doing cleanup.","You don't put on a front.","Bluntness can land as cruelty."],["フィルターなしの本音","思ったことを全部言った。片付けるのは周り。","裏表がない。","まっすぐなつもりでも刺さりすぎる。"]],
   81: [["Blissfully Unaware Beginner","Confidence got there early. The knowledge is still on its way.","You're not afraid to start.","You find the pitfalls the hard way."],["知らないことを知らない新人","自信は先に到着。知識はまだ移動中。","怖がらず始められる。","知らなかった落とし穴に自分で落ちる。"]],
   82: [["Aware of the Gap","You know what you don't know. Is the learning part coming soon?","You're honest about your limits.","Naming the gap isn't closing it."],["わからないことはわかる人","何がわからないかはわかってる。学ぶのはいつ？","限界を認められる。","穴を見つけても埋めない。"]],
   83: [["Expert Until Follow-Up","You weigh in on every topic. One follow-up usually exposes the bluff.","You're curious about lots of things.","Depth doesn't keep up with coverage."],["一問先でバレる専門家","どんな話題にも一言。追加質問一つでだいたいバレる。","興味の幅が広い。","深掘りされると知ったかぶりが見える。"]],
   84: [["Search Bar's Worst Enemy","“What is this?” Five times today. The search box misses you.","You're not afraid to ask questions.","You spend other people's time first."],["検索窓を使わない人","今日だけで「これ何？」が五回。検索窓が泣いてる。","質問を恥ずかしがらない。","調べれば済むことに他人の時間を使う。"]],
   85: [["Learning Trophy Cabinet","Your feed has every book, course and certificate. Seen them in action?","You keep learning.","Collecting skills isn't using them."],["学びのトロフィー棚","本、講座、資格は全部展示。使ったところはまだ見てない。","学び続ける意欲がある。","集めることが目的になる。"]],
-  86: [["Secret Student","You study like you have a big reveal planned. You haven't picked the date.","You build substance before showing off.","Nobody can recommend skills they don't know you have."],["こっそり勉強中","一大発表のつもりで勉強してる。発表日は未定。","アピールより中身を積み上げる。","知られてない実力では推薦されない。"]],
+  86: [["Quietly Studying","You study like you have a big reveal planned. You haven't picked the date.","You build substance before showing off.","Nobody can recommend skills they don't know you have."],["勉強は黙って壁打ち","一大発表のつもりで勉強してる。発表日は未定。","アピールより中身を積み上げる。","知られてない実力では推薦されない。"]],
   87: [["One Percent Louder","“One percent better today.” The update has grown faster than the output.","You bring motivating energy.","Counting progress can replace doing the work."],["今日も1%成長アピール","「今日も1%成長」。成果より報告のほうが伸びてる。","やる気を生む力がある。","成長するより成長を投稿しがち。"]],
   88: [["Paused in Place","The feed looks exactly like it did three years ago. Did time forget you?","You stay consistent.","Consistency is starting to look like stagnation."],["一時停止が長い人","三年前と投稿が同じ。時間に置いていかれた？","一貫している。","ブレないことが停滞に見える。"]],
   89: [["Comfort-Zone Resident","“It's comfortable this way” is starting to sound like a locked door.","You handle risk carefully.","Standing still has risks too."],["いつメン圏の住人","「いつも通りでいい」が口癖。界隈が変わっても自分だけ同じ席。","リスクを慎重に扱える。","動かないことにもリスクがある。"]],
@@ -108,10 +110,19 @@ const translations: Readonly<Partial<Record<number, Translation>>> = {
   100: [["Master Plan for Everything","Even your throwaway post has a strategy deck.","You turn plans into results.","Life doesn't always follow the slides."],["全部に企画書がある人","何気ない投稿にも企画書がついてる。","計画を成果につなげられる。","人生はスライドどおりに進まない。"]],
 };
 
+// Public names can evolve independently of the stable catalog IDs and legacy API labels.
+const koreaNames: Partial<Record<number, string>> = {
+  12: '좋아요 충전식 계정', 16: '입장문 업데이트 중', 23: '리플창 상주 계정',
+  35: '알고리즘에 묻힌 천재', 42: '실트 불참 선언러', 48: '나 얘기인가 레이더',
+  65: '트친 모집 상시 접수', 70: '관심 없다고 공지함', 72: '최애 세계관 거주자',
+  79: '기획서에 적힌 솔직함', 86: '비공개 스터디 계정',
+};
+
 /** Preserve the original ID and additional properties such as emoji. */
 export function localizeType<T extends AuraCopy>(type: T, locale: AuraLocale): T {
+  if (locale === 'zh-CN' || locale === 'zh-TW') return { ...type, ...chineseCase(type.id, locale) };
   const verdict = specimens[type.id]?.notes[locale].verdict;
-  if (locale === 'ko') return verdict ? { ...type, roast: verdict } : type;
+  if (locale === 'ko') return { ...type, name: koreaNames[type.id] ?? type.name, roast: verdict ?? type.roast };
   const fields = translations[type.id]?.[locale === 'en' ? 0 : 1];
   if (!fields) return type;
   const [name, roast, strength, weakness] = fields;

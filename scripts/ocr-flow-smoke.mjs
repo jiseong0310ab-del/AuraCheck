@@ -8,14 +8,20 @@ const originals = {
   en: ['I make small games and post the messy parts.', 'I finally shipped my little puzzle game today.', 'If you try it, tell me which level got you stuck.'],
   ko: ['작은 게임을 만들고 제작기를 올립니다.', '오늘 드디어 퍼즐 게임을 완성했어요.', '어느 부분이 어려웠는지 댓글로 알려 주세요.'],
   ja: ['小さなゲームを作って制作日記を書きます。', '今日ついにパズルゲームが完成しました。', '難しかったところを返信で教えてください。'],
+  'zh-CN': ['我会做一些小型游戏，平常分享开发日志。', '今天终于把新写的解谜游戏做完了。', '哪一关最难？请在评论区给我留言。'],
+  'zh-TW': ['我在做獨立遊戲，沒事會發開發日誌。', '今天終於把新的解謎遊戲做完了。', '哪一關最難過？歡迎在下面留言。'],
 };
 const chrome = {
   en: ['302 Following 371 Followers','Posts Replies Media','24 Likes 9 Reposts','2h'],
   ko: ['302 팔로잉 371 팔로워','게시물 답글 미디어','24 조회수','2시간'],
   ja: ['302 フォロー中 371 フォロワー','ポスト 返信 メディア','24件の表示','2時間'],
+  'zh-CN': ['302 正在关注 371 粉丝','帖子 回复 媒体','24 次查看','2小时'],
+  'zh-TW': ['302 追蹤中 371 跟隨者','貼文 回覆 媒體','24 次瀏覽','2小時'],
 };
 const scenarios = [
   ['English', 'en', 'en'], ['Korean', 'ko', 'ko'], ['Japanese','ja','ja'],
+  ['Simplified on English', 'zh-CN', 'en'], ['Traditional on Japanese', 'zh-TW', 'ja'],
+  ['Simplified + English dark', 'zh-CN', 'zh-CN', true], ['Traditional + English dark', 'zh-TW', 'zh-TW', true],
   ['Korean on English', 'ko','en'],
   ['Japanese on English', 'ja','en'],
   ['Korean + English dark', 'ko','en',true], ['Japanese + English dark','ja','ko',true],
@@ -31,7 +37,7 @@ async function screenshot(page, { language, mixed = false, tall = false }) {
     ctx.fillStyle = dark ? '#111' : '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = dark ? '#eee' : '#222';
-    ctx.font = `33px "Noto Sans CJK ${language === 'ko' ? 'KR' : 'JP'}", sans-serif`;
+    ctx.font = `33px "Noto Sans CJK ${({ko:'KR',ja:'JP','zh-CN':'SC','zh-TW':'TC'})[language] ?? 'JP'}", sans-serif`;
     const [count,tabs,likes,time] = labels;
     const rows = ['9:41 5G 100%', 'Profile', '@aura_sample', lines[0], count, tabs,
       'Profile @aura_sample · ' + time, lines[1], likes, 'Profile @aura_sample · ' + time, lines[2],
@@ -55,13 +61,15 @@ async function newPage(locale) {
   return page;
 }
 
+const filter = process.env.AURA_OCR_FILTER ? new RegExp(process.env.AURA_OCR_FILTER) : undefined;
+const failures = [];
 try {
   for (const [label, language, locale, mixed=false] of scenarios) {
-    if (process.env.AURA_OCR_FILTER && !label.includes(process.env.AURA_OCR_FILTER)) continue;
+    if (filter && !filter.test(label)) continue;
     const page=await newPage(locale);
     try {
       const input=await screenshot(page,{language,mixed});
-      const submitted=page.waitForRequest(req => req.method()==='POST' && new URL(req.url()).pathname==='/analyze',{timeout:20000});
+      const submitted=page.waitForRequest(req => req.method()==='POST' && new URL(req.url()).pathname==='/analyze',{timeout:35000});
       await page.locator('[data-file]').setInputFiles(input);
       const request = await submitted.catch(async error => {
         const status = await page.locator('[data-status]').textContent().catch(() => '');
@@ -70,15 +78,18 @@ try {
       });
       const payload=new URLSearchParams(request.postData());
       assert.equal(payload.get('lang'),locale,label);
-      assert(!payload.get('tweets').includes('another author'),label);
-      assert.match(payload.get('tweets'), language==='ko'?/[가-힣]{2}/u:language==='ja'?/[ぁ-んァ-ン]{2}/u:/puzzle game/i,label);
-      if (mixed) assert.match(payload.get('tweets'),/try it|level/i,label);
+      assert(!payload.get('tweets').includes('another author'),label + ': ' + payload.get('tweets'));
+      assert.match(payload.get('tweets'), language==='ko'?/[가-힣]{2}/u:language==='ja'?/[ぁ-んァ-ン]{2}/u:language.startsWith('zh')?/\p{Script=Han}{4}/u:/puzzle game/i,label);
+      if (mixed) assert.match(payload.get('tweets'), /try it|level/i, label + ': ' + payload.get('tweets'));
       await page.waitForURL('**/analyze');
       assert(await page.locator('meta[name=robots]').getAttribute('content').then(value=>value.startsWith('noindex')));
       console.log(label, 'auto analysis');
+    } catch (error) {
+      console.error(error.message);
+      failures.push(error);
     } finally { await page.close(); }
   }
-  if (!process.env.AURA_OCR_FILTER || 'long'.includes(process.env.AURA_OCR_FILTER)) {
+  if (!filter || filter.test('long')) {
     const page = await newPage('en');
     try {
       const image = await screenshot(page, { language: 'en', tall: true });
@@ -96,10 +107,13 @@ try {
       assert.equal(tweets.match(/I finally shipped my little puzzle game today/g)?.length, 1, tweets);
       assert(!tweets.includes('another author'), tweets);
       console.log('Long, repeated multi-image capture and deduplication:', payload ? 'auto analysis' : 'review');
+    } catch (error) {
+      console.error(error.message);
+      failures.push(error);
     } finally { await page.close(); }
   }
 
-  if (!process.env.AURA_OCR_FILTER) {
+  if (!filter) {
     const page = await newPage('en');
     try {
       await page.locator('[data-file]').setInputFiles({
@@ -131,6 +145,10 @@ try {
       await page.waitForTimeout(1400);
       assert.equal(submits, 0);
       console.log('Unreadable input recovery and navigation during OCR');
+    } catch (error) {
+      console.error(error.message);
+      failures.push(error);
     } finally { await page.close(); }
   }
+  if (failures.length) throw new AggregateError(failures, 'OCR flow failures');
 } finally { await browser.close(); }

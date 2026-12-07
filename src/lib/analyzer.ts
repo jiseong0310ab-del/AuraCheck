@@ -56,7 +56,7 @@ export interface AnalysisDetail {
   /** 보조 분석(Gemini Assist 등)을 붙인다면 도움이 될 만한 사례인가. 정보 부족은 보조 분석 대상이 아니다. */
   needsAssist: boolean;
   reasons: UncertaintyReason[];
-  language: { primary: 'ko' | 'en' | 'ja' | 'unknown'; mixed: boolean };
+  language: { primary: 'ko' | 'en' | 'ja' | 'zh' | 'unknown'; mixed: boolean };
   context: FeatureMeta['context'];
 }
 
@@ -76,6 +76,16 @@ export function typeIdFromUsername(username: string): number {
   return (hash32(`auracheck|${username.toLowerCase()}`) % TYPE_COUNT) + 1;
 }
 
+function supportingEvidence(typeId: number, f: FeatureVector): number {
+  switch (typeId) {
+    case 42: return f.antiTrend * (0.28 - 0.20 * f.trend - 0.14 * f.provoke);
+    case 70: return f.indifferent * (0.31 - 0.24 * f.meaningless - 0.16 * f.watcher);
+    case 79: return 1.1 * Math.min(f.honesty, Math.max(f.intentional, f.commerce));
+    case 86: return 1.0 * Math.min(f.learn, f.lowkey);
+    default: return 0;
+  }
+}
+
 const signatureEntries = Array.from({ length: TYPE_COUNT }, (_, index) =>
   Object.entries(TYPE_SIGNATURES[index + 1] ?? {}) as [FeatureKey, number][],
 );
@@ -88,6 +98,7 @@ export function scoreTypes(features: FeatureVector, seed: string): { typeId: num
     for (const [key, weight] of signatureEntries[typeId - 1]!) {
       score += (features[key] ?? 0) * weight;
     }
+    score += supportingEvidence(typeId, features);
     score += hashUnit(`${seed}#${typeId}`) * JITTER;
     scores.push({ typeId, score });
   }
@@ -143,8 +154,10 @@ function describe(features: FeatureVector, meta: FeatureMeta, ranking: { typeId:
   if (conflicts.length) reasons.push('CONFLICTING_SIGNALS');
   if (meta.mixedLanguage) reasons.push('MIXED_LANGUAGE');
 
-  const { ko, ja, latin } = meta.script;
-  const primary = ko + ja + latin === 0 ? 'unknown' : ko >= ja && ko >= latin ? 'ko' : ja >= latin ? 'ja' : 'en';
+  const { ko, ja, zh, latin } = meta.script;
+  const languages = [['ko', ko], ['ja', ja], ['zh', zh], ['en', latin]] as const;
+  const [dominant, fraction] = [...languages].sort((a, b) => b[1] - a[1])[0]!;
+  const primary = fraction ? dominant : 'unknown';
   const uncertain = sufficiency === 'low' || margin < CLOSE_MARGIN || conflicts.length > 0;
   // 정보 자체가 없거나 저신호 유형끼리의 경쟁이면 외부 보조 분석으로도 나아지지 않는다.
   const lowSignalRace = first && second && LOW_SIGNAL_TYPES.includes(first.typeId) && LOW_SIGNAL_TYPES.includes(second.typeId);

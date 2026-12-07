@@ -8,6 +8,7 @@
  * 남기지 않는 것: 원문·바이오·닉네임·아이디·근거 특징·내부 점수·IP·User-Agent·요청 ID 등 개인을 잇는 값.
  * 유형 분포를 보기 위한 것이며 판정을 고르게 맞추려고 조작하지 않는다.
  */
+import { LOCALES } from './locale';
 import type { AnalyzeResult } from './analyzer';
 import type { AssistOutcome } from './assist/router';
 
@@ -41,7 +42,7 @@ export function recordResultEvent(body: URLSearchParams) {
   const lang = body.get('lang') ?? '';
   const type = Number(body.get('type'));
   const ad = body.get('ad') ?? '';
-  if (!resultEvents.has(ev) || !['ko', 'en', 'ja'].includes(lang) ||
+  if (!resultEvents.has(ev) || !LOCALES.some(locale => locale === lang) ||
       !Number.isInteger(type) || type < 1 || type > 100 || !adProviders.has(ad)) return;
   console.log(JSON.stringify({ ev, lang, type, ad }));
 }

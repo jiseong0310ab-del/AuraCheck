@@ -1,5 +1,7 @@
 // A saveable image, generated only on request. It receives public result copy, never analysis input.
 const LABELS = {
+  'zh-CN': { preview:'观察室公开样本', text:'发帖风格鉴定书 · 纯属娱乐', username:'昵称抽签 · 纯属娱乐', cue:'你的发帖是什么画风？' },
+  'zh-TW': { preview:'觀察室公開樣本', text:'發文氣場鑑定書 · 純娛樂', username:'暱稱抽籤 · 純娛樂', cue:'你的版面是什麼氣場？' },
   ko: { preview:'자료실 예시 · 실제 분석 아님', text: '인터넷 자아 감정서 · 풍자용', username: '닉네임 뽑기 · 재미용', cue: '내 글에서는 어떤 아우라가 날까?' },
   en: { preview:'ARCHIVE EXAMPLE · NOT YOUR RESULT', text: 'UNOFFICIAL INTERNET VERDICT', username: 'NICKNAME DRAW · FOR FUN', cue: 'What aura do your posts give off?' },
   ja: { preview:'資料室の例・個人の判定ではありません', text: '非公認ネット人格鑑定書', username: 'ニックネームくじ · お遊び', cue: 'あなたの投稿、どんなオーラ？' },
@@ -32,10 +34,14 @@ function wrap(ctx, text, locale, width) {
   return lines;
 }
 
+const cardFonts = {
+  'zh-CN': '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC"',
+  'zh-TW': '"PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC"',
+};
 function textBlock(ctx, text, { x, y, width, size, min, maxLines, color, weight, locale }) {
   let lines;
   do {
-    ctx.font = `${weight} ${size}px system-ui, "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans CJK KR", sans-serif`;
+    ctx.font = `${weight} ${size}px ${cardFonts[locale] ?? "system-ui"}, "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans CJK KR", sans-serif`;
     lines = wrap(ctx, text, locale, width);
     if (lines.length <= maxLines || size <= min) break;
     size -= 3;
@@ -267,7 +273,7 @@ export async function makeAuraCard({ name, roast, type, family, mode, locale, ar
     const art=await loadArt(artUrl, family);
     if (secondArtUrl || format === 'report') {
       const artworks = secondArtUrl ? [art, await loadArt(secondArtUrl, family)] : [art];
-      const title = secondArtUrl ? masthead : ({ ko: '인터넷 인간 감정서', en: 'Internet Persona Case Report', ja: 'インターネット人間鑑定書' }[locale] || 'AuraCheck');
+      const title = secondArtUrl ? masthead : ({ ko: '인터넷 인간 감정서', en: 'Internet Persona Case Report', ja: 'インターネット人間鑑定書', 'zh-CN': '互联网人类鉴定书', 'zh-TW': '網路人類鑑定書' }[locale] || 'AuraCheck');
       drawCaseReport(ctx, artworks, [name, secondName], { title, roast, locale, number: secondArtUrl ? undefined : n });
     } else if (Object.hasOwn(EDITIONS, edition)) {
       const content = { edition, masthead, name, roast, copy, mode, locale, n };
