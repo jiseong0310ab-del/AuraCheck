@@ -41,7 +41,7 @@ const HANDLE_LINE_RE = /^(?:[GQO0]\s*)?@([A-Za-z0-9_]{1,15})$/;
 
 const countMatches = (s, re) => (s.match(re) || []).length;
 const letterCount = (s) => countMatches(s, /\p{L}/gu);
-const METRIC_LABEL_RE = /^(?:(?:조회수?|좋아요|마음에 들어요|재게시|리포스트|답글|북마크|views?|likes?|reposts?|retweets?|replies|bookmarks?|件の(?:表示|いいね|リポスト|返信)|浏览(?:量|次数)?|瀏覽(?:次數)?|查看(?:量|次數)?|次查看|次瀏覽|点赞|按讚|赞|讚|转发|轉發|轉貼|回复|回覆|收藏)\s*[:：]?\s*[\d.,]+[KMB만천万千]?|[\d.,]+[KMB만천万千]?\s*(?:조회수?|좋아요|재게시|리포스트|답글|북마크|views?|likes?|reposts?|retweets?|replies|bookmarks?|件の(?:表示|いいね|リポスト|返信)|浏览(?:量|次数)?|瀏覽(?:次數)?|查看(?:量|次數)?|次查看|次瀏覽|点赞|按讚|赞|讚|转发|轉發|轉貼|回复|回覆|收藏))(?:\s|$)/i;
+const METRIC_LABEL_RE = /^(?:(?:조회수?|좋아요|마음에 들어요|재게시|리포스트|답글|북마크|views?|likes?|reposts?|retweets?|replies|bookmarks?|件の(?:表示|いいね|リポスト|返信)|浏览(?:量|次数)?|瀏覽(?:次數)?|查看(?:量|次數)?|次查看|次浏览|次瀏覽|次檢視|点赞|按讚|赞|讚|转发|轉發|轉貼|回复|回覆|收藏)\s*[:：]?\s*[\d.,]+[KMB만천万千]?|[\d.,]+[KMB만천万千]?\s*(?:조회수?|좋아요|재게시|리포스트|답글|북마크|views?|likes?|reposts?|retweets?|replies|bookmarks?|件の(?:表示|いいね|リポスト|返信)|浏览(?:量|次数)?|瀏覽(?:次數)?|查看(?:量|次數)?|次查看|次浏览|次瀏覽|次檢視|点赞|按讚|赞|讚|转发|轉發|轉貼|回复|回覆|收藏))(?:\s|$)/i;
 const DATE_RE = /^(?:\d{4}[./-]\s*\d{1,2}[./-]\s*\d{1,2}\.?|\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日|(?:오전|오후)\s*\d{1,2}:\d{2}(?:\s*[·•].*)?|\d{1,2}:\d{2}\s*(?:AM|PM)(?:\s*[·•].*)?)$/i;
 const METRIC_RE = /^(?=[\s\S]*\d)(?:[\d.,%]+(?:[KMB만천万千])?|[A-Za-z]{1,2})(?:\s+(?:[\d.,%]+(?:[KMB만천万千])?|[A-Za-z]{1,2}))*$/i;
 const JAPANESE_CHAR = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
@@ -55,7 +55,7 @@ function cleanJapaneseSpacing(line) {
 
 /** 줄 앞에 붙은 아이콘 찌꺼기(※, ®, 📌 등) 제거 */
 function stripLeadingNoise(line) {
-  return line.replace(/^[^\p{L}\p{N}@#"'“‘(]+/u, '').trim();
+  return line.replace(/^[^\p{L}\p{N}@#"'“‘「『《〈(]+/u, '').trim();
 }
 
 /**

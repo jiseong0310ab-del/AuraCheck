@@ -1,10 +1,10 @@
-import { classifyLine, parseOcrPages } from '/assets/ocr-text.js';
+import { classifyLine, parseOcrPages, tweetKey } from '/assets/ocr-text.js';
 
 const LANGUAGES = { ko: 'kor', en: 'eng', ja: 'jpn', 'zh-CN': 'chi_sim', 'zh-TW': 'chi_tra' };
 const HAN = /\p{Script=Han}/gu;
 const CHINESE_CUES = {
-  'zh-CN': /[这说发请见过对书让后边还动给们么进从没图关读难觉时点长赞楼转简实网]/g,
-  'zh-TW': /[這說發請見過對書讓邊還動給們麼進從沒圖關讀難覺點讚樓轉簡實網]/g,
+  'zh-CN': /[这说发请见过对书让后边还动给们么进从没图关读难觉时点长赞楼转简实网戏欢终谜体难评开区页语历览独]/g,
+  'zh-TW': /[這說發請見過對書讓邊還動給們麼進從沒圖關讀難覺點讚樓轉簡實網戲歡終謎體評開區頁語歷覽獨]/g,
 };
 const modelIds = name => [...new Set([...name.split('+').map(locale => LANGUAGES[locale] ?? 'eng'), 'eng'])];
 const SCRIPT = { ko: /[가-힣]/g, ja: /[\p{Script=Hiragana}\p{Script=Katakana}]/gu };
@@ -91,19 +91,26 @@ function resultQuality(data) {
   const confidence = Number(data.confidence) || 0;
   const score = confidence + Math.min(length, 100) * 0.18 + (parsed.review ? 0 : 12);
   const lines = data.blocks?.flatMap(block => block.paragraphs.flatMap(paragraph => paragraph.lines)) ?? [];
-  const weakText = lines.some(line => {
-    const entry = classifyLine(line.text);
-    const letters = entry.value?.match(/\p{L}/gu)?.length ?? 0;
-    return entry.kind === 'text' && letters >= 7 && line.confidence < 79;
-  });
-  return { text: data.text ?? '', confidence, length, score, review: parsed.review, weakText, lines };
+  return { text: data.text ?? '', confidence, length, score, review: parsed.review,
+    weakText: hasWeakWriting(lines, parsed), lines };
 }
 
-function recoverHeaders(primary, latin) {
+function hasWeakWriting(lines, parsed) {
+  const body = tweetKey(parsed.bio + parsed.tweets);
+  return lines.some(line => {
+    if (line.confidence >= 79) return false;
+    const entry = classifyLine(line.text);
+    if (entry.kind !== 'text') return false;
+    const key = tweetKey(entry.value);
+    return key.length >= 7 && body.includes(key);
+  });
+}
+
+function recoverHeaders(primary, reference) {
   const primaryHandle = parseOcrPages([primary.text]).handle;
-  const latinHandle = parseOcrPages([latin.text]).handle;
-  if (primaryHandle && latinHandle && primaryHandle !== latinHandle) return primary.text;
-  const anchors = latin.lines.filter(line => ['header', 'handle'].includes(classifyLine(line.text).kind));
+  const referenceHandle = parseOcrPages([reference.text]).handle;
+  if (primaryHandle && referenceHandle && primaryHandle !== referenceHandle) return primary.text;
+  const anchors = reference.lines.filter(line => line.confidence >= 65 && ['header', 'handle'].includes(classifyLine(line.text).kind));
   let text = primary.text;
   for (const line of primary.lines) {
     const kind = classifyLine(line.text).kind;
@@ -115,6 +122,17 @@ function recoverHeaders(primary, latin) {
     if (match) text = text.replace(line.text.trim(), match.text.trim());
   }
   return text;
+}
+
+function improveAnchors(reading, reference) {
+  if (!reading.review) return reading;
+  const text = recoverHeaders(reading, reference);
+  if (text === reading.text) return reading;
+  const parsed = parseOcrPages([text]);
+  const length = (parsed.bio + parsed.tweets).match(/\p{L}/gu)?.length ?? 0;
+  if (length < reading.length && parsed.review) return reading;
+  return { ...reading, text, length, review: parsed.review, weakText: hasWeakWriting(reading.lines, parsed),
+    score: reading.confidence + Math.min(length, 100) * 0.18 + (parsed.review ? 0 : 12) };
 }
 
 function cjkHint(text) {
@@ -267,9 +285,19 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
                 const bestHasHan = cjkHint(best.text).some(hint => hint.startsWith('zh'));
                 if (isNewHan && recognized.size && clearlyReadable(best, best.language, false) && !best.review && !bestHasHan) continue;
                 report('language', i);
-                const candidate = await recognize(canvas, alternative, i);
+                let candidate = await recognize(canvas, alternative, i);
+                if (alternative === 'en') {
+                  latin = candidate;
+                  for (const [model, previous] of observations) {
+                    if (!model.split('+').some(name => name.startsWith('zh'))) continue;
+                    const recovered = improveAnchors(previous, latin);
+                    observations.set(model, recovered);
+                    if (previous === best || recovered.score > best.score) best = recovered;
+                  }
+                } else if (alternative.startsWith('zh')) {
+                  for (const previous of observations.values()) candidate = improveAnchors(candidate, previous);
+                }
                 observations.set(alternative, candidate);
-                if (alternative === 'en') latin = candidate;
                 if (candidate.score > best.score) best = candidate;
                 if (candidate.confidence >= 58 && cjkHint(candidate.text).includes(alternative)) recognized.add(alternative);
                 // A combination is evaluated only when distinct script evidence was seen on this tile.
@@ -281,7 +309,8 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
                 if (models.length > 1) {
                   const name = models.join('+');
                   if (!observations.has(name)) {
-                    const combined = await recognize(canvas, name, i);
+                    let combined = await recognize(canvas, name, i);
+                    if (zh) for (const previous of observations.values()) combined = improveAnchors(combined, previous);
                     observations.set(name, combined);
                     if (combined.score > best.score - 3 && models.every(model => cjkHint(combined.text).includes(model))) {
                       best = combined;
@@ -295,12 +324,7 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
             if (best.language !== 'en' && best.review && (hasHanModel ||
                 LOST_HANDLE.test(best.text) || best.lines.some(line => classifyLine(line.text).kind === 'uncertainHeader'))) {
               latin ??= await recognize(canvas, 'en', i);
-              const text = recoverHeaders(best, latin);
-              const recovered = parseOcrPages([text]);
-              if (!recovered.review) {
-                const length = (recovered.bio + recovered.tweets).match(/\p{L}/gu)?.length ?? 0;
-                best = { ...best, text, length, review: false };
-              }
+              best = improveAnchors(best, latin);
             }
             if (strategy === 'adaptive' && !language && clearlyReadable(best, best.language)) {
               lastReadableLanguage = { locale, name: best.language };

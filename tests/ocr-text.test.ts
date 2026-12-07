@@ -144,6 +144,7 @@ describe('Chinese screenshot chrome and author boundaries', () => {
     ['帖子 回复 精选 媒体', 'tabs'],
     ['貼文 回覆 媒體', 'tabs'],
     ['47 次瀏覽', 'drop'],
+    ['24 次浏览', 'drop'],
     ['点赞 24', 'drop'],
     ['某人已轉貼', 'repost'],
     ['正在回复 @other', 'reply'],
@@ -153,6 +154,10 @@ describe('Chinese screenshot chrome and author boundaries', () => {
     ['Profile other。·。 3h', 'uncertainHeader'],
     ['@friend, 24 cases so far', 'text'],
   ])('%s is %s', (line, kind) => expect(classifyLine(line).kind).toBe(kind));
+
+  it('preserves a leading quotation mark for the analysis engine', () => {
+    expect(classifyLine('「我推的新作」很有意思。').value).toBe('「我推的新作」很有意思。');
+  });
 
   it('keeps local writing and puts a damaged author in review', () => {
     const page = ['@aura', '喜歡做遊戲', '302 追蹤中', '貼文 回覆 媒體', '作者 @aura · 2小時',
