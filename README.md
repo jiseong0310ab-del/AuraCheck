@@ -1,12 +1,12 @@
 # AuraCheck
 
-A mobile-first microsite for playful posting-style cards. Paste your own writing or read a Korean, English or Japanese screenshot on-device to get a card from 100 archetypes. The separate nickname draw is deterministic entertainment and does not look up X accounts.
+A mobile-first microsite for playful posting-style cards. Choose a screenshot of your own posts or paste your writing to get a card from 100 archetypes. The separate nickname draw is deterministic entertainment and does not look up X accounts.
 
 ## Run
 - Node 22+; `npm ci`, then `npm run dev` (Cloudflare Pages on localhost).
-- `npm run build` generates the three static homes, copies the pinned OCR assets, checks TypeScript, and runs Vitest.
-- Mobile-friendly static homes: `/` (Korean), `/en/` (English), `/ja/` (Japanese). The result language can be switched without starting over.
-- Choose Korean, English or Japanese in the screenshot language control. Only the selected language data (plus English for Korean or Japanese) is loaded. A result card can also be saved as a PNG made locally from public result copy.
+- `npm run build` generates the five static homes, copies the pinned OCR assets, checks TypeScript, and runs Vitest.
+- Mobile-friendly static homes: `/` (Korean), `/en/` (English), `/ja/` (Japanese), `/zh-CN/` (Simplified Chinese), and `/zh-TW/` (Traditional Chinese). The result language can be switched without starting over.
+- The browser reads screenshots locally and chooses OCR language packs automatically. Clear screenshots can go straight to a result; uncertain reads and existing drafts require review. Result cards can also be saved as PNGs generated in the browser from public result copy.
 
 ## Deploy from the Cloudflare Workers setup screen
 If the dashboard shows a **Deploy command** field, use these settings for the Worker named `auracheck`:
@@ -22,7 +22,7 @@ The separate Worker configuration serves the static home, OCR assets and languag
 - Connect GitHub, select the repository's intended production branch, set build command `npm run build`, output `public`; keep the root directory at the repository root and Framework preset None.
 - Set `AURACHECK_SITE_URL` to the actual production HTTPS origin (no path) when deploying the canonical site to a different address. Generated home share cards default to the existing production Worker; result pages use their request origin.
 - **Do not use auracheck.pages.dev**: that public address was observed serving a different project. Choose a new project name, or a domain you control. Nothing in this repository transfers an existing domain or creates a Cloudflare account.
-- Verify home/offline-input guidance, screenshot read, POST, result, and anonymous share from the production URL before promotion.
+- Before promotion, verify screenshot selection to result, opening the public result as a recipient, and saving and opening the PNG on a physical iPhone. Start in the X app’s browser and use Safari as a comparison. Use your own or fictional posts for testing.
 
 ## Visual identity
 - The interface uses the CRT subject illustration in `public/assets/zine/internet-subject.svg`. The public link preview is generated from `scripts/aura-og.svg` into `public/og/bureau.png`; the saveable result PNG is drawn in the browser by `public/assets/aura-card.js`.
