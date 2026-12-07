@@ -232,6 +232,7 @@ export function parseOcrPages(pages) {
       [...confirmed].some(body => body.startsWith(key) || body.endsWith(key)));
   };
   const review = profiles.length > 1 || (!explicit && authors.length > 1) ||
+    Boolean(explicit && authors.length && !confirmed.size) ||
     records.some(record => !record.author && !isRepeatedFragment(record)) || !handle;
   const seen = new Set();
   const tweets = [];

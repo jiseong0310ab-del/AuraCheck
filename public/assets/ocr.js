@@ -110,17 +110,26 @@ function recoverHeaders(primary, reference) {
   const primaryHandle = parseOcrPages([primary.text]).handle;
   const referenceHandle = parseOcrPages([reference.text]).handle;
   if (primaryHandle && referenceHandle && primaryHandle !== referenceHandle) return primary.text;
-  const anchors = reference.lines.filter(line => line.confidence >= 65 && ['header', 'handle'].includes(classifyLine(line.text).kind));
-  let text = primary.text;
+  const anchors = reference.lines.flatMap(line => {
+    const entry = classifyLine(line.text);
+    if (entry.kind !== 'header' && entry.kind !== 'handle') return [];
+    const known = entry.value.toLowerCase() === primaryHandle && primaryHandle === referenceHandle;
+    return line.confidence >= 65 || (known && line.confidence >= 50) ? [{ line, known }] : [];
+  });
+  const replacements = new Map();
   for (const line of primary.lines) {
-    const kind = classifyLine(line.text).kind;
-    if (kind === 'header' || kind === 'handle') continue;
-    // A second pass may restore a damaged author anchor, but only where both
-    // reads found a line in the same position. Never copy post text from it.
-    const match = anchors.find(anchor => Math.abs(anchor.bbox.y0 - line.bbox.y0) <= 14 &&
+    const current = classifyLine(line.text);
+    if (current.kind === 'handle') continue;
+    const match = anchors.find(({ line: anchor }) => Math.abs(anchor.bbox.y0 - line.bbox.y0) <= 14 &&
       Math.abs(anchor.bbox.x0 - line.bbox.x0) <= 24);
-    if (match) text = text.replace(line.text.trim(), match.text.trim());
+    if (!match) continue;
+    // Only correct an otherwise valid but different handle when one stray
+    // glyph was placed before the confirmed profile name and both reads agree.
+    if (current.kind === 'header' && !(match.known && current.value.toLowerCase().slice(1) === primaryHandle &&
+        match.line.confidence > line.confidence + 8)) continue;
+    replacements.set(line.text.trim(), match.line.text.trim());
   }
+  const text = primary.text.split(/\r?\n/u).map(line => replacements.get(line.trim()) ?? line).join('\n');
   return text;
 }
 
@@ -280,7 +289,7 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
               const recognized = new Set(hints.filter(hint => preferred.split('+').includes(hint)));
               const observations = new Map([[preferred, best]]);
               for (const alternative of candidates) {
-                if (clearlyReadable(best, best.language)) break;
+                if (clearlyReadable(best, best.language) && !best.review) break;
                 const isNewHan = alternative.startsWith('zh') && !hints.some(hint => hint.startsWith('zh'));
                 const bestHasHan = cjkHint(best.text).some(hint => hint.startsWith('zh'));
                 if (isNewHan && recognized.size && clearlyReadable(best, best.language, false) && !best.review && !bestHasHan) continue;

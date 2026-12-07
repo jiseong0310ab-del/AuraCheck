@@ -61,10 +61,11 @@ async function newPage(locale) {
   return page;
 }
 
+const filter = process.env.AURA_OCR_FILTER ? new RegExp(process.env.AURA_OCR_FILTER) : undefined;
 const failures = [];
 try {
   for (const [label, language, locale, mixed=false] of scenarios) {
-    if (process.env.AURA_OCR_FILTER && !label.includes(process.env.AURA_OCR_FILTER)) continue;
+    if (filter && !filter.test(label)) continue;
     const page=await newPage(locale);
     try {
       const input=await screenshot(page,{language,mixed});
@@ -88,7 +89,7 @@ try {
       failures.push(error);
     } finally { await page.close(); }
   }
-  if (!process.env.AURA_OCR_FILTER || 'long'.includes(process.env.AURA_OCR_FILTER)) {
+  if (!filter || filter.test('long')) {
     const page = await newPage('en');
     try {
       const image = await screenshot(page, { language: 'en', tall: true });
@@ -112,7 +113,7 @@ try {
     } finally { await page.close(); }
   }
 
-  if (!process.env.AURA_OCR_FILTER) {
+  if (!filter) {
     const page = await newPage('en');
     try {
       await page.locator('[data-file]').setInputFiles({
