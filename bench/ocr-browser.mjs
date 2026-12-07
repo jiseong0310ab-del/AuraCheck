@@ -58,7 +58,7 @@ try {
       let bytes=0; let responses=[];
       page.on('response',res=>{
         if (!res.url().includes('/vendor/tesseract/')) return;
-        responses.push(res.request().sizes().then(s=>{bytes+=s.responseBodySize;}).catch(()=>{}));
+        responses.push(res.request().sizes().then(s=>{bytes += Math.max(0, s.responseBodySize);}).catch(()=>{}));
       });
       await page.goto(origin+'/404.html');
       for (const run of ['cold','warm']) {

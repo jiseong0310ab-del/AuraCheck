@@ -186,6 +186,10 @@ function clearlyReadable(result, language, strict = true) {
 export async function readScreenshots(files, onProgress, locale, signal, { strategy = 'adaptive', language } = {}) {
   if (signal?.aborted) throw signal.reason;
   clearTimeout(idleTimer);
+  // A mixed batch should not start with language state carried over from
+  // the last tile of an earlier scan. The downloaded models remain cached.
+  if (files.length > 1) stopWorker(active);
+  const useRecentLanguage = strategy === 'adaptive' && !language && files.length === 1;
   const used = new Set();
   const filesBySize = new Map();
   const pages = [];
@@ -270,7 +274,7 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
         const height = Math.round(decoded.height * width / decoded.width);
         const siteLanguage = Object.hasOwn(LANGUAGES, locale) ? locale : 'en';
         const primary = language || (strategy === 'script' ? 'en' :
-          strategy === 'adaptive' && lastReadableLanguage?.locale === locale ? lastReadableLanguage.name : siteLanguage);
+          useRecentLanguage && lastReadableLanguage?.locale === locale ? lastReadableLanguage.name : siteLanguage);
         let preferred = primary;
         let collected = false;
         for (let top = 0, tile = 0; top < height; top += TILE_HEIGHT - OVERLAP, tile++) {
@@ -336,7 +340,7 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
               best = improveAnchors(best, latin);
             }
             if (strategy === 'adaptive' && !language && clearlyReadable(best, best.language)) {
-              lastReadableLanguage = { locale, name: best.language };
+              if (useRecentLanguage) lastReadableLanguage = { locale, name: best.language };
               preferred = best.language;
             }
             if (best.text.trim()) { pages.push(best.text); collected = true; }
