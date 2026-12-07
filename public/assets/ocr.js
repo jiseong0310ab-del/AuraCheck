@@ -141,8 +141,11 @@ function cjkHint(text) {
 }
 
 function clearlyReadable(result, language, strict = true) {
-  if (result.confidence < 84 || result.length < 28 || (strict && result.weakText)) return false;
   const hints = cjkHint(result.text);
+  // Short but readable tiles can contribute to a multi-image result. The
+  // combined input is checked independently before it can be auto-submitted.
+  const minimum = hints.length ? 14 : 22;
+  if (result.confidence < 84 || result.length < minimum || (strict && result.weakText)) return false;
   const active = language.split('+');
   if (hints.length && !hints.every(hint => active.includes(hint))) {
     // Han without distinctive glyphs alone is ambiguous across Chinese and Japanese.
@@ -261,7 +264,8 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
               for (const alternative of candidates) {
                 if (clearlyReadable(best, best.language)) break;
                 const isNewHan = alternative.startsWith('zh') && !hints.some(hint => hint.startsWith('zh'));
-                if (isNewHan && recognized.size && clearlyReadable(best, best.language, false) && !best.review && !cjkHint(best.text).some(hint => hint.startsWith('zh'))) continue;
+                const bestHasHan = cjkHint(best.text).some(hint => hint.startsWith('zh'));
+                if (isNewHan && recognized.size && clearlyReadable(best, best.language, false) && !best.review && !bestHasHan) continue;
                 report('language', i);
                 const candidate = await recognize(canvas, alternative, i);
                 observations.set(alternative, candidate);
@@ -270,8 +274,9 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
                 if (candidate.confidence >= 58 && cjkHint(candidate.text).includes(alternative)) recognized.add(alternative);
                 // A combination is evaluated only when distinct script evidence was seen on this tile.
                 // Opposite Chinese orthographies are alternatives, so choose the one with the better read.
-                const zh = ['zh-CN', 'zh-TW'].filter(name => recognized.has(name))
-                  .sort((a, b) => (observations.get(b)?.score ?? 0) - (observations.get(a)?.score ?? 0))[0];
+                const orthographies = ['zh-CN', 'zh-TW'].filter(name => recognized.has(name));
+                const zh = orthographies.includes(alternative) ? alternative : orthographies.sort((a, b) =>
+                  (observations.get(b)?.score ?? 0) - (observations.get(a)?.score ?? 0))[0];
                 const models = ['ko', 'ja', zh].filter(name => name && recognized.has(name));
                 if (models.length > 1) {
                   const name = models.join('+');
@@ -280,7 +285,7 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
                     observations.set(name, combined);
                     if (combined.score > best.score - 3 && models.every(model => cjkHint(combined.text).includes(model))) {
                       best = combined;
-                      break;
+                      if (clearlyReadable(best, name) && !best.review) break;
                     }
                   }
                 }
@@ -302,7 +307,7 @@ export async function readScreenshots(files, onProgress, locale, signal, { strat
               preferred = best.language;
             }
             if (best.text.trim()) { pages.push(best.text); collected = true; }
-            if (best.confidence < 76 || best.length < 16 || (tile === 0 && best.weakText)) lowQuality = true;
+            if (best.confidence < 76 || (tile === 0 && best.weakText)) lowQuality = true;
           } finally {
             canvas.width = canvas.height = 1;
           }
